@@ -14,10 +14,12 @@ import { Route as CallimRouteImport } from './routes/callim'
 import { Route as EnterpriseRouteImport } from './routes/enterprise'
 import { Route as MentesRouteImport } from './routes/mentes'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
+import { Route as SimuladorRouteImport } from './routes/simulador'
 import { Route as SolucoesRouteImport } from './routes/solucoes'
 import { Route as TermosDeUsoRouteImport } from './routes/termos-de-uso'
 import { Route as XClubRouteImport } from './routes/x-club'
 import { Route as ApiNovoLeadRouteImport } from './routes/api.novo-lead'
+import { Route as ApiSimuladorRouteImport } from './routes/api.simulador'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -44,6 +46,11 @@ const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
   path: '/politica-de-privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SimuladorRoute = SimuladorRouteImport.update({
+  id: '/simulador',
+  path: '/simulador',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SolucoesRoute = SolucoesRouteImport.update({
   id: '/solucoes',
   path: '/solucoes',
@@ -64,6 +71,11 @@ const ApiNovoLeadRoute = ApiNovoLeadRouteImport.update({
   path: '/api/novo-lead',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSimuladorRoute = ApiSimuladorRouteImport.update({
+  id: '/api/simulador',
+  path: '/api/simulador',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -71,10 +83,12 @@ export interface FileRoutesByFullPath {
   '/enterprise': typeof EnterpriseRoute
   '/mentes': typeof MentesRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/simulador': typeof SimuladorRoute
   '/solucoes': typeof SolucoesRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/x-club': typeof XClubRoute
   '/api/novo-lead': typeof ApiNovoLeadRoute
+  '/api/simulador': typeof ApiSimuladorRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -82,10 +96,12 @@ export interface FileRoutesByTo {
   '/enterprise': typeof EnterpriseRoute
   '/mentes': typeof MentesRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/simulador': typeof SimuladorRoute
   '/solucoes': typeof SolucoesRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/x-club': typeof XClubRoute
   '/api/novo-lead': typeof ApiNovoLeadRoute
+  '/api/simulador': typeof ApiSimuladorRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -94,10 +110,12 @@ export interface FileRoutesById {
   '/enterprise': typeof EnterpriseRoute
   '/mentes': typeof MentesRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/simulador': typeof SimuladorRoute
   '/solucoes': typeof SolucoesRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/x-club': typeof XClubRoute
   '/api/novo-lead': typeof ApiNovoLeadRoute
+  '/api/simulador': typeof ApiSimuladorRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -107,10 +125,12 @@ export interface FileRouteTypes {
     | '/enterprise'
     | '/mentes'
     | '/politica-de-privacidade'
+    | '/simulador'
     | '/solucoes'
     | '/termos-de-uso'
     | '/x-club'
     | '/api/novo-lead'
+    | '/api/simulador'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -118,10 +138,12 @@ export interface FileRouteTypes {
     | '/enterprise'
     | '/mentes'
     | '/politica-de-privacidade'
+    | '/simulador'
     | '/solucoes'
     | '/termos-de-uso'
     | '/x-club'
     | '/api/novo-lead'
+    | '/api/simulador'
   id:
     | '__root__'
     | '/'
@@ -129,10 +151,12 @@ export interface FileRouteTypes {
     | '/enterprise'
     | '/mentes'
     | '/politica-de-privacidade'
+    | '/simulador'
     | '/solucoes'
     | '/termos-de-uso'
     | '/x-club'
     | '/api/novo-lead'
+    | '/api/simulador'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -141,10 +165,12 @@ export interface RootRouteChildren {
   EnterpriseRoute: typeof EnterpriseRoute
   MentesRoute: typeof MentesRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
+  SimuladorRoute: typeof SimuladorRoute
   SolucoesRoute: typeof SolucoesRoute
   TermosDeUsoRoute: typeof TermosDeUsoRoute
   XClubRoute: typeof XClubRoute
   ApiNovoLeadRoute: typeof ApiNovoLeadRoute
+  ApiSimuladorRoute: typeof ApiSimuladorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -184,6 +210,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PoliticaDePrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/simulador': {
+      id: '/simulador'
+      path: '/simulador'
+      fullPath: '/simulador'
+      preLoaderRoute: typeof SimuladorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/solucoes': {
       id: '/solucoes'
       path: '/solucoes'
@@ -212,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiNovoLeadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/simulador': {
+      id: '/api/simulador'
+      path: '/api/simulador'
+      fullPath: '/api/simulador'
+      preLoaderRoute: typeof ApiSimuladorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -221,10 +261,12 @@ const rootRouteChildren: RootRouteChildren = {
   EnterpriseRoute: EnterpriseRoute,
   MentesRoute: MentesRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
+  SimuladorRoute: SimuladorRoute,
   SolucoesRoute: SolucoesRoute,
   TermosDeUsoRoute: TermosDeUsoRoute,
   XClubRoute: XClubRoute,
   ApiNovoLeadRoute: ApiNovoLeadRoute,
+  ApiSimuladorRoute: ApiSimuladorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

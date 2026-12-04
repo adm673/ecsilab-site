@@ -3,5 +3,6 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /callim
+Disallow: /simulador
 
 Sitemap: https://ecsilab.com.br/sitemap.xml
