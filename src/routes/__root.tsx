@@ -5,6 +5,7 @@ import {
   Outlet,
   Scripts,
   createRootRouteWithContext,
+  useRouterState,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
@@ -51,7 +52,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:image:type", content: "image/jpeg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Écsilab: enquanto o mercado segue o rebanho, a gente inventa o pasto." },
+      {
+        property: "og:image:alt",
+        content: "Écsilab: enquanto o mercado segue o rebanho, a gente inventa o pasto.",
+      },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: `${SITE}/og-image.jpg` },
     ],
@@ -83,10 +87,14 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // No simulador (telão de torneio) o botão do WhatsApp cobriria o jogo.
+  const noSimulador = useRouterState({
+    select: (s) => s.location.pathname.startsWith("/simulador"),
+  });
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
-      <WhatsAppFlutuante />
+      {noSimulador ? null : <WhatsAppFlutuante />}
       <ConsentBanner />
     </QueryClientProvider>
   );
