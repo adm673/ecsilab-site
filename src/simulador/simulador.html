@@ -402,7 +402,7 @@ const PONTE=(()=>{try{return window.parent!==window?window.parent.ecsilabPonte||
 const EQ=PONTE?.modo==='equipe',FAC=PONTE?.modo==='facilitador';
 const KEY_EQ='ecsilab-torneio-equipe';
 let S;
-try{S=window.claude?.hot?.data?.cfg?window.claude.hot.data:JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
 function norm(){
 if(!S||!S.cfg)S=fresh();
 S.cfg.modo=S.cfg.modo||'comparativo';S.cfg.risco=S.cfg.risco||'nenhum';S.cfg.tempo=S.cfg.tempo||15;S.cfg.preset=S.cfg.preset||'manual';S.cfg.imp=S.cfg.imp??8;S.desd=S.desd||[];
@@ -411,7 +411,6 @@ S.cfg.teams.forEach((t,i)=>{if(!t.animal)t.animal=DEFA[i%DEFA.length]});
 S.cfg.scen=S.cfg.scen.map(id=>SCEN.some(s=>s.id===id)?id:'s1');S.receb=S.receb||{};
 }
 if(!EQ)norm();
-window.claude?.hot?.snapshot?.(()=>S);
 let pubT=0;
 const save=()=>{
  if(EQ){try{localStorage.setItem(KEY_EQ,JSON.stringify({eq:S.eq,draft:S.draft,draftQ:S.draftQ,view:S.view}))}catch(e){}return}
@@ -1262,8 +1261,7 @@ function tmFim(){if(FAC){if(S.cfg.fecharTempo!==false&&S.k<R()&&visK()===S.k){S.
 document.getElementById('tmGo').addEventListener('click',e=>{if(tmInt){clearInterval(tmInt);tmInt=0;tmLeft=(tmEnd-Date.now())/1000;e.target.textContent='Seguir';tmShow();if(FAC)save()}else{if(tmLeft<=0)tmLeft=S.cfg.tempo*60;tmEnd=Date.now()+tmLeft*1000;e.target.textContent='Pausar';if(S.envFechado){S.envFechado=false;renderSeguro()}tmInt=setInterval(()=>{tmLeft=(tmEnd-Date.now())/1000;if(tmLeft<=0){tmLeft=0;clearInterval(tmInt);tmInt=0;document.getElementById('tmGo').textContent='Iniciar';tmFim()}tmShow()},250);if(FAC)save()}});
 document.getElementById('tmRs').addEventListener('click',tmReset);
 tmShow();
-const start=()=>{boot()};
-window.claude?.hot?.ready?window.claude.hot.ready(start):start();
+boot();
 }
 </script>
 </body>
