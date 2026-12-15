@@ -1,11 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 
-import { OvelhaPoeira } from "@/components/ovelha-poeira";
 import { Tela } from "@/components/portal-acesso";
 import { criarPonteEquipe } from "@/lib/torneio";
 
-// Área das equipes do Torneio de Decisões: entra com o código que o facilitador passou.
+// Área das equipes do DECISION LAB: entra com o código que o facilitador passou.
 // Não há conta: o código identifica a equipe e só libera o que ela pode ver.
 
 const CHAVE = "ecsilab-torneio-codigo";
@@ -13,7 +12,7 @@ const CHAVE = "ecsilab-torneio-codigo";
 export const Route = createFileRoute("/torneio")({
   head: () => ({
     meta: [
-      { title: "Torneio de Decisões | Área da equipe Écsilab" },
+      { title: "DECISION LAB | Área da equipe Écsilab" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -22,6 +21,9 @@ export const Route = createFileRoute("/torneio")({
 
 type Estado =
   { tipo: "carregando" } | { tipo: "codigo"; erro?: string } | { tipo: "ok"; html: string };
+
+// Canal de avisos da equipe aberta (um por vez).
+let fecharCanal: (() => void) | null = null;
 
 const limpar = (v: string) =>
   v
@@ -33,6 +35,8 @@ function AreaEquipe() {
   const [estado, setEstado] = useState<Estado>({ tipo: "carregando" });
 
   function sair() {
+    fecharCanal?.();
+    fecharCanal = null;
     localStorage.removeItem(CHAVE);
     delete window.ecsilabPonte;
     setEstado({ tipo: "codigo" });
@@ -56,7 +60,10 @@ function AreaEquipe() {
         return setEstado({ tipo: "codigo", erro: "Não foi possível entrar. Tente de novo." });
       const html = await resposta.text();
       localStorage.setItem(CHAVE, codigo);
-      window.ecsilabPonte = criarPonteEquipe(codigo, sair);
+      fecharCanal?.();
+      const { ponte, fechar } = criarPonteEquipe(codigo, sair);
+      fecharCanal = fechar;
+      window.ecsilabPonte = ponte;
       setEstado({ tipo: "ok", html });
     } catch {
       setEstado({ tipo: "codigo", erro: "Sem conexão. Tente de novo." });
@@ -71,6 +78,8 @@ function AreaEquipe() {
     if (codigo) void abrir(codigo);
     else setEstado({ tipo: "codigo" });
     return () => {
+      fecharCanal?.();
+      fecharCanal = null;
       delete window.ecsilabPonte;
     };
   }, []);
@@ -78,7 +87,6 @@ function AreaEquipe() {
   if (estado.tipo === "carregando") {
     return (
       <Tela>
-        <OvelhaPoeira pairar className="pointer-events-none absolute h-px w-px" />
         <p className="mt-4 text-sm text-paper/60">Carregando…</p>
       </Tela>
     );
@@ -86,7 +94,7 @@ function AreaEquipe() {
   if (estado.tipo === "codigo") return <Entrada erro={estado.erro} entrar={abrir} />;
   return (
     <iframe
-      title="Torneio de Decisões · área da equipe"
+      title="DECISION LAB · área da equipe"
       srcDoc={estado.html}
       className="fixed inset-0 h-full w-full border-0"
     />
@@ -110,11 +118,10 @@ function Entrada({ erro, entrar }: { erro?: string | undefined; entrar: (c: stri
       >
         <img src="/logo-ecsilab.png" alt="Écsilab" className="h-8 w-auto" />
       </a>
-      <OvelhaPoeira pairar className="pointer-events-none absolute h-px w-px" />
       <p className="mt-2 text-xs font-semibold uppercase tracking-[0.22em] text-accent">
         Área da equipe
       </p>
-      <h1 className="mt-2 text-3xl font-bold">Torneio de Decisões</h1>
+      <h1 className="mt-2 text-3xl font-bold">DECISION LAB</h1>
       <p className="mt-2 text-paper/70">Digite o código da sua equipe, passado pelo facilitador.</p>
       <form onSubmit={enviar} className="mt-8 space-y-4 text-left">
         <label className="block text-sm">

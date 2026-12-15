@@ -34,10 +34,12 @@ export function Login({
   rotulo,
   titulo,
   descricao,
+  poeira = true,
 }: {
   rotulo: string;
   titulo: string;
   descricao: string;
+  poeira?: boolean;
 }) {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -61,7 +63,7 @@ export function Login({
         <img src="/logo-ecsilab.png" alt="Écsilab" className="h-8 w-auto" />
       </a>
       {/* Antes do login a poeira só paira, esperando para formar a ovelha depois de entrar. */}
-      <OvelhaPoeira pairar className="pointer-events-none absolute h-px w-px" />
+      {poeira ? <OvelhaPoeira pairar className="pointer-events-none absolute h-px w-px" /> : null}
       <p className="mt-2 text-xs font-semibold uppercase tracking-[0.22em] text-accent">{rotulo}</p>
       <h1 className="mt-2 text-3xl font-bold">{titulo}</h1>
       <p className="mt-2 text-paper/70">{descricao}</p>

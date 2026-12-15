@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<!-- Torneio de Decisões TOC · Écsilab. Arquivo único, sem dependências além das fontes Chakra Petch e Inter (Google Fonts).
+<!-- DECISION LAB · Écsilab (simulador de decisões TOC). Arquivo único, sem dependências além das fontes Chakra Petch e Inter (Google Fonts).
      Em projeto Vite/Lovable: salve como public/simulador/index.html para abrir em /simulador/ -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Torneio de Decisões TOC</title>
+<title>DECISION LAB · Écsilab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -92,6 +92,9 @@ svg text{font-family:Inter,system-ui,sans-serif;font-size:14px;paint-order:strok
 .bar{height:14px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0;background:rgba(255,255,255,.5);transition:width .6s ease}
 .bar.c i{background:var(--y);box-shadow:0 0 12px var(--y)}
+.tag.bot{background:#2a2d33;color:#cfe3ff;font-size:12px;margin-left:6px;vertical-align:middle}
+.eqcfg{display:grid;grid-template-columns:46px minmax(0,1fr) minmax(0,1fr);gap:6px 8px;align-items:center;margin:10px 0 14px}
+.eqcfg .emb{grid-row:span 2}.eqcfg input{grid-column:span 2}
 .tag{display:inline-block;background:var(--y);color:#0b0b0c;font-family:"Chakra Petch",Inter,sans-serif;font-weight:700;font-size:13px;padding:1px 9px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 .th{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
@@ -142,14 +145,91 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 @media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.logo span{display:none}nav button{padding:7px 10px;font-size:14px}.lbr{grid-template-columns:1.8em 38px minmax(0,1fr) auto;gap:8px}.lbv{min-width:0}.minis{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}th,td{padding:7px 4px}.timer b{font-size:18px}}
+.envs{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px;padding:12px 16px}.envs b{font-family:"Chakra Petch",Inter,sans-serif;font-size:17px}.envs .es{display:flex;gap:6px;flex-wrap:wrap}.envs .e{opacity:.28;filter:grayscale(1)}.envs .e.on{opacity:1;filter:none}
+.fech{box-shadow:inset 0 0 0 2px var(--red)!important;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.ban .dur{display:grid;gap:6px}.ban .dur button.cur{background:transparent;color:var(--bc);box-shadow:inset 0 0 0 2px var(--bc)}.ban .dur small{display:block;font:600 12px Inter,sans-serif;opacity:.8}
+.mat{border-collapse:collapse;width:100%}.mat td,.mat th{padding:6px 8px;text-align:center}.mat td:first-child,.mat th:first-child{text-align:left}
+.cel{display:inline-block;min-width:4.6em;padding:3px 6px;font:700 13px "Chakra Petch",Inter,sans-serif}.cel.ok{background:rgba(54,217,123,.18);color:var(--grn)}.cel.no{background:rgba(255,91,77,.16);color:var(--red)}
+.vb{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0}.vb .bar{height:12px}
+.ficha{background:var(--card);padding:22px;margin-bottom:22px;box-shadow:inset 0 0 0 1px var(--line)}.ficha table{width:100%}.ficha .bx{display:inline-block;min-width:7em;border-bottom:1px solid rgba(255,255,255,.5);height:1.3em}.ficha .cx{display:inline-block;width:14px;height:14px;border:1.5px solid currentColor;vertical-align:-2px;margin-right:5px}
+@media print{
+ header,#ov,nav,.noprint,dialog{display:none!important}
+ body{background:#fff!important;color:#000!important;min-height:0}
+ .wrap{max-width:none;padding:0 6mm}
+ .papel *{color:#000!important;background:transparent!important;box-shadow:none!important;clip-path:none!important;text-shadow:none!important;filter:none!important}
+ .papel .hud,.papel .ficha{border:1px solid #999;break-inside:avoid}
+ .papel .ficha .bx{border-bottom-color:#000}
+ .papel table,.papel td,.papel th{border-color:#bbb!important}
+ .pg{break-after:page}
+}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}.btn{transition:none}}
+/* ---------- abertura cinematográfica DECISION LAB ---------- */
+#cine{position:fixed;inset:0;z-index:200;background:#050506;overflow:hidden;color:#fff;font-family:"Chakra Petch",Inter,sans-serif;transition:opacity .45s,background .15s}
+#cine.cn-sai{opacity:0}
+#cine.cn-revela{background:transparent}#cine.cn-revela .cn-cv,#cine.cn-revela .cn-cena,#cine.cn-revela .cn-ctl{opacity:0!important;transition:none}
+.cn-cv{position:absolute;inset:0}.cn-palco{position:absolute;inset:0}
+.cn-ctl{position:absolute;top:14px;right:14px;display:flex;gap:8px;z-index:6}
+.cn-ctl button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);font:600 14px Inter,sans-serif;padding:8px 14px;cursor:pointer;border-radius:2px}
+.cn-ctl button:hover{background:rgba(255,255,255,.18)}
+.cn-linha{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:var(--y);box-shadow:0 0 24px var(--y),0 0 70px rgba(253,202,10,.6);transform:scaleX(0);transition:transform .45s cubic-bezier(.8,0,.2,1)}
+.cn-linha.on{transform:scaleX(1)}.cn-linha.fora{transition:transform .55s cubic-bezier(.7,0,.3,1),opacity .55s;transform:scaleX(1) scaleY(60);opacity:0}
+.cn-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
+.cn-flash.pisca{animation:cnFlash .55s ease-out}
+@keyframes cnFlash{0%{opacity:.9}100%{opacity:0}}
+.cn-treme .cn-palco,.cn-treme .cn-cv{animation:cnTreme .4s linear}
+@keyframes cnTreme{0%,100%{transform:none}20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-5px,-4px)}80%{transform:translate(4px,4px)}}
+.cn-cena{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .7s,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.cn-cena.on{opacity:1;pointer-events:auto}
+.cn-apr{font:600 clamp(12px,1.3vw,18px) Inter,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:rgba(255,255,255,.62);margin-bottom:12px}
+.cn-tit{font-weight:700;font-size:clamp(40px,10.5vw,190px);line-height:.95;letter-spacing:.03em;white-space:nowrap;text-shadow:0 0 50px rgba(253,202,10,.28)}
+.cn-tit span{display:inline-block}.cn-tit .y{color:var(--y)}.cn-tit .cn-esp{display:inline-block;width:.32em}
+.cn-tit.anim span{opacity:0}
+.cn-cena.on .cn-tit.anim span{animation:cnSlam .42s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes cnSlam{0%{opacity:0;transform:scale(3.2) translateY(-12%);filter:blur(14px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+.cn-nome{font:500 clamp(16px,2vw,30px) Inter,sans-serif;color:rgba(255,255,255,.78);margin:18px 0 0;opacity:0;transition:opacity .6s .8s}
+.cn-cena.on .cn-nome{opacity:1}
+.cn-c1.sobe{transform:translateY(-33vh) scale(.42)}.cn-c1.sobe .cn-nome{opacity:0;transition-delay:0s}
+.cn-c2{padding-top:12vh}
+.cn-ros{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2vw,30px);max-width:1240px}
+.cn-eq{display:flex;flex-direction:column;align-items:center;gap:8px;width:clamp(104px,13vw,170px);opacity:0}
+.cn-c2.on .cn-eq{animation:cnEntra .7s cubic-bezier(.2,1.25,.4,1) forwards}
+@keyframes cnEntra{0%{opacity:0;transform:translateX(var(--dx)) scale(.55);filter:blur(8px)}100%{opacity:1;transform:none;filter:none}}
+.cn-eq b{font-size:clamp(14px,1.4vw,20px);line-height:1.15}
+.cn-bot{font:700 12px Inter,sans-serif;background:#2a2d33;color:#cfe3ff;padding:2px 8px}
+.cn-eq.hell .cn-bot{background:#e0262b;color:#fff;animation:cnPulsa .9s ease-in-out infinite}
+.cn-eq.hell .emb{filter:drop-shadow(0 0 16px #e0262b)}
+@keyframes cnPulsa{50%{opacity:.5}}
+.cn-hum{font:600 12px Inter,sans-serif;color:rgba(255,255,255,.5)}
+.cn-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(16px,4.5vw,72px);margin-top:clamp(26px,5vh,56px);opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.cn-stats.on{opacity:1;transform:none}
+.cn-stats div{display:flex;flex-direction:column;align-items:center}
+.cn-stats b{font-size:clamp(32px,4.6vw,78px);color:var(--y);line-height:1;font-variant-numeric:tabular-nums}
+.cn-stats span{font:500 clamp(12px,1.1vw,16px) Inter,sans-serif;color:rgba(255,255,255,.72);margin-top:6px;max-width:12em}
+.cn-final{font-weight:700;font-size:clamp(38px,8.5vw,150px);line-height:.95}
+.cn-final span{color:var(--y)}
+.cn-c3.on .cn-final{animation:cnSlam .6s cubic-bezier(.2,1.3,.4,1) both}
+.cn-wipe{position:absolute;top:0;bottom:0;left:-40%;width:180%;background:var(--y);transform:translateX(-100%) skewX(-14deg);z-index:5}
+.cn-wipe.on{transition:transform 1.05s cubic-bezier(.75,0,.25,1);transform:translateX(100%) skewX(-14deg)}
+.cn-gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.cn-gate .cn-nome{opacity:1;transition:none}
+.cn-go{margin-top:clamp(28px,6vh,60px);background:var(--y);color:#0b0b0c;border:0;font:700 clamp(18px,1.8vw,26px) "Chakra Petch",Inter,sans-serif;padding:18px 42px;cursor:pointer;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);animation:cnRespira 2.2s ease-in-out infinite}
+@keyframes cnRespira{50%{transform:scale(1.05)}}
+.cn-dica{font:500 14px Inter,sans-serif;color:rgba(255,255,255,.5);margin-top:14px}
+.cn-cel .cn-e1 h2{font-size:30px;margin:16px 0 4px}.cn-cel .cn-e1 p{font:500 16px Inter,sans-serif;color:rgba(255,255,255,.78);margin:0}
+.cn-cel .cn-e1.on .emb{animation:cnPop .65s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes cnPop{0%{transform:scale(0) rotate(-25deg)}100%{transform:none}}
+.cn-stats.cel{display:grid;grid-template-columns:1fr 1fr;gap:18px 30px;margin-top:26px}
+.cn-stats.cel b{font-size:34px}
+.cn-cel .cn-go{font-size:18px;padding:14px 32px;margin-top:28px;animation:none}
+@media (prefers-reduced-motion:reduce){#cine *{animation:none!important;transition:none!important}.cn-tit.anim span,.cn-eq{opacity:1!important}}
+@media print{#cine{display:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap top"><div class="logo">Écsi<b>lab</b><span>Torneio de Decisões</span></div>
+<header><div class="wrap top"><div class="logo">Écsi<b>lab</b><span>DECISION LAB</span></div>
 <span class="hudchip" id="hudR">Trimestre 1/3</span>
 <div class="timer" id="timer" title="Cronômetro da rodada"><b id="tmv">15:00</b><button class="btn sm" id="tmGo">Iniciar</button><button class="btn sm" id="tmRs" aria-label="Zerar cronômetro">Zerar</button></div><span class="sync" id="sync" hidden></span>
-<nav id="nav"><button data-v="empresa">Sua empresa</button><button data-v="telao">Telão</button><button data-v="decisoes">Decisões</button><button data-v="relatorios">Relatórios</button><button data-v="config">Configurar</button></nav></div></header>
+<nav id="nav"><button data-v="empresa">Sua empresa</button><button data-v="telao">Telão</button><button data-v="decisoes">Decisões</button><button data-v="relatorios">Relatórios</button><button data-v="fechamento">Fechamento</button><button data-v="config">Configurar</button></nav></div></header>
 <main class="wrap" id="main"><p>Carregando o simulador…</p></main>
 <div id="ov" role="dialog" aria-label="Processando trimestre"><div class="wrap">
 <div class="ovh"><div><span class="eyebrow" id="ovE">Processando</span><h1 id="ovT">As empresas estão operando</h1></div><div class="bar2"><div class="spd" id="ovSpd"><span>Velocidade</span><button data-s="1">1x</button><button data-s="1.5">1.5x</button><button data-s="2">2x</button><button data-s="3">3x</button></div><button class="btn big" id="ovPause">Pausar</button><button class="btn pri big" id="ovGo">Pular animação</button></div></div>
@@ -240,10 +320,15 @@ const DEC0={preco:9,mkt:30,vend:3,esp:8,assist:0,trein:0,tec:0,terc:0,regra:'emp
 const CONS={
  cCont:{marca:'Gestão 360',area:'Contabilidade',custo:15,imp:.035,cor:'#36d97b',ic:'📊',slogan:'Planejamento tributário que devolve margem',ben:['Imposto sobre a receita 3,5 pontos menor no trimestre','Compensa com receita acima de cerca de R$ 430 mil (uns 48 projetos a R$ 9 mil)']},
  cMkt:{marca:'Ecsilab Marketing',area:'Marketing',custo:20,ef:1.6,cor:'#fdca0a',ic:'🚀',slogan:'Mais demanda com o mesmo orçamento',ben:['Cada real de marketing rende 60% mais: R$ 30 mil investidos valem como R$ 48 mil','Cerca de 12% mais oportunidades com R$ 30 mil de marketing']},
- cRh:{marca:'MS Consulting',area:'Recursos Humanos',custo:22,prod:.08,cor:'#c39bff',ic:'🧩',slogan:'Equipe mais produtiva a partir deste trimestre',ben:['Especialistas produzem 8% mais no trimestre','Novos contratados rendem 75% no primeiro trimestre (sem a consultoria, 50%)']},
+ cRh:{marca:'MS Consulting',area:'Recursos Humanos',custo:26,prod:.08,cor:'#c39bff',ic:'🧩',slogan:'Equipe mais produtiva a partir deste trimestre',ben:['Especialistas produzem 8% mais no trimestre','Novos contratados rendem 75% no primeiro trimestre (sem a consultoria, 50%)']},
+ cOps:{marca:'Écsilab Operações',area:'Operações e processos',custo:28,rew:.03,cor:'#5fc8ff',ic:'⚙️',slogan:'O fluxo de trabalho no ritmo da restrição',ben:['Retrabalho 3 pontos menor já no trimestre da contratação','Um terço a menos de perda por multitarefa quando a operação está sobrecarregada']},
  anal:{marca:'Écsilab',area:'Análise crítica das decisões',custo:25,cor:'#ffffff',ic:'🔎',slogan:'Por que deu certo, por que deu errado',ben:['Análise crítica de cada decisão diante da restrição do trimestre','O que pode estar enviesando a tomada de decisão da equipe e o que fazer no próximo trimestre']}};
 const EXTRAS=Object.keys(CONS);
-const custoCons=d=>EXTRAS.reduce((a,f)=>a+(d[f]?CONS[f].custo:0),0);
+// Pacotes: contrato de 2 trimestres tem 10% de desconto; de 3, 15%. A análise é só por trimestre.
+const DESC={1:0,2:.1,3:.15},MAXN=f=>f==='anal'?1:3;
+const precoServ=(f,n)=>CONS[f].custo*(1-(DESC[n]||0));
+const custoCons=d=>EXTRAS.reduce((a,f)=>a+(d[f]>0?precoServ(f,d[f]):0),0);
+const nomeServ=f=>f==='anal'?'Análise crítica':CONS[f].marca;
 const P={leadBase:140,leadPorVend:55,conv:.45,prodEsp:15,salEsp:24,salVend:15,salAss:8,overhead:40,custoTerc:6,contr:8,demis:15};
 function attract(s,d,c){const mktF=.55+.45*Math.sqrt(Math.max(0,d.mkt*c.mktEf*(d.cMkt?CONS.cMkt.ef:1))/30);return mktF*Math.pow(9/d.preco,c.elast)*(1+c.repW*(s.rep-50)/100)}
 const tecUso=(s,d)=>(s.tec??30)+(d.tec||0)*.3;
@@ -265,10 +350,10 @@ function step(s,d,c,fx={},leadsOv,boomOv){
  const firesAll=Math.max(0,s.esp-d.esp)+Math.max(0,s.vend-d.vend);
  const espEff=d.esp-hired*(d.cRh?.25:.5);
  const focus=.6+.25*Math.min(1,d.assist/Math.max(1,d.esp*.5));
- const rewQ=Math.max(.03,Math.min(.5,s.rew+f.rew));
+ const rewQ=Math.max(.03,Math.min(.5,s.rew+f.rew-(d.cOps?CONS.cOps.rew:0)));
  const capBase=espEff*P.prodEsp*focus*(1-rewQ)*c.prodM*(1+f.prod)*(1+tecBonus(tu))*(1+(d.cRh?CONS.cRh.prod:0));
  const wip=s.fila+vendas;
- const mt=d.regra==='empurrar'?1/(1+.6*Math.max(0,wip/capBase-1)):1;
+ let mt=d.regra==='empurrar'?1/(1+.6*Math.max(0,wip/capBase-1)):1;if(d.cOps)mt=1-(1-mt)*2/3;
  const capEsp=capBase*mt;
  const own=Math.min(wip,capEsp);
  const tercU=Math.min(d.terc,wip-own);
@@ -289,7 +374,8 @@ function step(s,d,c,fx={},leadsOv,boomOv){
  const etapas={mercado:leads*P.conv,vendas:capVendas,entrega:capEsp+d.terc};
  const restr=Object.entries(etapas).sort((a,b)=>a[1]-b[1])[0][0];
  const tec=Math.max(0,(s.tec??30)-4+(d.tec||0)*.6);
- return {s:{caixa:s.caixa+lucro,esp:d.esp,vend:d.vend,assist:d.assist,rep,rew,fila,lucroAc:s.lucroAc+lucro,tec},
+ const cont={};for(const k of EXTRAS)if(d[k]>0&&k!=='anal'){const rr=((s.cont?.[k]||0)>0?s.cont[k]:d[k])-1;if(rr>0)cont[k]=rr}
+ return {s:{caixa:s.caixa+lucro,esp:d.esp,vend:d.vend,assist:d.assist,rep,rew,fila,lucroAc:s.lucroAc+lucro,tec,cont},
   r:{esp:d.esp,vend:d.vend,assist:d.assist,tecUso:tu,boom:bm.b>0?{min:bm.min,ok,leads:boomL}:null,boomPerdido,leads,vendas,capVendas,capEsp,capBase,mt,wip,entregues,tercU,cancel,fila,filaIni:s.fila,SL,rep,rew,bruta,imposto,receita,cTerc,ganho,juros,desp,lucro,etapas,restr,focus,cCons,impEcon}};
 }
 function fxDe(c,desd,k){const fx={};if(desd&&k){for(const [a,v] of Object.entries(c[desd].fx))fx[a]=v*k;if(c[desd].tecMin)fx.tecMin=c[desd].tecMin}return fx}
@@ -316,7 +402,7 @@ const PONTE=(()=>{try{return window.parent!==window?window.parent.ecsilabPonte||
 const EQ=PONTE?.modo==='equipe',FAC=PONTE?.modo==='facilitador';
 const KEY_EQ='ecsilab-torneio-equipe';
 let S;
-try{S=window.claude?.hot?.data?.cfg?window.claude.hot.data:JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
 function norm(){
 if(!S||!S.cfg)S=fresh();
 S.cfg.modo=S.cfg.modo||'comparativo';S.cfg.risco=S.cfg.risco||'nenhum';S.cfg.tempo=S.cfg.tempo||15;S.cfg.preset=S.cfg.preset||'manual';S.cfg.imp=S.cfg.imp??8;S.desd=S.desd||[];
@@ -325,11 +411,10 @@ S.cfg.teams.forEach((t,i)=>{if(!t.animal)t.animal=DEFA[i%DEFA.length]});
 S.cfg.scen=S.cfg.scen.map(id=>SCEN.some(s=>s.id===id)?id:'s1');S.receb=S.receb||{};
 }
 if(!EQ)norm();
-window.claude?.hot?.snapshot?.(()=>S);
 let pubT=0;
 const save=()=>{
  if(EQ){try{localStorage.setItem(KEY_EQ,JSON.stringify({eq:S.eq,draft:S.draft,draftQ:S.draftQ,view:S.view}))}catch(e){}return}
- try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(!FAC)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  if(FAC){clearTimeout(pubT);pubT=setTimeout(publicar,600)}};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -342,7 +427,18 @@ const OCULTO={...B,id:'oculto',nome:'Cenário oculto',txt:'O facilitador ainda n
 const scenOf=i=>{const id=S.cfg.scen[i];if(id==null&&EQ)return OCULTO;return SCEN.find(s=>s.id===id)||SCEN[0]};
 const H=id=>S.hist[id]||(S.hist[id]=[]);
 const stOf=(id,k=S.k)=>k>0&&H(id)[k-1]?H(id)[k-1].s:{...START};
-const lastDec=id=>{const h=H(id);const d=h.length?{...DEC0,...h[h.length-1].d}:{...DEC0};EXTRAS.forEach(f=>d[f]=0);return d};
+const lastDec=id=>{const h=H(id);const u=h[h.length-1];const d=u?{...DEC0,...u.d}:{...DEC0};EXTRAS.forEach(f=>d[f]=u&&(u.s.cont?.[f]||0)>0?u.d[f]:0);return d};
+// contrato em andamento: não dá para cancelar nem mudar a duração
+const trav=(id,f)=>(stOf(id).cont?.[f]||0)>0;
+const faltam=(id,f)=>stOf(id).cont?.[f]||0;
+// serviços novos só se o caixa cobrir o primeiro trimestre deles; devolve os que ficaram de fora
+function normServ(id,d){
+ const base=lastDec(id);
+ EXTRAS.forEach(f=>{d[f]=trav(id,f)?base[f]:Math.max(0,Math.min(MAXN(f),Math.round(Number(d[f])||0)))});
+ const caixa=stOf(id).caixa,fora=[];
+ const novo=()=>EXTRAS.reduce((a,f)=>a+(d[f]>0&&!trav(id,f)?precoServ(f,d[f]):0),0);
+ for(const f of EXTRAS.slice().reverse()){if(novo()<=Math.max(0,caixa))break;if(d[f]>0&&!trav(id,f)){d[f]=0;fora.push(f)}}
+ return fora}
 const draftOf=id=>S.draft[id]||(S.draft[id]=lastDec(id));
 const ETAPA={mercado:'Mercado',vendas:'Vendas',entrega:'Entrega'};
 const col=i=>COLORS[i%COLORS.length];
@@ -358,6 +454,42 @@ const FIELDS=[
  ['trein','Treinamento e padronização','R$ mil',0,100,5],
  ['tec','Tecnologia e desenvolvimento','R$ mil',0,150,5],
  ['terc','Terceirização (limite)','projetos',0,40,1]];
+// ---------- participante computador ----------
+// fácil: olha só este trimestre e mexe pouco (decisões comuns); normal: olha dois trimestres e mexe em tudo, sem consultorias;
+// hell: planeja até o fim do torneio, usa consultorias e pondera o risco de desdobramento. Nenhum nível conhece os cenários futuros.
+const BOT={easy:{nome:'Fácil',h:1,f:['preco','mkt','vend','esp'],serv:false,regra:false,pass:2,mult:[1],ruido:1},
+ normal:{nome:'Normal',h:2,f:['preco','mkt','vend','esp','assist','trein','tec','terc'],serv:false,regra:true,pass:3,mult:[1,2,4],ruido:.5},
+ hell:{nome:'Hell',h:99,f:['preco','mkt','vend','esp','assist','trein','tec','terc'],serv:true,regra:true,pass:6,mult:[1,2,4,8],ruido:0}};
+function botDec(s0,base,c0,nivel,resta,riscoK,seed){
+ const L=BOT[nivel]||BOT.normal,H=Math.max(1,Math.min(L.h,resta)),lim=Object.fromEntries(FIELDS.map(x=>[x[0],x]));
+ let r=seed>>>0||1;const rnd=()=>{r=(r*1664525+1013904223)>>>0;return r/4294967296};
+ const cs=[c0,...Array.from({length:H-1},()=>({...B,impBase:c0.impBase}))];
+ const ramos=riscoK?[fxDe(c0,'up',riscoK),fxDe(c0,'down',riscoK)]:[{}];
+ const ajusta=(s,d,prev)=>{for(const f of EXTRAS){if(f==='anal'){d[f]=0;continue}if((s.cont?.[f]||0)>0)d[f]=prev[f]}
+  const novo=()=>EXTRAS.reduce((a,f)=>a+(d[f]>0&&!((s.cont?.[f]||0)>0)?precoServ(f,d[f]):0),0);
+  for(const f of EXTRAS.slice().reverse()){if(novo()<=Math.max(0,s.caixa))break;if(d[f]>0&&!((s.cont?.[f]||0)>0))d[f]=0}return d};
+ const nota=plano=>{let t=0;for(const fx of ramos){let s=s0,prev=base;for(let q=0;q<H;q++){const d=ajusta(s,{...plano[q]},prev);const o=step(s,d,cs[q],q?{}:fx);s=o.s;prev=d}t+=s.lucroAc+s.rep*.3+Math.min(0,s.caixa)*.2}return t/ramos.length};
+ const ini={...DEC0,...base};if(!L.serv)EXTRAS.forEach(f=>ini[f]=0);ini.anal=0;
+ const plano=Array.from({length:H},()=>({...ini}));
+ let melhor=nota(plano);
+ for(let p=0;p<L.pass;p++){let mudou=false;
+  for(let q=0;q<H;q++){
+   for(const f of L.f){const [,,,mn,mx,st]=lim[f],v0=plano[q][f];
+    for(const m of L.mult)for(const sg of [-1,1]){const v=Math.min(mx,Math.max(mn,+(v0+sg*m*st).toFixed(2)));if(v===plano[q][f])continue;
+     const ant=plano[q][f];plano[q][f]=v;const n=nota(plano);if(n>melhor+1e-6){melhor=n;mudou=true}else plano[q][f]=ant}}
+   if(L.regra){const ant=plano[q].regra;plano[q].regra=ant==='ritmo'?'empurrar':'ritmo';const n=nota(plano);if(n>melhor+1e-6){melhor=n;mudou=true}else plano[q].regra=ant}
+   if(L.serv&&q===0)for(const f of EXTRAS){if(f==='anal'||(s0.cont?.[f]||0)>0)continue;const ant=plano[0][f];
+    for(let n=0;n<=Math.min(MAXN(f),H);n++){if(n===ant)continue;plano[0][f]=n;for(let j=1;j<H;j++)plano[j][f]=j<n?n:plano[j][f];const v=nota(plano);if(v>melhor+1e-6){melhor=v;mudou=true}else{plano[0][f]=ant;for(let j=1;j<H;j++)plano[j][f]=j<ant?ant:plano[j][f]}}}
+  }
+  if(!mudou)break}
+ const d=ajusta(s0,{...plano[0]},base);
+ // um pouco de imprecisão humana nos níveis mais baixos
+ if(L.ruido)for(const f of ['preco','mkt']){const [,,,mn,mx,st]=lim[f];if(rnd()<.5*L.ruido)d[f]=Math.min(mx,Math.max(mn,+(d[f]+(rnd()<.5?-1:1)*st*Math.ceil(L.ruido*2)).toFixed(2)))}
+ return d}
+const botDe=t=>t&&BOT[t.bot]?t.bot:null;
+const botTag=t=>botDe(t)?` <span class="tag bot" title="Equipe controlada pelo computador">🤖 ${BOT[t.bot].nome}</span>`:'';
+// quem já enviou: equipes que mandaram pela área da equipe + as do computador (decidem na hora)
+const enviados=()=>[...new Set([...Object.keys(S.receb||{}),...S.cfg.teams.filter(botDe).map(t=>t.id)])].filter(id=>S.cfg.teams.some(t=>t.id===id));
 function ranking(k=S.k){return S.cfg.teams.map((t,i)=>({t,i,s:stOf(t.id,k),r:k>0?H(t.id)[k-1]?.r:null})).sort((a,b)=>b.s.lucroAc-a.s.lucroAc||b.s.rep-a.s.rep)}
 function setView(v){S.view=v;save();render()}
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)setView(b.dataset.v)});
@@ -371,7 +503,7 @@ function flowCard(t,i,r){
  <p class="note" style="margin:8px 0 0">Restrição: <span class="tag">${ETAPA[r.restr]}</span> · entregou <b class="num">${nf(r.entregues)}</b> · fila <b class="num">${nf(r.fila)}</b></p>${r.boom&&!r.boom.ok?`<p class="note" style="margin:6px 0 0;color:var(--red)">Perdeu a oportunidade: tecnologia ${nf(r.tecUso)}, mínimo ${r.boom.min}</p>`:''}</div>`}
 
 function board(rk,k){
- return `<div class="lb">${rk.map((x,p)=>{const own=!EQ||x.t.id===S.eq,tg=own?'button':'div';return `<${tg} class="lbr ${p<3&&k>0?'p'+(p+1):''}${EQ&&x.t.id===S.eq?' eu':''}"${own?` data-t="${x.t.id}"`:''}><span class="pos">${p+1}</span>${emb(x.t,x.i)}<span class="lbn"><b>${esc(x.t.nome)}${EQ&&x.t.id===S.eq?' <span class="tag">sua equipe</span>':''}</b><span>${esc(AN(x.t.animal)[1])}${x.r?.restr?' · restrição: '+ETAPA[x.r.restr]:''}</span></span><span class="lbv"><b class="num ${x.s.lucroAc<0?'neg':''}">${rs(x.s.lucroAc)}</b><span class="note">reputação ${nf(x.s.rep)}</span><span class="hp ${hpc(x.s.rep)}"><i style="width:${Math.max(2,x.s.rep)}%"></i></span></span></${tg}>`}).join('')}</div>`}
+ return `<div class="lb">${rk.map((x,p)=>{const own=!EQ||x.t.id===S.eq,tg=own?'button':'div';return `<${tg} class="lbr ${p<3&&k>0?'p'+(p+1):''}${EQ&&x.t.id===S.eq?' eu':''}"${own?` data-t="${x.t.id}"`:''}><span class="pos">${p+1}</span>${emb(x.t,x.i)}<span class="lbn"><b>${esc(x.t.nome)}${EQ&&x.t.id===S.eq?' <span class="tag">sua equipe</span>':''}${botTag(x.t)}</b><span>${esc(AN(x.t.animal)[1])}${x.r?.restr?' · restrição: '+ETAPA[x.r.restr]:''}</span></span><span class="lbv"><b class="num ${x.s.lucroAc<0?'neg':''}">${rs(x.s.lucroAc)}</b><span class="note">reputação ${nf(x.s.rep)}</span><span class="hp ${hpc(x.s.rep)}"><i style="width:${Math.max(2,x.s.rep)}%"></i></span></span></${tg}>`}).join('')}</div>`}
 
 function vTelao(){
  const k=S.k,done=k>=R(),cur=done?null:scenOf(k);
@@ -384,7 +516,7 @@ function vTelao(){
  <h1>${done?`<span class="y">${esc(rk[0].t.nome)}</span> venceu o torneio`:k===0?'O resultado só cresce onde está a restrição':`Liderança: <span class="y">${esc(rk[0].t.nome)}</span>`}</h1></div>
  <div class="bar2">${done?'':`<button class="btn pri big" id="go">Lançar decisões</button>`}${k>0?`<button class="btn" id="undo">Desfazer trimestre ${k}</button><button class="btn" id="novo">Nova rodada</button>`:''}</div></div>
  ${done&&R()<12?`<div class="hud" style="margin-bottom:20px;box-shadow:inset 0 0 0 2px var(--y)"><h2>E se o jogo continuasse?</h2><p class="mut" style="margin-top:-4px">Acrescente mais um trimestre para ver se as decisões se sustentam no prazo mais longo. As empresas seguem do ponto onde pararam.</p><div class="bar2"><select id="extraSc" aria-label="Cenário do novo trimestre" style="width:auto;max-width:100%">${SCEN.map(c=>`<option value="${c.id}"${c.id===(SCEN.find(x=>!S.cfg.scen.includes(x.id))||SCEN[0]).id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select><button class="btn pri" id="addQ">Adicionar novo trimestre</button></div></div>`:''}
- ${pod}<div class="grid2"><div>${k>0?desdCard(k-1):''}${mission}
+ ${pod}${done?'':avisoFechado()+faixaEnvios(enviados())}<div class="grid2"><div>${k>0?desdCard(k-1):''}${mission}
  <div class="hud"><h2>Placar</h2>${board(rk,k)}<p class="note" style="margin:0">Toque numa empresa para ver o DRE e a evolução.</p></div></div>
  <div class="hud"><h2>Lucro acumulado</h2><div class="fig"><svg id="chart" role="img" aria-label="Lucro acumulado de cada equipe por trimestre"></svg></div></div></div>
  ${k>0?`<div class="bar2" style="margin-top:28px;justify-content:space-between"><h2 style="margin:0">Trimestre ${k} processado</h2><button class="btn pri" id="toRel">Ver relatório do trimestre</button></div><details class="caps" style="margin-top:14px"${S.capsOpen?' open':''}><summary>Capacidade por etapa de cada empresa (só facilitador: as equipes não veem as capacidades umas das outras)</summary><p class="note">Capacidade de cada etapa em projetos por trimestre. A barra amarela é a mais estreita: é ela que define o resultado.</p><div class="flows">${rk.map(x=>flowCard(x.t,x.i,x.r)).join('')}</div></details>`:''}`}
@@ -418,14 +550,15 @@ function drawChart(){
 function vDecisoes(){
  const k=S.k;if(k>=R())return `<h1>Torneio encerrado</h1><p class="mut">Use Configurar para começar um novo torneio.</p>`;
  return `<div class="hero"><div><span class="eyebrow">Trimestre ${k+1} de ${R()}${S.reveal?' · '+esc(scenOf(k).nome):''}</span><h1>Decisões das equipes</h1>
- <p class="mut" style="margin:10px 0 0">${FAC?`As decisões que as equipes enviam pela área da equipe entram aqui sozinhas (<b style="color:var(--ink)">${Object.keys(S.receb||{}).length} de ${S.cfg.teams.length}</b> enviadas). Você pode ajustar ou digitar as de quem usa ficha em papel.`:'Digite o que cada equipe marcou na ficha.'} Os campos já vêm com a decisão do trimestre anterior.</p></div>
- <div class="bar2"><button class="btn pri big" id="run">Processar trimestre ${k+1}</button></div></div>
+ <p class="mut" style="margin:10px 0 0">${FAC?`As decisões que as equipes enviam pela área da equipe entram aqui sozinhas (<b style="color:var(--ink)">${enviados().length} de ${S.cfg.teams.length}</b> enviadas). Você pode ajustar ou digitar as de quem usa ficha em papel.`:'Digite o que cada equipe marcou na ficha.'} Os campos já vêm com a decisão do trimestre anterior.</p></div>
+ <div class="bar2"><button class="btn pri big" id="run">Processar trimestre ${k+1}</button></div></div>${avisoFechado()}
  <div class="teams">${S.cfg.teams.map((t,i)=>{const d=draftOf(t.id),s=stOf(t.id);
+ if(botDe(t))return `<div class="hud" data-team="${t.id}"><div class="th">${emb(t,i,40)}<h3>${esc(t.nome)}${botTag(t)}</h3></div><p class="env" style="margin:0 0 8px">Joga o computador</p><p class="note" style="margin:0">Hoje: ${s.esp} especialistas, ${s.vend} vendedores, ${s.assist} assistentes · caixa <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span></p><p class="note">O computador decide quando você processar o trimestre, com o que sabe neste momento: a própria empresa e o cenário atual. Ele não vê os próximos cenários nem as decisões das outras equipes. As decisões aparecem depois nos relatórios.</p></div>`;
  return `<div class="hud" data-team="${t.id}"><div class="th">${emb(t,i,40)}<h3>${esc(t.nome)}</h3></div>${FAC?(S.receb?.[t.id]?`<p class="env" style="margin:0 0 8px">Recebida da equipe às ${hora(S.receb[t.id])}</p>`:`<p class="env no" style="margin:0 0 8px">Aguardando a equipe</p>`):''}
  <p class="note" style="margin:0 0 6px">Hoje: ${s.esp} especialistas, ${s.vend} vendedores, ${s.assist} assistentes · tecnologia ${nf(s.tec??30)} · retrabalho ${pct(s.rew)} · fila ${nf(s.fila)} · caixa <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span></p>${s.rew<=.08?'<p class="note" style="margin:0 0 6px;color:var(--y)">Retrabalho já baixo: treinamento extra reduz pouco.</p>':''}
  ${FIELDS.map(([f,l,u,mn,mx,st])=>`<label class="f" for="${t.id}-${f}"><span>${l}<small>${u}</small></span><input type="number" inputmode="decimal" id="${t.id}-${f}" data-f="${f}" min="${mn}" max="${mx}" step="${st}" value="${d[f]}"></label>`).join('')}
  <label class="f" for="${t.id}-regra"><span>Liberação de trabalho<small>como a operação aceita pedidos</small></span><select id="${t.id}-regra" data-f="regra"><option value="empurrar"${d.regra==='empurrar'?' selected':''}>Empurrar tudo</option><option value="ritmo"${d.regra==='ritmo'?' selected':''}>No ritmo do gargalo</option></select></label>
- <p class="note" style="margin:10px 0 4px">Serviços pagos com o caixa neste trimestre</p><div class="chk">${EXTRAS.map(f=>`<label><input type="checkbox" data-f="${f}"${d[f]?' checked':''}> ${esc(CONS[f].marca==='Écsilab'?'Análise crítica':CONS[f].marca)} <small>${rs(CONS[f].custo)}</small></label>`).join('')}</div></div>`}).join('')}</div>`}
+ <p class="note" style="margin:10px 0 4px">Serviços pagos com o caixa (trimestres de contrato)</p><div class="chk">${EXTRAS.map(f=>`<label>${esc(nomeServ(f))} <select data-f="${f}"${trav(t.id,f)?' disabled title="Contrato em andamento"':''} style="width:auto">${Array.from({length:MAXN(f)+1},(_,n)=>`<option value="${n}"${Number(d[f]||0)===n?' selected':''}>${n===0?'não':n===1?(f==='anal'?'sim':'1'):n+' (−'+pct(DESC[n])+')'}</option>`).join('')}</select>${trav(t.id,f)?' <small>em contrato</small>':''}</label>`).join('')}</div>${(()=>{const dd={...d},fora=normServ(t.id,dd);return fora.length?`<p class="note" style="color:var(--red);margin:6px 0 0">Caixa não cobre ${fora.map(nomeServ).join(', ')}: fica de fora ao processar.</p>`:''})()}</div>`}).join('')}</div>`}
 
 function detail(id){
  const i=S.cfg.teams.findIndex(t=>t.id===id),t=S.cfg.teams[i],h=H(id).slice(0,S.k);
@@ -464,6 +597,8 @@ function relatorio(id,j){
  if(d.cCont)add(r.impEcon>=CONS.cCont.custo?'bom':'ruim',`Gestão 360 (contabilidade) economizou ${rs(r.impEcon)} de impostos, para um custo de ${rs(CONS.cCont.custo)}${r.impEcon>=CONS.cCont.custo?'':': a receita ainda era pequena para compensar'}.`);
  if(d.cMkt)add(r.restr==='mercado'?'bom':'ruim',`Ecsilab Marketing fez cada real de marketing render 60% mais${r.restr==='mercado'?', e a demanda era a restrição':', mas a restrição estava em '+ETAPA[r.restr]+': a demanda extra não virou resultado'}.`);
  if(d.cRh)add(r.restr==='entrega'?'bom':'ruim',`MS Consulting (RH) aumentou a produtividade dos especialistas${r.restr==='entrega'?', exatamente na restrição':', mas a entrega não era a restrição'}.`);
+ if(d.cOps)add(r.restr==='entrega'?'bom':'ruim',`Écsilab Operações reduziu o retrabalho e a perda por multitarefa${r.restr==='entrega'?', direto na restrição':', mas a entrega não era a restrição'}.`);
+ if(s.cont&&Object.keys(s.cont).length)add('info',`Contratos em andamento no próximo trimestre: ${Object.entries(s.cont).map(([f,n])=>nomeServ(f)+' (mais '+n+')').join(', ')}.`);
  if(r.share!=null)add('info',`Fatia do mercado disputado: ${pct(r.share)}.`);
  if(r.juros>.5)add('ruim',`Caixa negativo custou ${rs(r.juros)} de juros.`);
  if(dd)add(dd.tipo==='up'?'bom':'ruim',`Desdobramento do cenário: ${dd.nome}.`);
@@ -482,6 +617,39 @@ function contrafactual(id,j,mud){
  const c={...scenOf(j),impBase:(S.cfg.imp??8)/100},fx=fxDe(c,S.desd[j],rk.k);
  const lo=S.cfg.modo==='competitivo'&&x.r.share!=null?x.r.leads-(x.r.boom?.ok?x.r.boom.leads:0):null;
  return step(prev,{...x.d,...mud},c,fx,lo!=null&&!mud.preco&&!mud.mkt&&!mud.cMkt?lo:undefined).r.lucro;
+}
+// a decisão do trimestre mexeu em alguma alavanca da etapa que era a restrição?
+function atacou(d,pd,rs0){return rs0==='entrega'?(d.esp>pd.esp||d.assist>pd.assist||d.trein>0||d.regra==='ritmo'||d.terc>pd.terc||d.cRh>0||d.cOps>0||d.preco>pd.preco):rs0==='vendas'?d.vend>pd.vend:(d.mkt>pd.mkt||d.preco<pd.preco||d.cMkt>0||d.tec>0)}
+function vieses(id,j){
+ const h=H(id),x=h[j];if(!x)return [];
+ const r=x.r,d={...DEC0,...x.d},s=x.s,prev=j>0?h[j-1].s:{...START},pd=j>0?{...DEC0,...h[j-1].d}:{...DEC0},pr=j>0?h[j-1].r:null;
+ const E=r.etapas,rs0=r.restr;
+ const out=[],V=(n,t)=>out.push({n,t});
+ const fora=[];if(d.mkt>pd.mkt+4&&rs0!=='mercado')fora.push('marketing');if(d.vend>pd.vend&&rs0!=='vendas')fora.push('vendedores');if(d.esp>pd.esp&&rs0!=='entrega')fora.push('especialistas');if(d.cMkt&&rs0!=='mercado')fora.push('consultoria de marketing');if(d.cRh&&rs0!=='entrega')fora.push('consultoria de RH');if(d.cOps&&rs0!=='entrega')fora.push('consultoria de operações');
+ if(fora.length)V('Otimização local',`A equipe reforçou ${fora.join(', ')} enquanto a restrição estava em ${ETAPA[rs0]}. É a tendência de melhorar a área mais visível ou mais confortável, e não a que limita o sistema. Pergunta para a próxima rodada: "isso aumenta o que passa pela restrição?"`);
+ if(d.regra==='empurrar'&&r.mt<.95)V('Viés da ocupação total',`A crença de que manter todo mundo ocupado é ser eficiente. Empurrar todos os pedidos para a operação fez a equipe produzir ${pct(1-r.mt)} a menos por causa da multitarefa.`);
+ if(j>0&&FIELDS.every(([f])=>Number(d[f])===Number(pd[f]))&&d.regra===pd.regra&&(r.lucro<0||r.fila>prev.fila+3))V('Viés do status quo (ancoragem)',`As decisões ficaram iguais às do trimestre anterior, mesmo com ${r.lucro<0?'prejuízo':'a fila crescendo'}. A decisão anterior virou âncora e o novo cenário não foi levado em conta.`);
+ if(pr&&pr.restr===rs0&&j>0){if(!atacou(d,pd,rs0))V('Viés de confirmação',`A restrição já era ${ETAPA[rs0]} no trimestre anterior, e nenhuma decisão deste trimestre atacou essa etapa. É comum a equipe buscar sinais que confirmam o plano que já tinha, em vez de olhar o dado que contradiz.`)}
+ if(d.trein===0&&(d.tec||0)===0&&(prev.rew>.15||(s.tec??30)<40))V('Miopia de curto prazo',`Sem treinamento e sem tecnologia neste trimestre, com retrabalho em ${pct(prev.rew)} e tecnologia em ${nf(s.tec??30)}. Cortar o que não aparece no lucro do trimestre protege o resultado de agora e enfraquece os próximos.`);
+ if(d.esp-pd.esp>=4||d.vend-pd.vend>=2||Math.abs(d.preco-pd.preco)>=2||d.mkt-pd.mkt>=60)V('Excesso de confiança',`A equipe fez uma mudança grande de uma vez (${[d.esp-pd.esp>=4?'+'+(d.esp-pd.esp)+' especialistas':'',d.vend-pd.vend>=2?'+'+(d.vend-pd.vend)+' vendedores':'',Math.abs(d.preco-pd.preco)>=2?'preço de R$ '+nf(pd.preco,1)+' para R$ '+nf(d.preco,1)+' mil':'',d.mkt-pd.mkt>=60?'marketing +'+rs(d.mkt-pd.mkt):''].filter(Boolean).join(', ')}). Apostas grandes sem testar o efeito aumentam o risco de errar a mão.`);
+ if(d.preco<pd.preco&&rs0==='entrega')V('Ilusão do preço baixo',`Baixar preço para vender mais quando o problema era entregar. A empresa abriu mão de margem sem conseguir entregar o volume extra.`);
+ if(rs0!=='entrega'&&E.entrega>E[rs0]*1.4&&d.esp>=pd.esp)V('Aversão à perda',`A entrega tinha muita folga e a equipe manteve toda a estrutura. Cortar capacidade parece perda, mas capacidade que não passa pela restrição é só custo.`);
+ return out;
+}
+// quanto cada decisão que mudou pesou no lucro do trimestre (refazendo o trimestre sem ela)
+function impactos(id,j){
+ const h=H(id),x=h[j];if(!x)return [];
+ const d={...DEC0,...x.d},pd=j>0?{...DEC0,...h[j-1].d}:{...DEC0},out=[];
+ const ef=(mud,txt)=>{const l=contrafactual(id,j,mud);if(l!=null)out.push({txt,v:x.r.lucro-l,j})};
+ if(d.mkt!==pd.mkt)ef({mkt:pd.mkt},`Marketing de ${rs(pd.mkt)} para ${rs(d.mkt)}`);
+ if(d.preco!==pd.preco)ef({preco:pd.preco},`Preço de R$ ${nf(pd.preco,1)} para R$ ${nf(d.preco,1)} mil`);
+ if(d.vend!==pd.vend)ef({vend:pd.vend},`Vendedores de ${pd.vend} para ${d.vend}`);
+ if(d.esp!==pd.esp)ef({esp:pd.esp},`Especialistas de ${pd.esp} para ${d.esp}`);
+ if(d.assist!==pd.assist)ef({assist:pd.assist},`Assistentes de ${pd.assist} para ${d.assist}`);
+ if(d.regra!==pd.regra)ef({regra:pd.regra},d.regra==='ritmo'?'Liberar o trabalho no ritmo do gargalo':'Voltar a empurrar todo o trabalho');
+ if(d.terc!==pd.terc)ef({terc:pd.terc},`Terceirização de ${pd.terc} para ${d.terc}`);
+ for(const f of EXTRAS)if(f!=='anal'&&d[f]>0)ef({[f]:0},`Contratar ${nomeServ(f)}`);
+ return out;
 }
 function analise(id,j){
  const h=H(id),x=h[j];if(!x)return '';
@@ -512,23 +680,15 @@ function analise(id,j){
  if(d.terc!==pd.terc)add(rs0==='entrega'?r.tercU>.5:null,`Limite de terceirização: ${d.terc} projetos (usou ${nf(r.tercU)}).`);
  if(d.cCont){const v=ef({cCont:0});add(v>0,`Gestão 360 (contabilidade): economizou ${rs(r.impEcon)} de impostos por ${rs(CONS.cCont.custo)}.${imp(v)}`)}
  if(d.cMkt){const v=ef({cMkt:0});add(rs0==='mercado'&&v>0,`Ecsilab Marketing: ${rs0==='mercado'?'reforçou a demanda, que era a restrição.':'a demanda não era a restrição, então a consultoria não virou resultado.'}${imp(v)}`)}
+ if(d.cOps){const v=ef({cOps:0});add(rs0==='entrega'&&v>0,`Écsilab Operações: ${rs0==='entrega'?'menos retrabalho e multitarefa na restrição.':'melhorou a entrega, que tinha folga.'}${imp(v)}`)}
  if(d.cRh){const v=ef({cRh:0});add(rs0==='entrega'&&v>0,`MS Consulting (RH): ${rs0==='entrega'?'aumentou a capacidade justamente na restrição.':'aumentou a produtividade de uma etapa que tinha folga.'}${imp(v)}`)}
  if(!dec.length)dec.push('<li><i style="background:rgba(255,255,255,.55)"></i>A equipe repetiu as decisões do trimestre anterior.</li>');
  // 4. vieses
- const V=(n,t)=>vies.push(`<div class="vies"><b>${n}</b>${t}</div>`);
- const fora=[];if(d.mkt>pd.mkt+4&&rs0!=='mercado')fora.push('marketing');if(d.vend>pd.vend&&rs0!=='vendas')fora.push('vendedores');if(d.esp>pd.esp&&rs0!=='entrega')fora.push('especialistas');if(d.cMkt&&rs0!=='mercado')fora.push('consultoria de marketing');if(d.cRh&&rs0!=='entrega')fora.push('consultoria de RH');
- if(fora.length)V('Otimização local',`A equipe reforçou ${fora.join(', ')} enquanto a restrição estava em ${ETAPA[rs0]}. É a tendência de melhorar a área mais visível ou mais confortável, e não a que limita o sistema. Pergunta para a próxima rodada: "isso aumenta o que passa pela restrição?"`);
- if(d.regra==='empurrar'&&r.mt<.95)V('Viés da ocupação total',`A crença de que manter todo mundo ocupado é ser eficiente. Empurrar todos os pedidos para a operação fez a equipe produzir ${pct(1-r.mt)} a menos por causa da multitarefa.`);
- if(j>0&&FIELDS.every(([f])=>Number(d[f])===Number(pd[f]))&&d.regra===pd.regra&&(r.lucro<0||r.fila>prev.fila+3))V('Viés do status quo (ancoragem)',`As decisões ficaram iguais às do trimestre anterior, mesmo com ${r.lucro<0?'prejuízo':'a fila crescendo'}. A decisão anterior virou âncora e o novo cenário não foi levado em conta.`);
- if(pr&&pr.restr===rs0&&j>0){const mexeu=rs0==='entrega'?(d.esp>pd.esp||d.assist>pd.assist||d.trein>0||d.regra==='ritmo'||d.terc>pd.terc||d.cRh||d.preco>pd.preco):rs0==='vendas'?d.vend>pd.vend:(d.mkt>pd.mkt||d.preco<pd.preco||d.cMkt||d.tec>0);if(!mexeu)V('Viés de confirmação',`A restrição já era ${ETAPA[rs0]} no trimestre anterior, e nenhuma decisão deste trimestre atacou essa etapa. É comum a equipe buscar sinais que confirmam o plano que já tinha, em vez de olhar o dado que contradiz.`)}
- if(d.trein===0&&(d.tec||0)===0&&(prev.rew>.15||(s.tec??30)<40))V('Miopia de curto prazo',`Sem treinamento e sem tecnologia neste trimestre, com retrabalho em ${pct(prev.rew)} e tecnologia em ${nf(s.tec??30)}. Cortar o que não aparece no lucro do trimestre protege o resultado de agora e enfraquece os próximos.`);
- if(d.esp-pd.esp>=4||d.vend-pd.vend>=2||Math.abs(d.preco-pd.preco)>=2||d.mkt-pd.mkt>=60)V('Excesso de confiança',`A equipe fez uma mudança grande de uma vez (${[d.esp-pd.esp>=4?'+'+(d.esp-pd.esp)+' especialistas':'',d.vend-pd.vend>=2?'+'+(d.vend-pd.vend)+' vendedores':'',Math.abs(d.preco-pd.preco)>=2?'preço de R$ '+nf(pd.preco,1)+' para R$ '+nf(d.preco,1)+' mil':'',d.mkt-pd.mkt>=60?'marketing +'+rs(d.mkt-pd.mkt):''].filter(Boolean).join(', ')}). Apostas grandes sem testar o efeito aumentam o risco de errar a mão.`);
- if(d.preco<pd.preco&&rs0==='entrega')V('Ilusão do preço baixo',`Baixar preço para vender mais quando o problema era entregar. A empresa abriu mão de margem sem conseguir entregar o volume extra.`);
- if(rs0!=='entrega'&&E.entrega>E[rs0]*1.4&&d.esp>=pd.esp)V('Aversão à perda',`A entrega tinha muita folga e a equipe manteve toda a estrutura. Cortar capacidade parece perda, mas capacidade que não passa pela restrição é só custo.`);
+ for(const v of vieses(id,j))vies.push(`<div class="vies"><b>${v.n}</b>${v.t}</div>`);
  if(!vies.length)ok.push(`<div class="ok"><b>Sem sinais fortes de viés neste trimestre</b>As decisões olharam para a restrição. Continue perguntando, a cada decisão, se ela aumenta o que passa pela etapa mais estreita.</div>`);
  // 5. próximo passo
  const def=Math.max(0,r.wip-r.capEsp-d.terc);
- if(rs0==='entrega'){rec.push(`A entrega deixou ${nf(def)} projetos para trás. Antes de contratar, explore a restrição: liberar o trabalho no ritmo do gargalo${d.regra==='ritmo'?' (já feito)':''}; assistentes até 1 para cada 2 especialistas (hoje ${d.assist} para ${d.esp}); treinamento para baixar o retrabalho (${pct(s.rew)}); terceirizar o excesso; e preço maior para escolher melhor os clientes.`);if(!d.cRh)rec.push(`A MS Consulting (RH, ${rs(CONS.cRh.custo)}) aumenta a produtividade justamente na restrição.`)}
+ if(rs0==='entrega'){rec.push(`A entrega deixou ${nf(def)} projetos para trás. Antes de contratar, explore a restrição: liberar o trabalho no ritmo do gargalo${d.regra==='ritmo'?' (já feito)':''}; assistentes até 1 para cada 2 especialistas (hoje ${d.assist} para ${d.esp}); treinamento para baixar o retrabalho (${pct(s.rew)}); terceirizar o excesso; e preço maior para escolher melhor os clientes.`);if(!d.cRh)rec.push(`A MS Consulting (RH, ${rs(CONS.cRh.custo)}) aumenta a produtividade justamente na restrição.`);if(!d.cOps)rec.push(`A Écsilab Operações (${rs(CONS.cOps.custo)}) corta retrabalho e multitarefa na entrega.`)}
  else if(rs0==='vendas'){const nv=Math.ceil((E.mercado-E.vendas)/(P.leadPorVend*P.conv));rec.push(`O mercado oferecia ${nf(E.mercado-E.vendas)} vendas a mais do que a equipe comercial fechava: cerca de ${nv} vendedor(es) a mais resolveriam. Confira se a entrega acompanha o novo volume.`)}
  else{rec.push(`A demanda é a restrição: marketing${S.cfg.modo==='competitivo'?', preço e reputação (que definem a fatia do mercado)':' e preço'}, e tecnologia para as oportunidades que exigem índice mínimo. Segure contratações na operação até a demanda crescer.`);if(!d.cMkt)rec.push(`A Ecsilab Marketing (${rs(CONS.cMkt.custo)}) faz cada real de marketing render 60% mais.`)}
  if(!d.cCont&&r.bruta>CONS.cCont.custo/CONS.cCont.imp)rec.push(`Com receita de ${rs(r.bruta)}, a Gestão 360 (${rs(CONS.cCont.custo)}) teria economizado cerca de ${rs(r.bruta*CONS.cCont.imp)} em impostos.`);
@@ -539,8 +699,13 @@ function abrirAnalise(id,j){
  dl.innerHTML=`<div class="th">${emb(t,i,52)}<div><span class="eyebrow">Análise crítica Écsilab · T${j+1}</span><h2 style="margin:0">${esc(t.nome)}</h2></div></div>${analise(id,j)}<button class="btn pri" id="close">Fechar</button>`;
  dl.showModal();
 }
-function banner(f,on,pode){const c=CONS[f];
- return `<div class="ban${on?' on':''}" style="--bc:${c.cor}">${on?'<span class="sel">Contratado</span>':''}<span class="ic">${c.ic}</span><span class="ar">${esc(c.area)}</span><h3>${esc(c.marca==='Écsilab'?'Análise crítica Écsilab':c.marca)}</h3><p class="sl">${esc(c.slogan)}</p><ul>${c.ben.map(b=>`<li>${esc(b)}</li>`).join('')}</ul><div class="pr"><b>${rs(c.custo)}</b><span>por trimestre, pago com o caixa</span></div>${pode===null?'':`<button data-tog="${f}"${pode?'':' disabled'}>${on?'Cancelar contratação':f==='anal'?'Comprar a análise deste trimestre':'Contratar neste trimestre'}</button>`}</div>`}
+function banner(f,n,pode,o={}){const c=CONS[f],on=n>0,lock=!!o.trav;
+ const ops=Array.from({length:MAXN(f)},(_,q)=>q+1);
+ const pr=on?precoServ(f,n):c.custo;
+ const botoes=pode===null?(f==='anal'?'':`<p class="note" style="margin:0">Pacotes: 2 trimestres com 10% de desconto, 3 trimestres com 15%.</p>`)
+  :lock?`<p class="note" style="margin:0;color:var(--ink)">Contrato em andamento: este é o ${n-o.faltam+1}º de ${n} trimestres.</p>`
+  :`<div class="dur">${ops.map(q=>{const cur=n===q,ok=pode&&(cur||(o.livre??1e9)>=precoServ(f,q));return `<button data-tog="${f}" data-n="${q}" class="${cur?'cur':''}"${ok?'':' disabled'}>${cur?'✓ ':''}${f==='anal'?(cur?'Comprada':'Comprar a análise deste trimestre'):q===1?'Contratar 1 trimestre':`Pacote de ${q} trimestres`}<small>${rs(precoServ(f,q))} por trimestre${q>1?' · '+pct(DESC[q])+' de desconto':''}${cur?' · toque para cancelar':''}</small></button>`}).join('')}</div>`;
+ return `<div class="ban${on?' on':''}" style="--bc:${c.cor}">${on?`<span class="sel">${lock?'Em contrato':'Contratado'}</span>`:''}<span class="ic">${c.ic}</span><span class="ar">${esc(c.area)}</span><h3>${esc(f==='anal'?'Análise crítica Écsilab':c.marca)}</h3><p class="sl">${esc(c.slogan)}</p><ul>${c.ben.map(b=>`<li>${esc(b)}</li>`).join('')}</ul><div class="pr"><b>${rs(pr)}</b><span>por trimestre, pago com o caixa${on&&n>1?` · ${n} trimestres`:''}</span></div>${botoes}</div>`}
 function vRelatorios(){
  const k=S.k;if(k===0)return `<h1 style="margin-bottom:12px">Relatórios</h1><p class="mut">O relatório de cada empresa aparece depois do primeiro trimestre processado.</p>`;
  let j=S.relQ??k-1;if(j>k-1)j=k-1;
@@ -551,7 +716,7 @@ function vRelatorios(){
  <div class="teams">${rk.map((x,p)=>{const r=H(x.t.id)[j].r;return `<div class="hud"><div class="th">${emb(x.t,x.i,52)}<div><h3>${esc(x.t.nome)}</h3><span class="note">${p+1}º lugar após o T${j+1}</span></div></div>
  <div class="stats"><div class="stat"><b class="num ${r.lucro<0?'neg':''}">${rs(r.lucro)}</b><span>lucro no trimestre</span></div><div class="stat"><b class="num">${nf(x.s.tec??30)}</b><span>tecnologia</span></div><div class="stat"><b class="num">${nf(x.s.rep)}</b><span>reputação</span></div></div>
  ${quadro(x.t.id,j)}<ul class="rep">${relatorio(x.t.id,j).map(o=>`<li><i style="background:${MK[o.t]}"></i>${o.t==='dica'?`<b>${esc(o.txt)}</b>`:esc(o.txt)}</li>`).join('')}</ul>
- <div class="bar2"><button class="btn sm" data-det="${x.t.id}">Ver DRE completo</button>${H(x.t.id)[j].d.anal?`<button class="btn sm pri" data-an="${x.t.id}" data-aj="${j}">Ver análise crítica comprada</button>`:''}</div></div>`}).join('')}</div>`}
+ <div class="bar2"><button class="btn sm" data-det="${x.t.id}">Ver DRE completo</button>${H(x.t.id)[j].d.anal?`<button class="btn sm pri" data-an="${x.t.id}" data-aj="${j}">Ver análise crítica comprada</button>`:''}${k>=R()?`<button class="btn sm" data-fin="${x.t.id}">Relatório final</button>`:''}</div></div>`}).join('')}</div>`}
 
 function vEmpresa(extra=''){
  const imp=S.cfg.imp??8;
@@ -581,7 +746,7 @@ function vEmpresa(extra=''){
  <div class="pipe">${[['Mercado','cerca de 63 vendas possíveis','140 oportunidades, das quais 45% viram venda'],['Vendas','até 74 fechamentos','3 vendedores × 55 oportunidades × 45%'],['Entrega','cerca de 54 projetos','8 especialistas × 15 projetos × 60% de foco × 75% sem retrabalho. Menos se a operação ficar sobrecarregada.'],['Clientes','receita','R$ 9 mil por projeto entregue, menos impostos']].map((e,i)=>`<div class="st"><span class="g">${i+1}</span><b>${e[0]}</b><em>${e[1]}</em><small>${e[2]}</small></div>`).join('')}</div></div>
  <h2>O que é cada coisa na sua empresa</h2>
  <div class="dic">${dic.map(([t,v,x])=>`<div class="hud"><h3>${t}</h3><p class="dv">${v}</p><p>${x}</p></div>`).join('')}</div>
- <h2 style="margin-top:28px">Consultorias e serviços à venda</h2><p class="note" style="margin-top:-4px">Contratados junto com as decisões, pagos com o caixa e válidos só no trimestre da contratação.</p><div class="bans">${EXTRAS.map(f=>banner(f,false,null)).join('')}</div>
+ <h2 style="margin-top:28px">Consultorias e serviços à venda</h2><p class="note" style="margin-top:-4px">Contratados junto com as decisões e pagos com o caixa: por 1 trimestre ou em pacote de 2 (10% de desconto) ou 3 trimestres (15%). Contrato em andamento não pode ser cancelado. Serviço novo só entra se o caixa cobrir o primeiro trimestre dele.</p><div class="bans">${EXTRAS.map(f=>banner(f,0,null)).join('')}</div>
  <h2 style="margin-top:28px">As decisões de cada trimestre</h2>
  <div class="hud scroll"><table class="dect"><thead><tr><th>Decisão</th><th>Como se informa</th><th>O que faz</th></tr></thead><tbody>${dec.map(([a,b,c])=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table></div>
  <div class="rules hud" style="margin-top:20px">
@@ -602,9 +767,10 @@ function vConfig(){
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-risco"><span>Nível de risco<small>desdobramento depois das decisões</small></span><select id="cfg-risco" data-cfg="risco"${lk}>${Object.entries(RISCO).map(([v,o])=>`<option value="${v}"${S.cfg.risco===v?' selected':''}>${o.nome}</option>`).join('')}</select></label>
  <p class="note">${S.cfg.risco==='nenhum'?'O cenário revelado é exatamente o que acontece.':`Depois de processar, o sistema sorteia como o cenário se desenrolou: melhora ou piora, com 50% de chance cada. ${S.cfg.risco==='alto'?'Efeito forte: o dobro do moderado.':'Efeito moderado.'} Você revela no telão antes dos resultados.`}</p></div>
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-imp"><span>Impostos<small>% sobre a receita, todo trimestre</small></span><input type="number" id="cfg-imp" data-cfg="imp" min="0" max="40" step="0.5" value="${S.cfg.imp}"${lk}></label></div>
+ <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-fecha"><span>Fechar envios no fim do tempo<small>quando o cronômetro zera</small></span><select id="cfg-fecha" data-cfgb="fecharTempo"><option value="1"${S.cfg.fecharTempo!==false?' selected':''}>Sim</option><option value="0"${S.cfg.fecharTempo===false?' selected':''}>Não</option></select></label></div>
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-tempo"><span>Tempo de cada rodada<small>cronômetro do topo, em minutos</small></span><input type="number" id="cfg-tempo" data-cfg="tempo" min="1" max="60" value="${S.cfg.tempo}"></label></div></div></div>
- <div class="grid2"><div class="hud"><h2>Equipes</h2><p class="note">Cada equipe escolhe um predador como bandeira. Adicionar ou remover equipes zera o torneio.</p>
- ${S.cfg.teams.map((t,i)=>`<div style="display:grid;grid-template-columns:46px minmax(0,1fr) minmax(0,11em);gap:8px;align-items:center;margin:8px 0">${emb(t,i)}<input aria-label="Nome da equipe ${i+1}" data-nm="${t.id}" value="${esc(t.nome)}" maxlength="28"><select aria-label="Animal da equipe ${i+1}" data-an="${t.id}">${ANIMAIS.map(a=>`<option value="${a[0]}"${t.animal===a[0]?' selected':''}>${a[2]} ${a[1]}</option>`).join('')}</select></div>`).join('')}
+ <div class="grid2"><div class="hud"><h2>Equipes</h2><p class="note">Cada equipe escolhe um predador como bandeira e quem joga por ela: pessoas ou o computador (Fácil, Normal ou Hell). Adicionar ou remover equipes zera o torneio; trocar quem joga, não.</p>
+ ${S.cfg.teams.map((t,i)=>`<div class="eqcfg">${emb(t,i)}<input aria-label="Nome da equipe ${i+1}" data-nm="${t.id}" value="${esc(t.nome)}" maxlength="28"><select aria-label="Quem joga pela equipe ${i+1}" data-bot="${t.id}"><option value=""${botDe(t)?'':' selected'}>👥 Pessoas</option><optgroup label="Computador">${Object.entries(BOT).map(([v,o])=>`<option value="${v}"${t.bot===v?' selected':''}>🤖 ${o.nome}</option>`).join('')}</optgroup></select><select aria-label="Animal da equipe ${i+1}" data-an="${t.id}">${ANIMAIS.map(a=>`<option value="${a[0]}"${t.animal===a[0]?' selected':''}>${a[2]} ${a[1]}</option>`).join('')}</select></div>`).join('')}
  <div class="bar2" style="margin-top:12px"><button class="btn sm" id="addT">Adicionar equipe</button><button class="btn sm" id="rmT">Remover a última</button></div></div>
  <div class="hud"><h2>Cenários</h2>
  <label class="f" style="grid-template-columns:minmax(0,1fr) minmax(0,15em)" for="cfg-preset"><span>Pacote pronto<small>já traz o cenário de cada trimestre</small></span><select id="cfg-preset"${lk}>${PRESETS.map(p=>`<option value="${p.id}"${S.cfg.preset===p.id?' selected':''}>${esc(p.nome)}</option>`).join('')}<option value="manual"${!pre?' selected':''}>Montagem manual</option></select></label>
@@ -613,13 +779,13 @@ function vConfig(){
  <div class="bar2" style="margin-top:12px"><button class="btn sm" id="addR">Mais um trimestre</button><button class="btn sm" id="rmR">Um trimestre a menos</button></div></div></div>
  ${FAC?vAcessos():''}<div class="hud" style="margin-top:20px"><h2>Salvar e recomeçar</h2><p class="note">${FAC?'O torneio fica salvo no site: abra /simulador em outro computador com o seu login e ele continua de onde parou. Também dá para copiar o código abaixo como cópia de segurança.':'O torneio fica salvo neste navegador. Para levar para outro computador, copie o código abaixo e cole lá.'}</p>
  <textarea id="dump" spellcheck="false">${esc(JSON.stringify(S))}</textarea>
- <div class="bar2" style="margin-top:10px"><button class="btn sm" id="copy">Copiar código</button><button class="btn sm" id="load">Carregar código colado</button><button class="btn sm" id="reset">Zerar torneio</button><span class="note" id="msg"></span></div></div>`}
+ <div class="bar2" style="margin-top:10px"><button class="btn sm" id="copy">Copiar código</button><button class="btn sm" id="load">Carregar código colado</button><button class="btn sm" id="fichas">Imprimir fichas em papel</button><button class="btn sm" id="rever">Rever abertura</button><button class="btn sm" id="reset">Zerar torneio</button><span class="note" id="msg"></span></div></div>`}
 
 function render(){
  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===S.view));
  const k=S.k;document.getElementById('hudR').textContent=k>=R()?'Fim de jogo':`Trimestre ${k+1}/${R()}`;
  if(EQ&&!S.cfg.teams.some(t=>t.id===S.eq)){document.getElementById('main').innerHTML=`<h1 style="margin:28px 0 12px">Sua equipe não está neste torneio</h1><p class="mut">O facilitador pode ter mudado as equipes. Peça um novo código.</p><button class="btn pri" id="sairEq2">Sair</button>`;return}
- const v=(EQ?{empresa:vEmpresaEq,telao:vPlacar,decisoes:vDecEq,relatorios:vRelEq}:{empresa:vEmpresa,telao:vTelao,decisoes:vDecisoes,relatorios:vRelatorios,config:vConfig})[S.view]||(EQ?vPlacar:vTelao);
+ const v=(EQ?{empresa:vEmpresaEq,telao:vPlacar,decisoes:vDecEq,relatorios:vRelEq,final:vFinalEq}:{empresa:vEmpresa,telao:vTelao,decisoes:vDecisoes,relatorios:vRelatorios,config:vConfig,fechamento:vFechamento,final:vFinalFac,fichas:vFichas})[S.view]||(EQ?vPlacar:vTelao);
  document.getElementById('main').innerHTML=v();
  drawChart();
 }
@@ -700,12 +866,13 @@ document.getElementById('ovPause').addEventListener('click',e=>{if(!anim||anim.d
 
 function process(){
  const k=S.k,sc=scenOf(k);
- S.cfg.teams.forEach(t=>{const d={...DEC0,...draftOf(t.id)};FIELDS.forEach(([f,,,mn,mx])=>{d[f]=Math.min(mx,Math.max(mn,Number(d[f])||0))});EXTRAS.forEach(f=>d[f]=d[f]?1:0);t._d=d});
- const rk=RISCO[S.cfg.risco]||RISCO.nenhum,desd=rk.k?(Math.random()<.5?'up':'down'):null;
+ const rk=RISCO[S.cfg.risco]||RISCO.nenhum,cImp={...sc,impBase:(S.cfg.imp??8)/100};
+ S.cfg.teams.forEach((t,i)=>{let d;if(botDe(t))d=botDec(stOf(t.id),lastDec(t.id),cImp,t.bot,R()-k,rk.k,(i+1)*7919+k*104729+S.cfg.scen.length);else{d={...DEC0,...draftOf(t.id)};FIELDS.forEach(([f,,,mn,mx])=>{d[f]=Math.min(mx,Math.max(mn,Number(d[f])||0))})}normServ(t.id,d);t._d=d});
+ const desd=rk.k?(Math.random()<.5?'up':'down'):null;
  const res=rodada(S.cfg.teams.map(t=>({s:stOf(t.id),d:t._d})),sc,S.cfg.modo,desd,rk.k,(S.cfg.imp??8)/100);
  S.cfg.teams.forEach((t,i)=>{const h=H(t.id);h.length=k;h.push({d:t._d,r:res[i].r,s:res[i].s});delete t._d});
  S.desd.length=k;S.desd.push(desd);S.revealD=false;
- S.k=k+1;S.draft={};S.receb={};S.reveal=false;S.relQ=k;S.view='telao';save();tmReset();
+ S.k=k+1;S.draft={};S.receb={};S.envFechado=false;S.reveal=false;S.relQ=k;S.view='telao';save();tmReset();
  try{startAnim(S.k)}catch(e){endAnim()}
 }
 let confirmReset=false;
@@ -718,7 +885,7 @@ main.addEventListener('click',e=>{const id=e.target.id;
  else if(id==='addQ'){const v=document.getElementById('extraSc').value;if(S.cfg.scen.length<12){S.cfg.scen.push(v);if(!S.cfg.extra)S.cfg.presetAnt=S.cfg.preset;S.cfg.extra=(S.cfg.extra||0)+1;S.cfg.preset='manual';S.reveal=false;S.revealD=true;save();render()}}
  else if(id==='toRel'){S.relQ=S.k-1;setView('relatorios')}
  else if(e.target.dataset.rq!==undefined){S.relQ=+e.target.dataset.rq;save();render()}
- else if(id==='undo'){S.k--;S.cfg.teams.forEach(t=>{H(t.id).length=S.k});S.desd.length=S.k;S.revealD=true;S.draft={};S.receb={};S.reveal=true;save();render();puxarDecisoes()}
+ else if(id==='undo'){S.k--;S.cfg.teams.forEach(t=>{H(t.id).length=S.k});S.desd.length=S.k;S.revealD=true;S.draft={};S.receb={};S.envFechado=false;S.reveal=true;save();render();puxarDecisoes()}
  else if(id==='addT'){if(S.cfg.teams.length<12){const used=S.cfg.teams.map(t=>t.animal),a=ANIMAIS.find(x=>!used.includes(x[0]))||ANIMAIS[0];S.cfg.teams.push({id:'t'+Date.now(),nome:'Equipe '+a[1],animal:a[0]});S.k=0;S.hist={};S.draft={};S.receb={};S.desd=[];limparEnvios();save();render()}}
  else if(id==='rmT'){if(S.cfg.teams.length>2){S.cfg.teams.pop();S.k=0;S.hist={};S.draft={};S.receb={};S.desd=[];limparEnvios();save();render()}}
  else if(id==='addR'){if(S.cfg.scen.length<12){S.cfg.scen.push('s1');S.cfg.preset='manual';save();render()}}
@@ -727,12 +894,21 @@ main.addEventListener('click',e=>{const id=e.target.id;
  else if(id==='load'){try{const o=JSON.parse(document.getElementById('dump').value);if(!o.cfg||!o.cfg.teams)throw 0;S=o;norm();save();render();msg('Torneio carregado.')}catch(_){msg('Código inválido.')}}
  else if(id==='copyAc'){navigator.clipboard?.writeText(textoAcessos()).then(()=>msgAc('Acessos copiados.'),()=>msgAc('Não foi possível copiar.'))}
  else if(id==='enviar')enviarEq();
+ else if(id==='novosCod'){if(e.target.dataset.ok!=='1'){e.target.dataset.ok='1';e.target.textContent='Toque de novo para trocar';return}trocarCodigos(true)}
+ else if(id==='fichas')setView('fichas');
+ else if(id==='rever')cinePortao();
+ else if(id==='voltarCfg')setView('config');
+ else if(id==='reabrir'){S.envFechado=false;save();render()}
+ else if(id==='imprimir')window.print();
+ else if(id==='toFinal'){S.finalId=null;setView('final')}
+ else if(id==='verFinal')setView('final');
+ else if(e.target.dataset.fin!==undefined){S.finalId=e.target.dataset.fin||null;S.view='final';save();render();window.scrollTo(0,0)}
  else if(id==='sairEq2')PONTE?.sair?.();
- else if(id==='reset'){if(!confirmReset){confirmReset=true;msg('Toque de novo em Zerar para confirmar.');return}const c=S.cfg;S=fresh();S.cfg=c;S.view='config';confirmReset=false;limparEnvios();save();render();msg('Torneio zerado, equipes e cenários mantidos.')}
+ else if(id==='reset'){if(!confirmReset){confirmReset=true;msg('Toque de novo em Zerar para confirmar.');return}const c=S.cfg;S=fresh();S.cfg=c;S.view='config';confirmReset=false;limparEnvios();trocarCodigos();save();render();msg(FAC?'Torneio zerado e códigos de acesso trocados. Equipes e cenários mantidos.':'Torneio zerado, equipes e cenários mantidos.')}
  const tr=e.target.closest('[data-t]');if(tr)detail(tr.dataset.t);
  const db=e.target.closest('[data-det]');if(db)detail(db.dataset.det);
  const ab=e.target.closest('button[data-an]');if(ab)abrirAnalise(ab.dataset.an,+ab.dataset.aj);
- const tg=e.target.closest('[data-tog]');if(tg&&!tg.disabled){const tid=tg.closest('[data-team]')?.dataset.team||S.eq;const d=draftOf(tid);d[tg.dataset.tog]=d[tg.dataset.tog]?0:1;save();render()}
+ const tg=e.target.closest('[data-tog]');if(tg&&!tg.disabled){const tid=tg.closest('[data-team]')?.dataset.team||S.eq,f=tg.dataset.tog,n=+tg.dataset.n||1;const d=draftOf(tid);d[f]=Number(d[f])===n?0:n;save();render()}
 });
 function msg(t){const m=document.getElementById('msg');if(m)m.textContent=t}
 main.addEventListener('input',e=>{const el=e.target;
@@ -741,11 +917,13 @@ main.addEventListener('input',e=>{const el=e.target;
 main.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.sc!==undefined){S.cfg.scen[+el.dataset.sc]=el.value;S.cfg.preset='manual';save();render()}
  else if(el.id==='cfg-preset'){if(S.k===0){const p=PRESETS.find(p=>p.id===el.value);S.cfg.preset=el.value;if(p)S.cfg.scen=p.scen.slice();save();render()}}
+ else if(el.dataset.bot!==undefined){const t=S.cfg.teams.find(t=>t.id===el.dataset.bot);if(t){if(BOT[el.value])t.bot=el.value;else delete t.bot;delete S.draft[t.id];if(S.receb)delete S.receb[t.id];save();render()}}
  else if(el.dataset.an){const t=S.cfg.teams.find(t=>t.id===el.dataset.an);if(t){if(t.nome==='Equipe '+AN(t.animal)[1])t.nome='Equipe '+AN(el.value)[1];t.animal=el.value;save();render()}}
  else if(el.dataset.cfg==='imp'){if(S.k===0){S.cfg.imp=Math.max(0,Math.min(40,Number(el.value)||0));save()}}
+ else if(el.dataset.cfgb){S.cfg[el.dataset.cfgb]=el.value==='1';save()}
  else if(el.dataset.cfg==='tempo'){S.cfg.tempo=Math.max(1,Math.min(60,Number(el.value)||15));save();tmReset()}
  else if(el.dataset.cfg&&S.k===0){S.cfg[el.dataset.cfg]=el.value;save();render()}});
-main.addEventListener('toggle',e=>{if(e.target.classList?.contains('caps')){S.capsOpen=e.target.open;if(!EQ)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}},true);
+main.addEventListener('toggle',e=>{if(e.target.classList?.contains('caps')){S.capsOpen=e.target.open;if(!EQ&&!FAC)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}},true);
 document.getElementById('dlg').addEventListener('click',e=>{if(e.target.id==='close'||e.target.id==='dlg')e.currentTarget.close()});
 
 /* ---------- site: facilitador grava no banco, equipes veem só o permitido ---------- */
@@ -760,13 +938,14 @@ const visK=()=>S.k>0&&S.desd[S.k-1]&&!S.revealD?S.k-1:S.k;
 function publicar(){
  if(!FAC)return;
  const kv=visK(),aguard=kv<S.k,done=S.k>=R();
- const pub={k:kv,aguardando:aguard,reveal:!aguard&&!done&&!!S.reveal,
-  cfg:{teams:S.cfg.teams.map(t=>({id:t.id,nome:t.nome,animal:t.animal})),nq:R(),scen:S.cfg.scen.map((id,i)=>i<kv||(i===kv&&(aguard||S.reveal))?id:null),modo:S.cfg.modo,risco:S.cfg.risco,tempo:S.cfg.tempo,imp:S.cfg.imp},
+ const pub={k:kv,aguardando:aguard,reveal:!aguard&&!done&&!!S.reveal,envFechado:!!S.envFechado&&!aguard&&!done,enviaram:aguard||done?[]:enviados(),
+  timer:{rodando:!!tmInt,resta:Math.max(0,tmInt?(tmEnd-Date.now())/1000:tmLeft),total:S.cfg.tempo*60},
+  cfg:{teams:S.cfg.teams.map(t=>({id:t.id,nome:t.nome,animal:t.animal,...(botDe(t)?{bot:t.bot}:{})})),nq:R(),scen:S.cfg.scen.map((id,i)=>i<kv||(i===kv&&(aguard||S.reveal))?id:null),modo:S.cfg.modo,risco:S.cfg.risco,tempo:S.cfg.tempo,imp:S.cfg.imp},
   desd:S.desd.slice(0,kv),
   hist:Object.fromEntries(S.cfg.teams.map(t=>[t.id,H(t.id).slice(0,kv).map(h=>({s:{lucroAc:h.s.lucroAc,rep:h.s.rep},r:{lucro:h.r.lucro}}))]))};
  const privados=Object.fromEntries(S.cfg.teams.map(t=>[t.id,{hist:H(t.id).slice(0,kv)}]));
  syncMsg('Salvando…');
- PONTE.salvar({estado:S,publico:pub,aberto:aguard||done?null:S.k,privados}).then(ok=>{
+ PONTE.salvar({estado:S,publico:pub,aberto:aguard||done||S.envFechado?null:S.k,privados}).then(ok=>{
   syncMsg(ok?'Salvo no site':'Sem conexão: não salvou',!ok);
   if(ok&&S.cfg.teams.some(t=>!CODS?.[t.id]))carregarCodigos()});
 }
@@ -774,23 +953,91 @@ let CODS=null;
 async function carregarCodigos(){if(!FAC)return;try{CODS=await PONTE.codigos()}catch(e){}if(S.view==='config')renderSeguro()}
 function limparEnvios(){S.receb={};if(FAC)PONTE.limparDecisoes().catch(()=>{})}
 const linkEq=c=>PONTE.enderecoEquipes+'?c='+c;
-function textoAcessos(){return 'Torneio de Decisões · Écsilab\nEntre em '+PONTE.enderecoEquipes+' com o código da sua equipe.\n\n'+S.cfg.teams.map(t=>t.nome+': '+(CODS?.[t.id]||'…')+'  ('+linkEq(CODS?.[t.id]||'')+')').join('\n')}
+function textoAcessos(){return 'DECISION LAB · Écsilab\nEntre em '+PONTE.enderecoEquipes+' com o código da sua equipe.\n\n'+S.cfg.teams.filter(t=>!botDe(t)).map(t=>t.nome+': '+(CODS?.[t.id]||'…')+'  ('+linkEq(CODS?.[t.id]||'')+')').join('\n')}
 function msgAc(t){const m=document.getElementById('msgAc');if(m)m.textContent=t}
 function vAcessos(){
  return `<div class="hud" style="margin-top:20px"><h2>Acesso das equipes</h2><p class="note" style="margin-top:-4px">Cada equipe entra em <b style="color:var(--ink)">${esc(PONTE.enderecoEquipes.replace(/^https?:\/\//,''))}</b> com o próprio código. Lá ela vê a empresa dela, envia as decisões e acompanha o placar. Não vê as capacidades nem as decisões das outras equipes. Entregue cada código só para a sua equipe.</p>
- <div class="cods">${S.cfg.teams.map((t,i)=>`<div class="cd">${emb(t,i,36)}<span><b>${esc(t.nome)}</b><br><span class="note">${CODS?.[t.id]?esc(linkEq(CODS[t.id]).replace(/^https?:\/\//,'')):'gerando código…'}</span></span><code>${esc(CODS?.[t.id]||'…')}</code></div>`).join('')}</div>
- <div class="bar2" style="margin-top:12px"><button class="btn sm" id="copyAc">Copiar todos os acessos</button><span class="note" id="msgAc"></span></div></div>`}
+ <div class="cods">${S.cfg.teams.map((t,i)=>`<div class="cd">${emb(t,i,36)}<span><b>${esc(t.nome)}</b><br><span class="note">${botDe(t)?'Joga o computador · nível '+BOT[t.bot].nome+'. Não precisa de código.':CODS?.[t.id]?esc(linkEq(CODS[t.id]).replace(/^https?:\/\//,'')):'gerando código…'}</span></span>${botDe(t)?'<code>🤖</code>':`<code>${esc(CODS?.[t.id]||'…')}</code>`}</div>`).join('')}</div>
+ <div class="bar2" style="margin-top:12px"><button class="btn sm" id="copyAc">Copiar todos os acessos</button><button class="btn sm" id="novosCod">Gerar novos códigos</button><span class="note" id="msgAc"></span></div><p class="note" style="margin:8px 0 0">Novos códigos tiram do torneio quem estava com os antigos. Zerar o torneio troca os códigos sozinho.</p></div>`}
 async function puxarDecisoes(){
  if(!FAC||S.k>=R()||visK()<S.k)return;
  const k=S.k;let l;try{l=await PONTE.decisoes(k)}catch(e){return}
  if(k!==S.k)return;
  let mudou=false;S.receb=S.receb||{};
- for(const x of l){if(!S.cfg.teams.some(t=>t.id===x.equipe)||S.receb[x.equipe]===x.em)continue;
+ for(const x of l){if(!S.cfg.teams.some(t=>t.id===x.equipe&&!botDe(t))||S.receb[x.equipe]===x.em)continue;
   S.receb[x.equipe]=x.em;const d=draftOf(x.equipe);
   FIELDS.forEach(([f,,,mn,mx])=>{const v=Number(x.decisao?.[f]);if(Number.isFinite(v))d[f]=Math.min(mx,Math.max(mn,v))});
-  if(['empurrar','ritmo'].includes(x.decisao?.regra))d.regra=x.decisao.regra;EXTRAS.forEach(f=>d[f]=x.decisao?.[f]?1:0);mudou=true}
+  if(['empurrar','ritmo'].includes(x.decisao?.regra))d.regra=x.decisao.regra;EXTRAS.forEach(f=>{d[f]=Number(x.decisao?.[f])||0});normServ(x.equipe,d);mudou=true}
  if(mudou){save();if(S.view==='decisoes'||S.view==='telao')renderSeguro()}
 }
+
+function trocarCodigos(avisar){if(!FAC)return;CODS=null;PONTE.novosCodigos().then(ok=>{carregarCodigos();if(avisar)msgAc(ok?'Códigos trocados. Entregue os novos às equipes.':'Não foi possível trocar os códigos.')})}
+function facHeader(){
+ const l=document.querySelector('.logo span');if(l)l.textContent=PONTE.torneio?.nome||'DECISION LAB';
+ const nav=document.getElementById('nav');nav.insertAdjacentHTML('beforeend','<button id="voltarT" title="Escolher outro torneio">Torneios</button>');
+ nav.addEventListener('click',e=>{if(e.target.closest('#voltarT')){clearTimeout(pubT);publicar();setTimeout(()=>PONTE.voltar(),300)}});
+}
+function avisoFechado(){return FAC&&S.envFechado&&S.k<R()?`<div class="hud fech"><b>O tempo acabou: os envios das equipes estão fechados.</b><button class="btn sm" id="reabrir">Reabrir envios</button></div>`:''}
+function faixaEnvios(ids){
+ if(!FAC&&!EQ)return '';const T=S.cfg.teams,n=T.filter(t=>ids.includes(t.id)).length;
+ return `<div class="hud envs"><b>Decisões enviadas: ${n} de ${T.length}</b><div class="es">${T.map((t,i)=>`<span class="e${ids.includes(t.id)?' on':''}" title="${esc(t.nome)}${ids.includes(t.id)?': enviou':': aguardando'}">${emb(t,i,30)}</span>`).join('')}</div><span class="note">Só aparece quem já enviou, nunca o que decidiu.</span></div>`}
+function eqTimer(){
+ const el=document.getElementById('timer');if(!el)return;
+ if(!S.tm||S.k>=R()||S.aguardando){el.style.visibility='hidden';return}
+ el.style.visibility='visible';tmLeft=S.tm.rodando?(S.tm.fim-Date.now())/1000:S.tm.resta;tmShow()}
+
+/* ---------- relatório final e painel de fechamento ---------- */
+const VDESC={'Otimização local':'Reforçar a área mais visível ou confortável, e não a que limita o sistema.','Viés da ocupação total':'Acreditar que manter todo mundo ocupado é ser eficiente.','Viés do status quo (ancoragem)':'Repetir a decisão anterior mesmo com o cenário mudando.','Viés de confirmação':'Buscar sinais que confirmam o plano e ignorar os que o contradizem.','Miopia de curto prazo':'Cortar o que não aparece no lucro do trimestre.','Excesso de confiança':'Fazer apostas grandes de uma vez, sem testar o efeito.','Ilusão do preço baixo':'Baixar preço para vender mais quando o problema é entregar.','Aversão à perda':'Manter capacidade ociosa porque cortar parece perda.'};
+const VPERG={'Otimização local':'Em que momento vocês perceberam onde estava a restrição? O que fez a equipe investir em outra área?','Viés da ocupação total':'Por que é tão difícil aceitar gente parada na operação? O que a multitarefa custou?','Viés do status quo (ancoragem)':'O que teria feito a equipe mudar a decisão do trimestre anterior?','Viés de confirmação':'Quais dados contradiziam o plano da equipe, e por que não pesaram?','Miopia de curto prazo':'Quais investimentos só aparecem no lucro dos próximos trimestres? Quem defendeu, e por que perdeu?','Excesso de confiança':'Qual foi a maior aposta da equipe? Dava para testar em passos menores?','Ilusão do preço baixo':'Preço baixo resolve qual problema? Era esse o problema da empresa?','Aversão à perda':'Que capacidade sobrava, e por que ninguém propôs reduzir?'};
+function resumoVieses(ids){const m={};for(const id of ids)for(let j=0;j<S.k;j++)for(const v of vieses(id,j)){(m[v.n]||(m[v.n]={n:v.n,qt:0,eqs:new Set(),tri:[],ult:v.t})).qt++;m[v.n].eqs.add(id);m[v.n].tri.push(j+1);m[v.n].ult=v.t}return Object.values(m).sort((a,b)=>b.qt-a.qt)}
+function relFinal(id){
+ const i=S.cfg.teams.findIndex(t=>t.id===id),t=S.cfg.teams[i],h=H(id).slice(0,S.k);if(!t||!h.length)return '';
+ const rk=ranking(),pos=rk.findIndex(x=>x.t.id===id),fim=h[h.length-1].s;
+ const ac=h.map((x,j)=>atacou({...DEC0,...x.d},j>0?{...DEC0,...h[j-1].d}:{...DEC0},x.r.restr));
+ const imps=h.flatMap((_,j)=>impactos(id,j)).sort((a,b)=>b.v-a.v),boas=imps.filter(x=>x.v>1).slice(0,3),ruins=imps.filter(x=>x.v<-1).slice(-3).reverse();
+ const vs=resumoVieses([id]),gastoServ=h.reduce((a,x)=>a+(x.r.cCons||0),0);
+ const servs=EXTRAS.filter(f=>f!=='anal').map(f=>({f,v:h.reduce((a,x,j)=>a+(x.d[f]>0?(impactos(id,j).find(y=>y.txt==='Contratar '+nomeServ(f))?.v||0):0),0),n:h.filter(x=>x.d[f]>0).length})).filter(x=>x.n);
+ const lin=(x,j)=>{const d={...DEC0,...x.d};return `<tr><td>T${j+1}</td><td>${esc(scenOf(j).nome)}</td><td><span class="cel ${ac[j]?'ok':'no'}">${ETAPA[x.r.restr]} ${ac[j]?'✓':'✗'}</span></td><td class="r">R$ ${nf(d.preco,1)}</td><td class="r">${rs(d.mkt)}</td><td class="r">${d.vend}/${d.esp}/${d.assist}</td><td class="r">${rs(d.trein)} · ${rs(d.tec||0)}</td><td>${d.regra==='ritmo'?'Ritmo':'Empurrar'}</td><td>${EXTRAS.filter(f=>d[f]>0).map(nomeServ).join(', ')||'—'}</td><td class="r num ${x.r.lucro<0?'neg':''}">${rs(x.r.lucro)}</td><td class="r">${nf(x.s.rep)}</td></tr>`};
+ return `<div class="hud pg" style="margin-bottom:22px"><div class="th">${emb(t,i,56)}<div><span class="eyebrow">Relatório final · DECISION LAB · Écsilab</span><h2 style="margin:4px 0 0">${esc(t.nome)}</h2></div></div>
+ <div class="stats"><div class="stat"><b class="num">${pos+1}º</b><span>lugar entre ${S.cfg.teams.length}</span></div><div class="stat"><b class="num ${fim.lucroAc<0?'neg':''}">${rs(fim.lucroAc)}</b><span>lucro acumulado</span></div><div class="stat"><b class="num">${nf(fim.rep)}</b><span>reputação final</span></div><div class="stat"><b class="num">${ac.filter(Boolean).length} de ${ac.length}</b><span>trimestres atacando a restrição</span></div><div class="stat"><b class="num">${rs(fim.caixa)}</b><span>caixa final</span></div><div class="stat"><b class="num">${rs(gastoServ)}</b><span>em consultorias e análises</span></div></div>
+ <h3 style="margin-top:18px">Trimestre a trimestre</h3><div class="scroll"><table><thead><tr><th>T</th><th>Cenário</th><th>Restrição</th><th class="r">Preço</th><th class="r">Marketing</th><th class="r">Vend./Esp./Assist.</th><th class="r">Trein. · Tec.</th><th>Liberação</th><th>Serviços</th><th class="r">Lucro</th><th class="r">Reput.</th></tr></thead><tbody>${h.map(lin).join('')}</tbody></table></div>
+ <p class="note">✓ a equipe mexeu em alguma alavanca da etapa que era a restrição; ✗ não mexeu.</p>
+ <div class="grid2" style="margin-top:10px"><div><h3>Decisões que mais ajudaram</h3><ul class="rep">${boas.map(x=>`<li><i style="background:var(--grn)"></i>T${x.j+1}: ${esc(x.txt)} (+${rs(x.v)})</li>`).join('')||'<li><i style="background:rgba(255,255,255,.5)"></i>Nenhuma mudança com efeito positivo relevante.</li>'}</ul></div>
+ <div><h3>Decisões que mais custaram</h3><ul class="rep">${ruins.map(x=>`<li><i style="background:var(--red)"></i>T${x.j+1}: ${esc(x.txt)} (${rs(x.v)})</li>`).join('')||'<li><i style="background:rgba(255,255,255,.5)"></i>Nenhuma mudança com efeito negativo relevante.</li>'}</ul></div></div>
+ <h3>Vieses que apareceram</h3>${vs.length?vs.map(v=>`<div class="vies"><b>${esc(v.n)} · ${v.qt} trimestre(s): ${v.tri.map(x=>'T'+x).join(', ')}</b>${esc(VDESC[v.n]||'')} ${esc(v.ult)}</div>`).join(''):'<div class="ok"><b>Nenhum viés forte apareceu</b>As decisões olharam para a restrição na maior parte do torneio.</div>'}
+ ${servs.length?`<h3>Consultorias contratadas</h3><ul class="rep">${servs.map(x=>`<li><i style="background:${CONS[x.f].cor}"></i>${esc(nomeServ(x.f))}: ${x.n} trimestre(s), efeito estimado no lucro de ${x.v>=0?'+':''}${rs(x.v)} já descontado o custo.</li>`).join('')}</ul>`:''}
+ <h3>Lições para levar</h3><ul class="rep"><li><i style="background:var(--y)"></i>${ac.filter(Boolean).length>=Math.ceil(ac.length/2)?'A equipe olhou para a restrição na maior parte do tempo: é esse hábito que sustenta o resultado.':'Na maior parte dos trimestres as decisões não atacaram a restrição. Antes de cada decisão, pergunte: isso aumenta o que passa pela etapa mais estreita?'}</li>${vs[0]?`<li><i style="background:var(--y)"></i>O viés mais frequente foi ${esc(vs[0].n.toLowerCase())}. ${esc(VDESC[vs[0].n]||'')} Vale combinar na equipe um sinal para identificá-lo nas decisões reais.</li>`:''}<li><i style="background:var(--y)"></i>${fim.lucroAc>=0?`A empresa terminou com lucro acumulado de ${rs(fim.lucroAc)}.`:`A empresa terminou com prejuízo acumulado de ${rs(fim.lucroAc)}: o custo da estrutura passou do ganho que a restrição deixou entrar.`}</li></ul></div>`}
+function vFinalEq(){
+ if(S.k<R())return `<h1 style="margin:28px 0 12px">Relatório final</h1><p class="mut">Fica pronto quando o último trimestre for processado.</p>`;
+ return `<div class="hero noprint"><div><span class="eyebrow">Fim de jogo</span><h1>Relatório final da sua empresa</h1><p class="mut" style="margin:10px 0 0">Para guardar: use Imprimir e escolha "Salvar como PDF".</p></div><div class="bar2"><button class="btn pri" id="imprimir">Imprimir ou salvar PDF</button></div></div><div class="papel">${relFinal(S.eq)}</div>`}
+function vFinalFac(){
+ if(S.k===0)return `<h1 style="margin:28px 0 12px">Relatórios finais</h1><p class="mut">Aparecem depois do primeiro trimestre.</p>`;
+ const ids=S.finalId?[S.finalId]:S.cfg.teams.map(t=>t.id);
+ return `<div class="hero noprint"><div><span class="eyebrow">${S.k>=R()?'Fim de jogo':'Parcial até o T'+S.k}</span><h1>Relatórios finais</h1><p class="mut" style="margin:10px 0 0">Um por equipe, uma página cada na impressão. Use "Salvar como PDF" para enviar depois do workshop.</p></div><div class="bar2"><button class="btn sm${S.finalId?'':' pri'}" data-fin="">Todas</button>${S.cfg.teams.map((t,i)=>`<button class="btn sm${S.finalId===t.id?' pri':''}" data-fin="${t.id}">${esc(t.nome)}</button>`).join('')}<button class="btn pri" id="imprimir">Imprimir ou salvar PDF</button></div></div><div class="papel">${ids.map(relFinal).join('')}</div>`}
+function vFechamento(){
+ const k=S.k;if(k===0)return `<h1 style="margin:28px 0 12px">Painel de fechamento</h1><p class="mut">Aparece depois do primeiro trimestre processado. Use para conduzir a conversa final com a turma.</p>`;
+ const T=S.cfg.teams,rk=ranking(),ids=T.map(t=>t.id),vs=resumoVieses(ids);
+ const imps=ids.flatMap(id=>H(id).slice(0,k).flatMap((_,j)=>impactos(id,j).map(x=>({...x,id})))).sort((a,b)=>b.v-a.v);
+ const nomeDe=id=>{const i=T.findIndex(t=>t.id===id);return emb(T[i],i,24)+' '+esc(T[i].nome)};
+ const mx=Math.max(1,...vs.map(v=>v.qt));
+ const serv=EXTRAS.filter(f=>f!=='anal').map(f=>{let n=0,v=0;for(const id of ids)H(id).slice(0,k).forEach((x,j)=>{if(x.d[f]>0){n++;v+=impactos(id,j).find(y=>y.txt==='Contratar '+nomeServ(f))?.v||0}});return {f,n,v}}).filter(x=>x.n);
+ const anal=ids.reduce((a,id)=>a+H(id).slice(0,k).filter(x=>x.d.anal>0).length,0);
+ return `<div class="hero"><div><span class="eyebrow">Só para o facilitador · ${k>=R()?'fim de jogo':'até o trimestre '+k}</span><h1>Painel de fechamento</h1><p class="mut" style="margin:10px 0 0;max-width:70ch">O que a turma fez com a restrição, os vieses que mais apareceram e as decisões que mais pesaram. Roteiro para a conversa final.</p></div><div class="bar2"><button class="btn" id="toFinal">Relatórios finais das equipes</button></div></div>
+ <div class="hud" style="margin-bottom:20px"><h2>A restrição de cada empresa, trimestre a trimestre</h2><div class="scroll"><table class="mat"><thead><tr><th>Equipe</th>${Array.from({length:k},(_,j)=>`<th>T${j+1}<br><span class="note">${esc(scenOf(j).nome)}</span></th>`).join('')}<th>Atacou</th></tr></thead><tbody>${rk.map(x=>{const h=H(x.t.id);let a=0;const cs=h.slice(0,k).map((y,j)=>{const ok=atacou({...DEC0,...y.d},j>0?{...DEC0,...h[j-1].d}:{...DEC0},y.r.restr);if(ok)a++;return `<td><span class="cel ${ok?'ok':'no'}">${ETAPA[y.r.restr]} ${ok?'✓':'✗'}</span></td>`}).join('');return `<tr><td>${nomeDe(x.t.id)}</td>${cs}<td><b>${a}/${k}</b></td></tr>`}).join('')}</tbody></table></div><p class="note" style="margin:6px 0 0">Etapa que limitou cada empresa. ✓ a equipe mexeu em alguma alavanca dessa etapa; ✗ não mexeu.</p></div>
+ <div class="grid2"><div class="hud"><h2>Vieses da turma</h2>${vs.length?vs.map(v=>`<div class="vb"><span><b>${esc(v.n)}</b><br><span class="note">${[...v.eqs].length} equipe(s)</span></span><div class="bar"><i style="width:${v.qt/mx*100}%"></i></div><b class="num">${v.qt}</b></div>`).join(''):'<p class="mut">Nenhum viés forte apareceu até aqui.</p>'}</div>
+ <div class="hud"><h2>Perguntas para a conversa</h2><ul class="rep">${(vs.length?vs.slice(0,4):[{n:'Otimização local'}]).map(v=>`<li><i style="background:var(--y)"></i><span><b>${esc(v.n)}:</b> ${esc(VPERG[v.n]||'')}</span></li>`).join('')}<li><i style="background:var(--y)"></i>Qual decisão vocês repetiriam na empresa real amanhã? Qual não repetiriam?</li></ul></div></div>
+ <div class="grid2" style="margin-top:20px"><div class="hud"><h2>Decisões que mais ajudaram</h2><ul class="rep">${imps.filter(x=>x.v>1).slice(0,6).map(x=>`<li><i style="background:var(--grn)"></i><span>${nomeDe(x.id)} · T${x.j+1}: ${esc(x.txt)} <b>+${rs(x.v)}</b></span></li>`).join('')||'<li>—</li>'}</ul></div>
+ <div class="hud"><h2>Decisões que mais custaram</h2><ul class="rep">${imps.filter(x=>x.v<-1).slice(-6).reverse().map(x=>`<li><i style="background:var(--red)"></i><span>${nomeDe(x.id)} · T${x.j+1}: ${esc(x.txt)} <b class="neg">${rs(x.v)}</b></span></li>`).join('')||'<li>—</li>'}</ul></div></div>
+ <div class="hud" style="margin-top:20px"><h2>Consultorias e análises</h2>${serv.length?`<ul class="rep">${serv.map(x=>`<li><i style="background:${CONS[x.f].cor}"></i>${esc(nomeServ(x.f))}: ${x.n} trimestre(s) contratados na turma, efeito somado no lucro de ${x.v>=0?'+':''}${rs(x.v)} já descontado o custo.</li>`).join('')}</ul>`:'<p class="mut">Nenhuma consultoria contratada até aqui.</p>'}<p class="note" style="margin:0">Análises críticas compradas: ${anal}. Efeitos estimados refazendo cada trimestre sem a decisão, no mesmo cenário.</p></div>`}
+function vFichas(){
+ const linha=([f,l,u,mn,mx])=>`<tr><td><b>${l}</b><br><span class="note">${u} · de ${nf(mn)} a ${nf(mx)}</span></td><td><span class="bx"></span></td></tr>`;
+ return `<div class="hero noprint"><div><span class="eyebrow">Para equipes sem celular</span><h1>Fichas em papel</h1><p class="mut" style="margin:10px 0 0">Uma ficha por equipe e por trimestre. Imprima quantas cópias precisar.</p></div><div class="bar2"><button class="btn" id="voltarCfg">Voltar</button><button class="btn pri" id="imprimir">Imprimir fichas</button></div></div>
+ <div class="papel">${S.cfg.teams.map((t,i)=>botDe(t)?'':`<div class="ficha pg"><div class="th">${emb(t,i,44)}<div><span class="eyebrow">Ficha de decisões · DECISION LAB · Écsilab</span><h2 style="margin:4px 0 0">${esc(t.nome)}</h2></div></div>
+ <p>Trimestre: <span class="bx" style="min-width:4em"></span> &nbsp; Cenário: <span class="bx" style="min-width:16em"></span></p>
+ <table><tbody>${FIELDS.map(linha).join('')}<tr><td><b>Liberação de trabalho</b><br><span class="note">como a operação aceita pedidos</span></td><td><span class="cx"></span>Empurrar tudo &nbsp; <span class="cx"></span>No ritmo do gargalo</td></tr></tbody></table>
+ <h3 style="margin-top:14px">Consultorias e serviços (pagos com o caixa)</h3>
+ <table><tbody>${EXTRAS.map(f=>`<tr><td><b>${esc(nomeServ(f))}</b><br><span class="note">${esc(CONS[f].area)} · ${esc(CONS[f].ben[0])}</span></td><td>${f==='anal'?`<span class="cx"></span>Comprar (${rs(CONS[f].custo)})`:[1,2,3].map(q=>`<span class="cx"></span>${q} tri. ${rs(precoServ(f,q))}${q>1?' (−'+pct(DESC[q])+')':''}`).join(' &nbsp; ')}</td></tr>`).join('')}</tbody></table>
+ <p class="note" style="margin-top:10px">Serviço novo só entra se o caixa cobrir o primeiro trimestre dele. Contrato em andamento continua até o fim e não precisa ser marcado de novo.</p></div>`).join('')}</div>`}
 
 /* ----- modo equipe ----- */
 let PSTR='';
@@ -800,7 +1047,9 @@ function eqAplicar(p){
  if(loc&&loc.eq!==p.equipe)loc=null;
  const cfg={teams:[],scen:[],nq:0,...(pub.cfg||{})};
  cfg.modo=cfg.modo||'comparativo';cfg.risco=cfg.risco||'nenhum';cfg.tempo=cfg.tempo||15;cfg.imp=cfg.imp??8;
- S={eq:p.equipe,cfg,k:pub.k||0,hist:{},desd:pub.desd||[],reveal:!!pub.reveal,revealD:true,aguardando:!!pub.aguardando,aberto:p.aberto,enviada:p.enviada||null,
+ const skew=(Date.parse(p.agora)-Date.now())||0,pubEm=Date.parse(p.pub_em),tm=pub.timer;
+ S={eq:p.equipe,cfg,k:pub.k||0,hist:{},desd:pub.desd||[],reveal:!!pub.reveal,revealD:true,aguardando:!!pub.aguardando,aberto:p.aberto,enviada:p.enviada||null,envFechado:!!pub.envFechado,enviaram:pub.enviaram||[],
+  tm:tm?(tm.rodando&&pubEm?{rodando:true,fim:pubEm+tm.resta*1000-skew}:{rodando:false,resta:tm.resta}):null,finalId:p.equipe,
   view:prev?.view||loc?.view||'telao',relQ:prev?.relQ,draft:prev?.draft||loc?.draft||{},draftQ:prev?prev.draftQ:loc?.draftQ};
  for(const t of cfg.teams)S.hist[t.id]=t.id===p.equipe?(p.privado?.hist||[]):(pub.hist?.[t.id]||[]);
  if(S.draftQ!==S.aberto){S.draft={};S.draftQ=S.aberto;if(S.enviada&&S.cfg.teams.some(t=>t.id===S.eq))S.draft[S.eq]={...lastDec(S.eq),...S.enviada.decisao}}
@@ -808,11 +1057,11 @@ function eqAplicar(p){
 async function eqAtualizar(){
  let p;try{p=await PONTE.painel()}catch(e){return}
  if(p==null){PONTE.sair();return}
- const str=JSON.stringify(p);if(str===PSTR)return;PSTR=str;eqAplicar(p);save();renderSeguro();
+ const str=JSON.stringify({...p,agora:0});if(str===PSTR)return;PSTR=str;eqAplicar(p);save();renderSeguro();
 }
 const meuIdx=()=>S.cfg.teams.findIndex(t=>t.id===S.eq);
 function eqHeader(){
- document.getElementById('timer').style.display='none';
+ document.getElementById('tmGo').style.display='none';document.getElementById('tmRs').style.display='none';document.getElementById('timer').title='Tempo para enviar as decisões';
  const i=meuIdx(),t=S.cfg.teams[i],l=document.querySelector('.logo span');
  if(l&&t)l.innerHTML=esc(t.nome);
  document.getElementById('nav').innerHTML='<button data-v="empresa">Sua empresa</button><button data-v="telao">Placar</button><button data-v="decisoes">Decisões</button><button data-v="relatorios">Relatórios</button><button id="sairEq">Sair</button>';
@@ -827,20 +1076,21 @@ function vPlacar(){
   :S.reveal?`<div class="mission"><small>Missão do trimestre ${k+1}</small><h2>${esc(cur.nome)}</h2><p>${esc(cur.txt)}</p>${cur.boom?`<p style="margin-top:10px"><span class="tag" style="background:#0b0b0c;color:var(--y)">Exige tecnologia ${cur.tecMin}+</span></p>`:''}</div>`
   :`<div class="mission hide"><small>Missão do trimestre ${k+1}</small><h2>Cenário oculto</h2><p>O facilitador revela o cenário no telão. Ele aparece aqui na mesma hora.</p></div>`;
  const pod=done?`<div class="podium">${[1,0,2].map(p=>rk[p]?`<div class="pd g${p+1}">${emb(rk[p].t,rk[p].i,p===0?96:72)}<b>${esc(rk[p].t.nome)}</b><span class="num ${rk[p].s.lucroAc<0?'neg':''}">${rs(rk[p].s.lucroAc)}</span><div class="blk">${p+1}</div></div>`:'<div></div>').join('')}</div>`:'';
- const podeDecidir=!done&&!S.aguardando&&S.aberto===k;
+ const podeDecidir=!done&&!S.aguardando&&!S.envFechado&&S.aberto===k;
  return `<div class="hero"><div><span class="eyebrow">${done?'Fim de jogo · '+fmt():`Trimestre ${k+1} de ${R()} · ${fmt()}`}</span>
  <h1>${done?`<span class="y">${esc(rk[0].t.nome)}</span> venceu o torneio`:k===0?`Boa sorte, <span class="y">${esc(me.t.nome)}</span>`:`Sua empresa está em <span class="y">${pos+1}º lugar</span>`}</h1></div>
- <div class="bar2">${podeDecidir?`<button class="btn pri big" id="go">${S.enviada?'Rever decisões':'Tomar decisões'}</button>`:''}</div></div>
- ${pod}<div class="grid2"><div>${k>0?desdCard(k-1):''}${mission}
+ <div class="bar2">${podeDecidir?`<button class="btn pri big" id="go">${S.enviada?'Rever decisões':'Tomar decisões'}</button>`:''}${done?'<button class="btn pri big" id="verFinal">Relatório final da sua empresa</button>':''}</div></div>
+ ${pod}${done||S.aguardando?'':faixaEnvios(S.enviaram||[])}<div class="grid2"><div>${k>0?desdCard(k-1):''}${mission}
  <div class="hud"><h2>Placar</h2>${board(rk,k)}<p class="note" style="margin:0">Você vê o resultado de todas as empresas. Capacidades e decisões são só da sua. Toque na sua empresa para ver o DRE.</p></div></div>
  <div class="hud"><h2>Lucro acumulado</h2><div class="fig"><svg id="chart" role="img" aria-label="Lucro acumulado de cada equipe por trimestre"></svg></div></div></div>
  ${k>0&&me?.r?`<h2 style="margin-top:28px">Onde está a restrição da sua empresa no trimestre ${k}</h2><div class="flows">${flowCard(me.t,me.i,me.r)}</div>`:''}`}
 function vDecEq(){
  const k=S.k;if(k>=R())return `<h1 style="margin:28px 0 12px">Torneio encerrado</h1><p class="mut">Veja o placar final e os relatórios da sua empresa.</p>`;
  const i=meuIdx(),t=S.cfg.teams[i],d=draftOf(t.id),s=stOf(t.id);
- const aberto=!S.aguardando&&S.aberto===k,env=S.enviada;
- const mudou=env&&(FIELDS.some(([f])=>Number(env.decisao[f])!==Number(d[f]))||env.decisao.regra!==d.regra||EXTRAS.some(f=>!!env.decisao[f]!==!!d[f]));
- const status=!aberto?`<p class="env no">${S.aguardando?'O facilitador está processando o trimestre. As decisões do próximo abrem em seguida.':'As decisões deste trimestre estão fechadas.'}</p>`
+ if(botDe(t))return `<h1 style="margin:28px 0 12px">Esta equipe é jogada pelo computador</h1><p class="mut">O facilitador colocou o computador (nível ${BOT[t.bot].nome}) para decidir por esta empresa. Você pode acompanhar o placar e os relatórios. Se a sua equipe vai jogar, peça ao facilitador para trocar para Pessoas.</p>`;
+ const aberto=!S.aguardando&&!S.envFechado&&S.aberto===k,env=S.enviada;
+ const mudou=env&&(FIELDS.some(([f])=>Number(env.decisao[f])!==Number(d[f]))||env.decisao.regra!==d.regra||EXTRAS.some(f=>Number(env.decisao[f]||0)!==Number(d[f]||0)));
+ const status=!aberto?`<p class="env no">${S.aguardando?'O facilitador está processando o trimestre. As decisões do próximo abrem em seguida.':S.envFechado?'O tempo acabou e os envios foram fechados. Se o facilitador reabrir, você pode enviar.':'As decisões deste trimestre estão fechadas.'}</p>`
   :env?(mudou?`<p class="env mud">Você mudou algo depois de enviar (envio anterior às ${hora(env.em)}). Envie de novo para valer.</p>`:`<p class="env">Decisões enviadas às ${hora(env.em)}. Dá para mudar e enviar de novo até o facilitador processar o trimestre.</p>`)
   :`<p class="env no">Ainda não enviadas. Os campos vêm com a decisão do trimestre anterior.</p>`;
  return `<div class="hero"><div><span class="eyebrow">Trimestre ${k+1} de ${R()}${S.reveal?' · '+esc(scenOf(k).nome):''}</span><h1>Decisões da sua empresa</h1>
@@ -850,12 +1100,12 @@ function vDecEq(){
  ${FIELDS.map(([f,l,u,mn,mx,st])=>`<label class="f" for="${t.id}-${f}"><span>${l}<small>${u}</small></span><input type="number" inputmode="decimal" id="${t.id}-${f}" data-f="${f}" min="${mn}" max="${mx}" step="${st}" value="${d[f]}"${aberto?'':' disabled'}></label>`).join('')}
  <label class="f" for="${t.id}-regra"><span>Liberação de trabalho<small>como a operação aceita pedidos</small></span><select id="${t.id}-regra" data-f="regra"${aberto?'':' disabled'}><option value="empurrar"${d.regra==='empurrar'?' selected':''}>Empurrar tudo</option><option value="ritmo"${d.regra==='ritmo'?' selected':''}>No ritmo do gargalo</option></select></label>
  </div></div>
- <h2 style="margin-top:28px">Consultorias e serviços</h2><p class="note" style="margin-top:-4px">Pagos com o caixa da empresa e válidos só neste trimestre. Contratados: <b style="color:var(--ink)">${rs(custoCons(d))}</b> · caixa hoje <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span>.</p>
- <div class="bans">${EXTRAS.map(f=>banner(f,!!d[f],aberto)).join('')}</div>
+ <h2 style="margin-top:28px">Consultorias e serviços</h2><p class="note" style="margin-top:-4px">Pagos com o caixa. Contrate por 1 trimestre ou em pacote de 2 ou 3, com desconto. Serviço novo só entra se o caixa de hoje cobrir o primeiro trimestre dele. Neste trimestre: <b style="color:var(--ink)">${rs(custoCons(d))}</b> · caixa hoje <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span>.${s.caixa<=0?' <b style="color:var(--red)">Com o caixa negativo não dá para contratar serviços novos.</b>':''}</p>
+ <div class="bans">${EXTRAS.map(f=>{const tv=trav(t.id,f);const outros=EXTRAS.reduce((a,g)=>a+(g!==f&&d[g]>0&&!trav(t.id,g)?precoServ(g,d[g]):0),0);return banner(f,Number(d[f])||0,aberto,{trav:tv,faltam:faltam(t.id,f),livre:Math.max(0,s.caixa)-outros})}).join('')}</div>
  ${aberto?`<div class="hud" style="max-width:620px;margin-top:6px"><div class="bar2"><button class="btn pri big" id="enviar">${env?'Enviar de novo':'Enviar decisões'}</button><span class="note" id="msgEnv"></span></div><p class="note" style="margin:8px 0 0">O envio leva os números acima e os serviços contratados.</p></div>`:''}`}
 async function enviarEq(){
  const b=document.getElementById('enviar');if(!b||b.disabled)return;
- const d={...DEC0,...draftOf(S.eq)};FIELDS.forEach(([f,,,mn,mx])=>{d[f]=Math.min(mx,Math.max(mn,Number(d[f])||0))});EXTRAS.forEach(f=>d[f]=d[f]?1:0);
+ const d={...DEC0,...draftOf(S.eq)};FIELDS.forEach(([f,,,mn,mx])=>{d[f]=Math.min(mx,Math.max(mn,Number(d[f])||0))});normServ(S.eq,d);
  b.disabled=true;b.textContent='Enviando…';
  let r;try{r=await PONTE.enviar(S.k,d)}catch(e){r={ok:false,erro:'rede'}}
  if(r&&r.ok){S.enviada={decisao:d,em:r.em||new Date().toISOString()};S.draft[S.eq]={...d};save();render();return}
@@ -868,39 +1118,150 @@ function vRelEq(){
  let j=S.relQ??k-1;if(j>k-1)j=k-1;
  const id=S.eq,i=meuIdx(),t=S.cfg.teams[i],x=H(id)[j];if(!x)return '';
  const pos=ranking(j+1).findIndex(y=>y.t.id===id);
- return `<div class="hero"><div><span class="eyebrow">Trimestre ${j+1} · ${esc(scenOf(j).nome)}</span><h1>Relatório da sua empresa</h1><p class="mut" style="margin:10px 0 0;max-width:66ch">O que cada decisão causou, e por que a empresa ganhou ou perdeu.</p></div>
+ return `${k>=R()?'<div class="hud" style="margin:20px 0;box-shadow:inset 0 0 0 2px var(--y);display:flex;gap:14px;align-items:center;flex-wrap:wrap"><b>O torneio acabou. O relatório final da sua empresa está pronto.</b><button class="btn pri" id="verFinal">Abrir relatório final</button></div>':''}<div class="hero"><div><span class="eyebrow">Trimestre ${j+1} · ${esc(scenOf(j).nome)}</span><h1>Relatório da sua empresa</h1><p class="mut" style="margin:10px 0 0;max-width:66ch">O que cada decisão causou, e por que a empresa ganhou ou perdeu.</p></div>
  <div class="bar2">${Array.from({length:k},(_,q)=>`<button class="btn sm${q===j?' pri':''}" data-rq="${q}">T${q+1}</button>`).join('')}</div></div>
  <div class="hud" style="max-width:820px"><div class="th">${emb(t,i,52)}<div><h3>${esc(t.nome)}</h3><span class="note">${pos+1}º lugar após o T${j+1}</span></div></div>
  <div class="stats"><div class="stat"><b class="num ${x.r.lucro<0?'neg':''}">${rs(x.r.lucro)}</b><span>lucro no trimestre</span></div><div class="stat"><b class="num">${nf(x.s.tec??30)}</b><span>tecnologia</span></div><div class="stat"><b class="num">${nf(x.s.rep)}</b><span>reputação</span></div></div>
  ${quadro(id,j)}<ul class="rep">${relatorio(id,j).map(o=>`<li><i style="background:${MK[o.t]}"></i>${o.t==='dica'?`<b>${esc(o.txt)}</b>`:esc(o.txt)}</li>`).join('')}</ul>
  <button class="btn sm" data-det="${id}">Ver DRE completo</button></div>
  ${x.d.anal?`<div class="hud" style="max-width:820px;margin-top:20px;box-shadow:inset 0 0 0 2px var(--y)"><span class="eyebrow">Análise crítica Écsilab · comprada no T${j+1}</span><h2 style="margin:4px 0 0">Como a equipe decidiu, e por que deu ${x.r.lucro>=0?'certo':'errado'}</h2>${analise(id,j)}</div>`
-  :`<div style="max-width:420px;margin-top:20px">${banner('anal',false,null)}<p class="note">Sua equipe não comprou a análise deste trimestre. Ela pode ser comprada junto com as decisões do próximo, na tela Decisões.</p></div>`}`}
+  :`<div style="max-width:420px;margin-top:20px">${banner('anal',0,null)}<p class="note">Sua equipe não comprou a análise deste trimestre. Ela pode ser comprada junto com as decisões do próximo, na tela Decisões.</p></div>`}`}
 document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('#sairEq'))PONTE?.sair?.()});
+
+/* ---------- abertura cinematográfica DECISION LAB ---------- */
+// Telão: tela de entrada (tela cheia + som) e vinheta de uns 8 s. Celular das equipes: versão curta, sem som.
+// Passa uma vez por torneio neste aparelho; "Rever abertura" em Configurar. Sempre dá para pular (botão ou Esc).
+let PART=null;const partes=()=>PART||(PART=fetch('/ovelha-particulas.json').then(r=>r.ok?r.json():null).catch(()=>null));
+const REDUZ=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SOM={on:(()=>{try{return localStorage.getItem('decisionlab-som')!=='0'}catch(e){return true}})(),ctx:null,bus:null,
+ abrir(){if(!this.on)return;try{if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.ctx.resume?.();
+  const comp=this.ctx.createDynamicsCompressor();this.bus=this.ctx.createGain();this.bus.gain.value=.85;this.bus.connect(comp);comp.connect(this.ctx.destination)}catch(e){this.bus=null}},
+ calar(){if(this.bus&&this.ctx){const g=this.bus.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.25)}this.bus=null},
+ alternar(){this.on=!this.on;try{localStorage.setItem('decisionlab-som',this.on?'1':'0')}catch(e){}if(this.on)this.abrir();else this.calar()},
+ t(s){return this.ctx.currentTime+s},
+ env(g,t,a,d,v){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)},
+ ruido(d){const c=this.ctx,b=c.createBuffer(1,Math.ceil(c.sampleRate*d),c.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;return s},
+ bumbo(s,v=1,f0=140,f1=38,d=.55){if(!this.bus)return;const c=this.ctx,t=this.t(s),o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.8);this.env(g,t,.005,d,v);o.connect(g);g.connect(this.bus);o.start(t);o.stop(t+d+.05)},
+ sopro(s,d=.6,v=.35,f0=300,f1=3200){if(!this.bus)return;const c=this.ctx,t=this.t(s),n=this.ruido(d),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.Q.value=1.1;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.6);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(f);f.connect(g);g.connect(this.bus);n.start(t);n.stop(t+d)},
+ subida(s,d=1.5,v=.2){if(!this.bus)return;const c=this.ctx,t=this.t(s),f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.setValueAtTime(150,t);f.frequency.exponentialRampToValueAtTime(5200,t+d);
+  [55,55.7].forEach(fr=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(fr*4,t+d);o.connect(f);o.start(t);o.stop(t+d+.1)});
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d);g.gain.exponentialRampToValueAtTime(.0001,t+d+.08);f.connect(g);g.connect(this.bus)},
+ impacto(s,v=1){if(!this.bus)return;this.bumbo(s,v,95,28,1.5);const c=this.ctx,t=this.t(s),n=this.ruido(1),f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(180,t+.9);this.env(g,t,.003,.9,.55*v);n.connect(f);f.connect(g);g.connect(this.bus);n.start(t);n.stop(t+1)},
+ tique(s,v=.14,fr=1600){if(!this.bus)return;const c=this.ctx,t=this.t(s),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=fr;this.env(g,t,.002,.06,v);o.connect(g);g.connect(this.bus);o.start(t);o.stop(t+.09)},
+ grave(s,d=9,v=.1){if(!this.bus)return;const c=this.ctx,t=this.t(s),f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.value=260;
+  [55,55.4,82.4].forEach(fr=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start(t);o.stop(t+d)});
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+1.2);g.gain.setValueAtTime(v,t+d-1.2);g.gain.exponentialRampToValueAtTime(.0001,t+d);f.connect(g);g.connect(this.bus)}};
+// poeira que se junta na ovelha (mesmos pontos da ovelha do site)
+function poeira(cv,pts,o){
+ const ctx=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2);let W=0,Hh=0;
+ const ajusta=()=>{W=innerWidth;Hh=innerHeight;cv.width=W*dpr;cv.height=Hh*dpr;cv.style.width=W+'px';cv.style.height=Hh+'px'};ajusta();addEventListener('resize',ajusta);
+ const tot=pts.p.length/3,n=Math.min(o.n,tot),P=[];
+ for(let i=0;i<n;i++){const k=Math.floor(i*tot/n);P.push({x:(pts.p[k*3]-125.5)/200,y:(pts.p[k*3+1]-124)/200,am:pts.p[k*3+2]===1||Math.random()<.12,a:Math.random()*6.283,r:Math.max(W,Hh)*(.3+Math.random()*.75),del:Math.random()*.45,ph:Math.random()*6.283,sz:.9+Math.random()*1.5})}
+ const st={esc:1,ex:0,ey:0,alpha:1,brilho:0,alvo:null,vivo:true,raf:0},t0=performance.now();
+ function quadro(now){if(!st.vivo)return;const t=(now-t0)/1000;
+  if(st.alvo)for(const k in st.alvo)st[k]+=(st.alvo[k]-st[k])*.07;st.brilho*=.92;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hh);ctx.globalCompositeOperation='lighter';
+  const S=o.tam(W,Hh)*st.esc,cx=o.cx(W,Hh)+st.ex*Hh,cy=o.cy(W,Hh)+st.ey*Hh,b=st.brilho;
+  for(const p of P){let e=o.pairar?0:Math.min(1,Math.max(0,(t-(o.atraso||0)-p.del)/o.dur));e=1-Math.pow(1-e,3);
+   const ang=p.a+(1-e)*2.6+(o.pairar?t*.05*(p.ph>3?1:-1):0),rr=p.r*(1-e)*(o.pairar?.9+.1*Math.sin(t*.4+p.ph):1);
+   const x=cx+p.x*S*e+Math.cos(ang)*rr+Math.sin(t*1.3+p.ph)*1.3,y=cy+p.y*S*e+Math.sin(ang)*rr+Math.cos(t*1.1+p.ph)*1.3;
+   const al=st.alpha*(o.pairar?.35:.3+.7*e)*(.7+.3*Math.sin(t*3+p.ph));
+   ctx.fillStyle=p.am?`rgba(253,202,10,${al})`:`rgba(255,${240+15*b|0},${200+55*b|0},${al})`;const z=p.sz*(1+b*1.5);ctx.fillRect(x,y,z,z)}
+  st.raf=requestAnimationFrame(quadro)}
+ st.raf=requestAnimationFrame(quadro);
+ st.parar=()=>{st.vivo=false;cancelAnimationFrame(st.raf);removeEventListener('resize',ajusta)};
+ return st}
+const tituloLetras=anim=>'DECISION LAB'.split('').map((ch,i)=>ch===' '?'<i class="cn-esp"></i>':`<span class="${i>8?'y':''}"${anim?` style="animation-delay:${i*90}ms"`:''}>${ch}</span>`).join('');
+function contar(els,ms){const t0=performance.now();const tick=now=>{const e=Math.min(1,(now-t0)/ms),q=1-Math.pow(1-e,3);els.forEach(b=>{b.textContent=(b.dataset.pre||'')+nf(Math.round(+b.dataset.ate*q))});if(e<1&&CINE)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+const cineKey=()=>'decisionlab-abertura-'+(PONTE?.torneio?.id||'local');
+const cineVisto=()=>{try{return localStorage.getItem(cineKey())==='1'}catch(e){return false}};
+let CINE=null;
+function cineBase(cls){cineFim(true);
+ const el=document.createElement('div');el.id='cine';el.className=cls;el.setAttribute('role','dialog');el.setAttribute('aria-label','Abertura do DECISION LAB');
+ el.innerHTML=`<canvas class="cn-cv" aria-hidden="true"></canvas><div class="cn-palco"></div><div class="cn-ctl"><button class="cn-som" title="Som da abertura">${SOM.on?'🔊 Som':'🔇 Sem som'}</button><button class="cn-pular">Pular ›</button></div>`;
+ document.body.appendChild(el);document.body.style.overflow='hidden';
+ const c={el,palco:el.querySelector('.cn-palco'),tm:[],p:null,fim:null};CINE=c;
+ el.querySelector('.cn-som').onclick=e=>{e.stopPropagation();SOM.alternar();e.currentTarget.textContent=SOM.on?'🔊 Som':'🔇 Sem som'};
+ el.querySelector('.cn-pular').onclick=e=>{e.stopPropagation();cineFim()};
+ return c}
+function em(ms,f){const c=CINE;if(c)c.tm.push(setTimeout(()=>{if(CINE!==c)return;try{f()}catch(e){cineFim()}},ms))}
+function cineFim(rapido){const c=CINE;if(!c)return;CINE=null;c.tm.forEach(clearTimeout);SOM.calar();try{c.fim?.()}catch(e){}
+ const sai=()=>{c.p?.parar?.();c.el.remove();if(!document.getElementById('cine'))document.body.style.overflow=''};
+ if(rapido)sai();else{c.el.classList.add('cn-sai');setTimeout(sai,450)}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&CINE)cineFim()});
+function cinePortao(){
+ const c=cineBase('cn-portao');c.el.querySelector('.cn-pular').textContent='Ir para o painel';
+ c.palco.innerHTML=`<div class="cn-gate"><span class="cn-apr">Écsilab apresenta</span><div class="cn-tit">${tituloLetras(false)}</div><p class="cn-nome">${esc(PONTE?.torneio?.nome||'')}</p><button class="cn-go">▶ Começar torneio</button><p class="cn-dica">Abre em tela cheia, com som. Ideal para o projetor.</p></div>`;
+ partes().then(pt=>{if(CINE===c&&pt&&!REDUZ)c.p=poeira(c.el.querySelector('.cn-cv'),pt,{n:900,pairar:true,dur:1,cx:w=>w/2,cy:(w,h)=>h/2,tam:(w,h)=>Math.min(w,h)*.6})});
+ c.el.querySelector('.cn-go').onclick=()=>{try{const r=document.documentElement.requestFullscreen?.();r?.catch?.(()=>{})}catch(e){}SOM.abrir();cineTelao()}}
+function cineTelao(){
+ S.view='telao';render();
+ const c=cineBase('cn-telao');c.fim=()=>{try{localStorage.setItem(cineKey(),'1')}catch(e){}};
+ const T=S.cfg.teams,n=T.length,pas=Math.min(380,2600/n),tamE=n>8?64:84,nomeT=PONTE?.torneio?.nome||'';
+ const ros=`<div class="cn-ros">${T.map((t,i)=>`<div class="cn-eq${botDe(t)?' '+t.bot:''}" style="animation-delay:${Math.round(i*pas)}ms;--dx:${i%2?'70px':'-70px'}">${emb(t,i,tamE)}<b>${esc(t.nome)}</b>${botDe(t)?`<span class="cn-bot">🤖 ${BOT[t.bot].nome}${t.bot==='hell'?' · chefão':''}</span>`:'<span class="cn-hum">👥 Pessoas</span>'}</div>`).join('')}</div>`;
+ const stats=`<div class="cn-stats">${[[n,n===1?'empresa':'empresas'],[R(),'trimestres'],[START.caixa,'mil de caixa inicial','R$ '],[1,'restrição. Encontre a sua.']].map(([v,l,p])=>`<div><b data-ate="${v}" data-pre="${p||''}">${p||''}${REDUZ?v:0}</b><span>${l}</span></div>`).join('')}</div>`;
+ if(REDUZ){c.palco.innerHTML=`<div class="cn-cena on"><div class="cn-tit">${tituloLetras(false)}</div><p class="cn-nome" style="opacity:1">${esc(nomeT)}</p><div style="margin-top:30px">${ros}</div>${stats.replace('cn-stats','cn-stats on')}</div>`;em(4000,()=>cineFim());return}
+ c.palco.innerHTML=`<div class="cn-linha"></div><div class="cn-flash"></div>
+  <div class="cn-cena cn-c1"><span class="cn-apr">Écsilab apresenta</span><div class="cn-tit anim">${tituloLetras(true)}</div><p class="cn-nome">${esc(nomeT)}</p></div>
+  <div class="cn-cena cn-c2">${ros}${stats}</div>
+  <div class="cn-cena cn-c3"><div class="cn-final">QUE COMECEM<br><span>AS DECISÕES</span></div></div><div class="cn-wipe"></div>`;
+ const q=s=>c.palco.querySelector(s),on=(s,cl='on')=>q(s)?.classList.add(cl);
+ SOM.grave(0,20);SOM.bumbo(.05,.9);SOM.sopro(0,.5,.22);
+ em(30,()=>on('.cn-linha'));em(750,()=>on('.cn-linha','fora'));
+ partes().then(pt=>{if(CINE===c&&pt)c.p=poeira(c.el.querySelector('.cn-cv'),pt,{n:2400,dur:1.8,atraso:.65,cx:w=>w/2,cy:(w,h)=>h/2,tam:(w,h)=>Math.min(w,h)*.62})});
+ SOM.subida(.7,2.1);
+ em(2900,()=>{SOM.impacto(0);on('.cn-flash','pisca');c.el.classList.add('cn-treme');if(c.p)c.p.brilho=1;navigator.vibrate?.(40)});
+ em(3400,()=>{c.el.classList.remove('cn-treme');if(c.p)c.p.alvo={esc:.42,ey:-.28,alpha:.3};on('.cn-c1');for(let i=0;i<11;i++)SOM.tique(i*.09+.04,.12,1200+i*70)});
+ em(3400+11*90+350,()=>SOM.bumbo(0,.8,120,40,.6));
+ const tRos=6200;
+ em(tRos,()=>{on('.cn-c1','sobe');on('.cn-c2');T.forEach((t,i)=>{SOM.sopro(i*pas/1000,.32,.2,500,2600);if(t.bot==='hell')SOM.bumbo(i*pas/1000+.08,.75,70,28,.9)})});
+ const tSt=tRos+n*pas+1100;
+ em(tSt,()=>{on('.cn-stats');contar(c.palco.querySelectorAll('.cn-stats b'),1400);[0,1,2,3].forEach(j=>SOM.tique(j*.35,.14,900));SOM.impacto(1.35,.55)});
+ const tFin=tSt+7000;
+ em(tFin,()=>{q('.cn-c1').classList.remove('on');q('.cn-c2').classList.remove('on');if(c.p)c.p.alvo={esc:1.4,ey:0,alpha:0};on('.cn-c3');SOM.impacto(0,1);c.el.classList.add('cn-treme')});
+ em(tFin+420,()=>c.el.classList.remove('cn-treme'));
+ em(tFin+2300,()=>{on('.cn-wipe');SOM.sopro(0,.7,.4,200,5000)});
+ em(tFin+2800,()=>c.el.classList.add('cn-revela'));
+ em(tFin+3400,()=>cineFim(true))}
+function cineEquipe(tid){
+ const key='decisionlab-eq-'+(tid||'local')+'-'+S.eq;try{if(localStorage.getItem(key))return}catch(e){}
+ const i=meuIdx(),t=S.cfg.teams[i];if(!t)return;const s=stOf(S.eq),k=S.k;
+ const c=cineBase('cn-cel');c.el.querySelector('.cn-som').remove();c.fim=()=>{try{localStorage.setItem(key,'1')}catch(e){}};
+ c.palco.innerHTML=`<div class="cn-flash"></div><div class="cn-cena cn-e1"><span class="cn-apr">DECISION LAB</span>${emb(t,i,132)}<h2>${esc(t.nome)}</h2><p>${k>=R()?'O torneio acabou. Veja como foi.':k>0?`Sua empresa está pronta para o trimestre ${k+1}`:'Sua empresa está pronta'}</p>
+  <div class="cn-stats cel on">${[[Math.round(s.caixa),'caixa em R$ mil'],[s.esp,'especialistas'],[s.vend,'vendedores'],[Math.round(s.tec??30),'tecnologia']].map(([v,l])=>`<div><b data-ate="${v}">${REDUZ?nf(v):0}</b><span>${l}</span></div>`).join('')}</div><button class="cn-go">Entrar ›</button></div>`;
+ c.el.addEventListener('click',()=>cineFim());
+ if(REDUZ){c.palco.querySelector('.cn-e1').classList.add('on');em(2500,()=>cineFim());return}
+ partes().then(pt=>{if(CINE===c&&pt)c.p=poeira(c.el.querySelector('.cn-cv'),pt,{n:1100,dur:1,atraso:.1,cx:w=>w/2,cy:(w,h)=>h*.4,tam:(w,h)=>Math.min(w,h)*.8})});
+ em(1350,()=>{c.palco.querySelector('.cn-flash').classList.add('pisca');navigator.vibrate?.(40);if(c.p)c.p.alvo={alpha:.22,esc:1.3};c.palco.querySelector('.cn-e1').classList.add('on');contar(c.palco.querySelectorAll('.cn-stats b'),1000)});
+ em(5600,()=>cineFim())}
 
 async function boot(){
  if(EQ){
   let p=null;try{p=await PONTE.painel()}catch(e){}
   if(!p){document.getElementById('main').innerHTML='<p>Não foi possível abrir o torneio. Recarregue a página.</p>';return}
-  PSTR=JSON.stringify(p);eqAplicar(p);eqHeader();render();
-  setInterval(eqAtualizar,4000);return}
+  PSTR=JSON.stringify({...p,agora:0});eqAplicar(p);eqHeader();render();cineEquipe(p.torneio);
+  PONTE.ouvir?.(a=>{if(a==='atualizou')eqAtualizar()});
+  setInterval(eqAtualizar,6000);setInterval(eqTimer,250);return}
  if(FAC){
   syncMsg('Carregando…');
-  try{const e=await PONTE.carregar();if(e&&e.cfg){S=e;norm()}}catch(e){}
-  tmReset();render();publicar();carregarCodigos();
-  setInterval(puxarDecisoes,4000);return}
+  try{const e=await PONTE.carregar();S=e&&e.cfg?e:fresh();norm()}
+  catch(e){syncMsg('Sem conexão',true);document.getElementById('main').innerHTML='<h1 style="margin:28px 0 12px">Não foi possível abrir o torneio</h1><p class="mut">Verifique a internet e tente de novo. Nada foi alterado.</p><button class="btn pri" onclick="location.reload()">Tentar de novo</button>';return}
+  facHeader();tmReset();render();carregarCodigos();if(S.k===0&&!cineVisto())cinePortao();
+  PONTE.ouvir?.(a=>{if(a==='enviou')puxarDecisoes()});
+  setInterval(puxarDecisoes,6000);return}
  render();
 }
 
 /* ---------- cronômetro da rodada ---------- */
-let tmLeft=S.cfg.tempo*60,tmEnd=0,tmInt=0;
+let tmLeft=(S?.cfg?.tempo||15)*60,tmEnd=0,tmInt=0;
 function tmShow(){const s=Math.max(0,Math.ceil(tmLeft));document.getElementById('tmv').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');document.getElementById('timer').classList.toggle('low',s<=60)}
-function tmReset(){clearInterval(tmInt);tmInt=0;tmLeft=S.cfg.tempo*60;document.getElementById('tmGo').textContent='Iniciar';tmShow()}
-document.getElementById('tmGo').addEventListener('click',e=>{if(tmInt){clearInterval(tmInt);tmInt=0;tmLeft=(tmEnd-Date.now())/1000;e.target.textContent='Seguir';tmShow()}else{if(tmLeft<=0)tmLeft=S.cfg.tempo*60;tmEnd=Date.now()+tmLeft*1000;e.target.textContent='Pausar';tmInt=setInterval(()=>{tmLeft=(tmEnd-Date.now())/1000;if(tmLeft<=0){tmLeft=0;clearInterval(tmInt);tmInt=0;document.getElementById('tmGo').textContent='Iniciar'}tmShow()},250)}});
+function tmReset(){clearInterval(tmInt);tmInt=0;tmLeft=S.cfg.tempo*60;document.getElementById('tmGo').textContent='Iniciar';tmShow();if(FAC)save()}
+// tempo esgotado: fecha os envios das equipes (pode reabrir)
+function tmFim(){if(FAC){if(S.cfg.fecharTempo!==false&&S.k<R()&&visK()===S.k){S.envFechado=true;renderSeguro()}save()}}
+document.getElementById('tmGo').addEventListener('click',e=>{if(tmInt){clearInterval(tmInt);tmInt=0;tmLeft=(tmEnd-Date.now())/1000;e.target.textContent='Seguir';tmShow();if(FAC)save()}else{if(tmLeft<=0)tmLeft=S.cfg.tempo*60;tmEnd=Date.now()+tmLeft*1000;e.target.textContent='Pausar';if(S.envFechado){S.envFechado=false;renderSeguro()}tmInt=setInterval(()=>{tmLeft=(tmEnd-Date.now())/1000;if(tmLeft<=0){tmLeft=0;clearInterval(tmInt);tmInt=0;document.getElementById('tmGo').textContent='Iniciar';tmFim()}tmShow()},250);if(FAC)save()}});
 document.getElementById('tmRs').addEventListener('click',tmReset);
 tmShow();
-const start=()=>{boot()};
-window.claude?.hot?.ready?window.claude.hot.ready(start):start();
+boot();
 }
 </script>
 </body>
