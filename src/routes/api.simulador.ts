@@ -1,8 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 import { createFileRoute } from "@tanstack/react-router";
 
-// Entrega o HTML do simulador só para quem está logado e tem acesso:
-// equipe Écsilab (portal_admins) ou usuário liberado em portal_clientes com cliente = 'simulador'.
+// Entrega o HTML do simulador só para quem tem acesso:
+// - facilitador logado: equipe Écsilab (portal_admins) ou usuário com cliente = 'simulador';
+// - equipe do torneio: código de acesso válido no cabeçalho x-codigo (abre o modo da equipe,
+//   que só recebe do banco os dados que a equipe pode ver).
 // O arquivo fica fora de public/ para não ser acessível por link direto.
 
 const url = import.meta.env["VITE_SUPABASE_URL"] as string | undefined;
@@ -30,10 +32,28 @@ async function liberado(token: string): Promise<boolean> {
   return Boolean(admin.data?.length) || Boolean(cliente.data?.length);
 }
 
+async function codigoValido(codigo: string): Promise<boolean> {
+  if (!url || !key || !/^[A-Za-z0-9]{4,16}$/.test(codigo)) return false;
+  const banco = createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await banco.rpc("simulador_painel", { p_codigo: codigo });
+  return !error && data != null;
+}
+
 async function responder(request: Request) {
+  const codigo = request.headers.get("x-codigo");
+  if (codigo !== null) {
+    if (!(await codigoValido(codigo))) return negar(403, "Código de equipe inválido.");
+    return entregar();
+  }
   const token = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return negar(401, "Faça login para abrir o simulador.");
   if (!(await liberado(token))) return negar(403, "Esta conta não tem acesso ao simulador.");
+  return entregar();
+}
+
+async function entregar() {
   const { default: html } = await import("@/simulador/simulador.html?raw");
   return new Response(html, {
     headers: { "Content-Type": "text/html; charset=utf-8", ...SEM_CACHE },

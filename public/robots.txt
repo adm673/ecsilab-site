@@ -4,5 +4,6 @@ Allow: /
 Disallow: /api/
 Disallow: /callim
 Disallow: /simulador
+Disallow: /torneio
 
 Sitemap: https://ecsilab.com.br/sitemap.xml

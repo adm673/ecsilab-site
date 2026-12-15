@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { OvelhaPoeira } from "@/components/ovelha-poeira";
 import { Login, Tela } from "@/components/portal-acesso";
 import { portal, sair } from "@/lib/portal";
+import { criarPonteFacilitador } from "@/lib/torneio";
 
 export const Route = createFileRoute("/simulador")({
   head: () => ({
@@ -39,7 +40,10 @@ function AreaSimulador() {
       if (resposta.status === 401) return setEstado({ tipo: "login" });
       if (resposta.status === 403) return setEstado({ tipo: "sem-acesso" });
       if (!resposta.ok) return setEstado({ tipo: "erro" });
-      setEstado({ tipo: "ok", html: await resposta.text() });
+      const html = await resposta.text();
+      // O simulador lê e grava o torneio no banco por esta ponte (mesma origem do iframe).
+      window.ecsilabPonte = criarPonteFacilitador();
+      setEstado({ tipo: "ok", html });
     } catch {
       setEstado({ tipo: "erro" });
     }
@@ -50,7 +54,10 @@ function AreaSimulador() {
     const sub = portal?.auth.onAuthStateChange((evento) => {
       if (evento === "SIGNED_IN" || evento === "SIGNED_OUT") void carregar();
     });
-    return () => sub?.data.subscription.unsubscribe();
+    return () => {
+      sub?.data.subscription.unsubscribe();
+      delete window.ecsilabPonte;
+    };
   }, []);
 
   if (estado.tipo === "carregando") {

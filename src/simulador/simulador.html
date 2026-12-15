@@ -59,6 +59,23 @@ main{padding-block:22px 64px}
 .lb{display:grid;gap:8px;margin-bottom:10px}
 .lbr{display:grid;grid-template-columns:2.2em 46px minmax(0,1fr) auto;gap:12px;align-items:center;background:rgba(255,255,255,.035);padding:8px 12px 8px 8px;cursor:pointer;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);border:0;color:inherit;text-align:left;width:100%}
 .lbr:hover{background:rgba(255,255,255,.07)}
+.chk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:14px}.chk label{display:flex;gap:6px;align-items:center}.chk small{color:var(--mut)}
+.bans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:6px 0 20px}
+.ban{position:relative;overflow:hidden;padding:20px 18px 18px;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--bc) 30%,transparent),transparent 60%),linear-gradient(160deg,#1d1d21,#111113);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bc) 45%,transparent);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);display:flex;flex-direction:column;gap:8px}
+.ban.on{box-shadow:inset 0 0 0 3px var(--bc),0 0 28px color-mix(in srgb,var(--bc) 35%,transparent)}
+.ban .ic{font-size:30px;line-height:1}.ban .ar{font:700 12px "Chakra Petch",Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--bc)}
+.ban h3{font:700 26px/1.05 "Chakra Petch",Inter,sans-serif;margin:0}.ban .sl{margin:0;font-weight:700;font-size:16px}
+.ban ul{margin:2px 0 0;padding-left:18px;font-size:14px;color:rgba(255,255,255,.82)}.ban ul li{margin:3px 0}
+.ban .pr{margin-top:auto;display:flex;align-items:baseline;gap:6px;padding-top:8px}.ban .pr b{white-space:nowrap;font:700 30px "Chakra Petch",Inter,sans-serif;color:var(--bc)}.ban .pr span{font-size:13px;color:var(--mut)}
+.ban button{font:700 16px "Chakra Petch",Inter,sans-serif;border:0;padding:11px 14px;background:var(--bc);color:#0b0b0c;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.ban.on button{background:transparent;color:var(--bc);box-shadow:inset 0 0 0 2px var(--bc)}.ban button:disabled{opacity:.5;cursor:not-allowed}
+.ban .sel{position:absolute;top:12px;right:14px;font:700 12px "Chakra Petch",Inter,sans-serif;background:var(--bc);color:#0b0b0c;padding:2px 8px}
+.anl h3{margin:18px 0 6px;color:var(--y)}.anl p{margin:6px 0}.anl .vies{background:rgba(255,91,77,.08);box-shadow:inset 3px 0 0 var(--red);padding:10px 12px;margin:8px 0}.anl .vies b{display:block}.anl .ok{background:rgba(54,217,123,.08);box-shadow:inset 3px 0 0 var(--grn);padding:10px 12px;margin:8px 0}
+.lbr.eu{box-shadow:inset 0 0 0 2px var(--y)}div.lbr{cursor:default}div.lbr:hover{background:rgba(255,255,255,.035)}
+.sync{font-size:13px;color:var(--mut);white-space:nowrap}.sync.err{color:var(--red)}
+.cods{display:grid;gap:8px}.cods .cd{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;background:rgba(255,255,255,.035);padding:8px 10px}.cods code{font-family:"Chakra Petch",monospace;font-size:22px;letter-spacing:.12em;color:var(--y)}
+.env{padding:10px 14px;margin:0 0 14px;background:rgba(54,217,123,.12);box-shadow:inset 0 0 0 1px rgba(54,217,123,.5)}.env.no{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}.env.mud{background:rgba(253,202,10,.1);box-shadow:inset 0 0 0 1px rgba(253,202,10,.6)}
+details.caps>summary{cursor:pointer;font-family:"Chakra Petch",Inter,sans-serif;font-weight:700;font-size:18px;padding:6px 0}
 .lbr.p1{background:linear-gradient(90deg,rgba(253,202,10,.24),rgba(253,202,10,.04))}
 .pos{font-family:"Chakra Petch",Inter,sans-serif;font-weight:700;font-size:24px;text-align:center}
 .p1 .pos{color:var(--y)}.p2 .pos{color:#d9dde3}.p3 .pos{color:#e0a36b}
@@ -131,7 +148,7 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 <body>
 <header><div class="wrap top"><div class="logo">Écsi<b>lab</b><span>Torneio de Decisões</span></div>
 <span class="hudchip" id="hudR">Trimestre 1/3</span>
-<div class="timer" id="timer" title="Cronômetro da rodada"><b id="tmv">15:00</b><button class="btn sm" id="tmGo">Iniciar</button><button class="btn sm" id="tmRs" aria-label="Zerar cronômetro">Zerar</button></div>
+<div class="timer" id="timer" title="Cronômetro da rodada"><b id="tmv">15:00</b><button class="btn sm" id="tmGo">Iniciar</button><button class="btn sm" id="tmRs" aria-label="Zerar cronômetro">Zerar</button></div><span class="sync" id="sync" hidden></span>
 <nav id="nav"><button data-v="empresa">Sua empresa</button><button data-v="telao">Telão</button><button data-v="decisoes">Decisões</button><button data-v="relatorios">Relatórios</button><button data-v="config">Configurar</button></nav></div></header>
 <main class="wrap" id="main"><p>Carregando o simulador…</p></main>
 <div id="ov" role="dialog" aria-label="Processando trimestre"><div class="wrap">
@@ -218,9 +235,17 @@ const PRESETS=[
 ];
 const RISCO={nenhum:{nome:'Sem risco',k:0},moderado:{nome:'Moderado',k:1},alto:{nome:'Alto',k:2}};
 const START={caixa:300,esp:8,vend:3,assist:0,rep:50,rew:.25,fila:20,lucroAc:0,tec:30};
-const DEC0={preco:9,mkt:30,vend:3,esp:8,assist:0,trein:0,tec:0,terc:0,regra:'empurrar'};
+const DEC0={preco:9,mkt:30,vend:3,esp:8,assist:0,trein:0,tec:0,terc:0,regra:'empurrar',cCont:0,cMkt:0,cRh:0,anal:0};
+// Serviços contratados no trimestre, pagos com o caixa (entram na despesa). Valem só no trimestre em que foram contratados.
+const CONS={
+ cCont:{marca:'Gestão 360',area:'Contabilidade',custo:15,imp:.035,cor:'#36d97b',ic:'📊',slogan:'Planejamento tributário que devolve margem',ben:['Imposto sobre a receita 3,5 pontos menor no trimestre','Compensa com receita acima de cerca de R$ 430 mil (uns 48 projetos a R$ 9 mil)']},
+ cMkt:{marca:'Ecsilab Marketing',area:'Marketing',custo:20,ef:1.6,cor:'#fdca0a',ic:'🚀',slogan:'Mais demanda com o mesmo orçamento',ben:['Cada real de marketing rende 60% mais: R$ 30 mil investidos valem como R$ 48 mil','Cerca de 12% mais oportunidades com R$ 30 mil de marketing']},
+ cRh:{marca:'MS Consulting',area:'Recursos Humanos',custo:22,prod:.08,cor:'#c39bff',ic:'🧩',slogan:'Equipe mais produtiva a partir deste trimestre',ben:['Especialistas produzem 8% mais no trimestre','Novos contratados rendem 75% no primeiro trimestre (sem a consultoria, 50%)']},
+ anal:{marca:'Écsilab',area:'Análise crítica das decisões',custo:8,cor:'#ffffff',ic:'🔎',slogan:'Por que deu certo, por que deu errado',ben:['Análise crítica de cada decisão diante da restrição do trimestre','O que pode estar enviesando a tomada de decisão da equipe e o que fazer no próximo trimestre']}};
+const EXTRAS=Object.keys(CONS);
+const custoCons=d=>EXTRAS.reduce((a,f)=>a+(d[f]?CONS[f].custo:0),0);
 const P={leadBase:140,leadPorVend:55,conv:.45,prodEsp:15,salEsp:24,salVend:15,salAss:8,overhead:40,custoTerc:6,contr:8,demis:15};
-function attract(s,d,c){const mktF=.55+.45*Math.sqrt(Math.max(0,d.mkt*c.mktEf)/30);return mktF*Math.pow(9/d.preco,c.elast)*(1+c.repW*(s.rep-50)/100)}
+function attract(s,d,c){const mktF=.55+.45*Math.sqrt(Math.max(0,d.mkt*c.mktEf*(d.cMkt?CONS.cMkt.ef:1))/30);return mktF*Math.pow(9/d.preco,c.elast)*(1+c.repW*(s.rep-50)/100)}
 const tecUso=(s,d)=>(s.tec??30)+(d.tec||0)*.3;
 const tecBonus=t=>(Math.min(t,100)-30)/400+Math.max(0,t-100)/1000;
 const rewApos=(rew,trein,sobrecarga)=>Math.min(.4,.03+(rew-.03)*Math.exp(-(trein||0)/45)+(sobrecarga?.02:0));
@@ -238,10 +263,10 @@ function step(s,d,c,fx={},leadsOv,boomOv){
  const hired=Math.max(0,d.esp-s.esp);
  const hiresAll=hired+Math.max(0,d.vend-s.vend);
  const firesAll=Math.max(0,s.esp-d.esp)+Math.max(0,s.vend-d.vend);
- const espEff=d.esp-hired*.5;
+ const espEff=d.esp-hired*(d.cRh?.25:.5);
  const focus=.6+.25*Math.min(1,d.assist/Math.max(1,d.esp*.5));
  const rewQ=Math.max(.03,Math.min(.5,s.rew+f.rew));
- const capBase=espEff*P.prodEsp*focus*(1-rewQ)*c.prodM*(1+f.prod)*(1+tecBonus(tu));
+ const capBase=espEff*P.prodEsp*focus*(1-rewQ)*c.prodM*(1+f.prod)*(1+tecBonus(tu))*(1+(d.cRh?CONS.cRh.prod:0));
  const wip=s.fila+vendas;
  const mt=d.regra==='empurrar'?1/(1+.6*Math.max(0,wip/capBase-1)):1;
  const capEsp=capBase*mt;
@@ -255,20 +280,22 @@ function step(s,d,c,fx={},leadsOv,boomOv){
  let rep=s.rep+(SL-.7)*25-(rewQ-.15)*20-(wip>0?cancel/wip:0)*15-(entregues>0?tercU/entregues:0)*6;
  rep=Math.max(0,Math.min(100,rep));
  const rew=rewApos(s.rew,d.trein,mt<.85);
- const bruta=entregues*d.preco*(1+f.rec), imposto=bruta*((c.impBase??0)+c.imp), receita=bruta-imposto;
+ const aliq=(c.impBase??0)+c.imp,aliqEf=Math.max(0,aliq-(d.cCont?CONS.cCont.imp:0));
+ const bruta=entregues*d.preco*(1+f.rec), imposto=bruta*aliqEf, receita=bruta-imposto, impEcon=bruta*(aliq-aliqEf), cCons=custoCons(d);
  const cTerc=tercU*P.custoTerc*c.tercM, ganho=receita-cTerc;
  const juros=s.caixa<0?-s.caixa*c.juros:0;
- const desp=d.esp*P.salEsp*c.sal+d.vend*P.salVend+d.assist*P.salAss+d.mkt+d.trein+(d.tec||0)+P.overhead*c.ovh+hiresAll*P.contr*c.hire*(1+f.hire)+firesAll*P.demis+juros;
+ const desp=d.esp*P.salEsp*c.sal+d.vend*P.salVend+d.assist*P.salAss+d.mkt+d.trein+(d.tec||0)+P.overhead*c.ovh+hiresAll*P.contr*c.hire*(1+f.hire)+firesAll*P.demis+juros+cCons;
  const lucro=ganho-desp;
  const etapas={mercado:leads*P.conv,vendas:capVendas,entrega:capEsp+d.terc};
  const restr=Object.entries(etapas).sort((a,b)=>a[1]-b[1])[0][0];
  const tec=Math.max(0,(s.tec??30)-4+(d.tec||0)*.6);
  return {s:{caixa:s.caixa+lucro,esp:d.esp,vend:d.vend,assist:d.assist,rep,rew,fila,lucroAc:s.lucroAc+lucro,tec},
-  r:{esp:d.esp,vend:d.vend,assist:d.assist,tecUso:tu,boom:bm.b>0?{min:bm.min,ok,leads:boomL}:null,boomPerdido,leads,vendas,capVendas,capEsp,capBase,mt,wip,entregues,tercU,cancel,fila,filaIni:s.fila,SL,rep,rew,bruta,imposto,receita,cTerc,ganho,juros,desp,lucro,etapas,restr,focus}};
+  r:{esp:d.esp,vend:d.vend,assist:d.assist,tecUso:tu,boom:bm.b>0?{min:bm.min,ok,leads:boomL}:null,boomPerdido,leads,vendas,capVendas,capEsp,capBase,mt,wip,entregues,tercU,cancel,fila,filaIni:s.fila,SL,rep,rew,bruta,imposto,receita,cTerc,ganho,juros,desp,lucro,etapas,restr,focus,cCons,impEcon}};
 }
+function fxDe(c,desd,k){const fx={};if(desd&&k){for(const [a,v] of Object.entries(c[desd].fx))fx[a]=v*k;if(c[desd].tecMin)fx.tecMin=c[desd].tecMin}return fx}
 function rodada(list,c0,modo,desd,k,impBase=.08){
  const c={...c0,impBase};
- const fx={};if(desd&&k){for(const [a,v] of Object.entries(c[desd].fx))fx[a]=v*k;if(c[desd].tecMin)fx.tecMin=c[desd].tecMin}
+ const fx=fxDe(c,desd,k);
  if(modo!=='competitivo')return list.map(x=>step(x.s,x.d,c,fx));
  const at=list.map(x=>attract(x.s,x.d,c));
  const sa=at.reduce((a,b)=>a+b,0),total=P.leadBase*c.dem*(1+(fx.dem||0))*sa;
@@ -284,26 +311,38 @@ const AN=id=>ANIMAIS.find(a=>a[0]===id)||ANIMAIS[0];
 const KEY='ecsilab-torneio-v1';
 const DEFA=['leao','lobo','tubarao','aguia','onca','crocodilo','tigre','urso','raposa','coruja','naja','polvo'];
 const fresh=()=>({cfg:{teams:DEFA.slice(0,6).map((a,i)=>({id:'t'+i,nome:'Equipe '+AN(a)[1],animal:a})),scen:PRESETS[0].scen.slice(),preset:'p0',modo:'comparativo',risco:'moderado',tempo:15},k:0,hist:{},draft:{},desd:[],reveal:false,revealD:true,view:'empresa'});
+// Ponte com o site: facilitador (grava o torneio no banco) ou equipe (vê só o que pode ver).
+const PONTE=(()=>{try{return window.parent!==window?window.parent.ecsilabPonte||null:null}catch(e){return null}})();
+const EQ=PONTE?.modo==='equipe',FAC=PONTE?.modo==='facilitador';
+const KEY_EQ='ecsilab-torneio-equipe';
 let S;
 try{S=window.claude?.hot?.data?.cfg?window.claude.hot.data:JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+function norm(){
 if(!S||!S.cfg)S=fresh();
 S.cfg.modo=S.cfg.modo||'comparativo';S.cfg.risco=S.cfg.risco||'nenhum';S.cfg.tempo=S.cfg.tempo||15;S.cfg.preset=S.cfg.preset||'manual';S.cfg.imp=S.cfg.imp??8;S.desd=S.desd||[];
 if(S.view==='regras')S.view='empresa';if(S.view==='equipes')S.view='relatorios';
 S.cfg.teams.forEach((t,i)=>{if(!t.animal)t.animal=DEFA[i%DEFA.length]});
-S.cfg.scen=S.cfg.scen.map(id=>SCEN.some(s=>s.id===id)?id:'s1');
+S.cfg.scen=S.cfg.scen.map(id=>SCEN.some(s=>s.id===id)?id:'s1');S.receb=S.receb||{};
+}
+if(!EQ)norm();
 window.claude?.hot?.snapshot?.(()=>S);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let pubT=0;
+const save=()=>{
+ if(EQ){try{localStorage.setItem(KEY_EQ,JSON.stringify({eq:S.eq,draft:S.draft,draftQ:S.draftQ,view:S.view}))}catch(e){}return}
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(FAC){clearTimeout(pubT);pubT=setTimeout(publicar,600)}};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const rs=v=>{const a=Math.abs(v);const t=a>=1000?'R$ '+nf(a/1000,2)+' mi':'R$ '+nf(a)+' mil';return(v<0?'−':'')+t};
 const pct=v=>nf(v*100)+'%';
-const R=()=>S.cfg.scen.length;
+const R=()=>S.cfg.nq??S.cfg.scen.length;
 const MODO={comparativo:'Comparativo',competitivo:'Competitivo'};
 const fmt=()=>MODO[S.cfg.modo]+' · '+(S.cfg.risco==='nenhum'?'sem risco':'risco '+RISCO[S.cfg.risco].nome.toLowerCase());
-const scenOf=i=>SCEN.find(s=>s.id===S.cfg.scen[i])||SCEN[0];
+const OCULTO={...B,id:'oculto',nome:'Cenário oculto',txt:'O facilitador ainda não revelou o cenário deste trimestre.',up:{nome:'',txt:'',fx:{}},down:{nome:'',txt:'',fx:{}}};
+const scenOf=i=>{const id=S.cfg.scen[i];if(id==null&&EQ)return OCULTO;return SCEN.find(s=>s.id===id)||SCEN[0]};
 const H=id=>S.hist[id]||(S.hist[id]=[]);
 const stOf=(id,k=S.k)=>k>0&&H(id)[k-1]?H(id)[k-1].s:{...START};
-const lastDec=id=>{const h=H(id);return h.length?{...h[h.length-1].d}:{...DEC0}};
+const lastDec=id=>{const h=H(id);const d=h.length?{...DEC0,...h[h.length-1].d}:{...DEC0};EXTRAS.forEach(f=>d[f]=0);return d};
 const draftOf=id=>S.draft[id]||(S.draft[id]=lastDec(id));
 const ETAPA={mercado:'Mercado',vendas:'Vendas',entrega:'Entrega'};
 const col=i=>COLORS[i%COLORS.length];
@@ -332,7 +371,7 @@ function flowCard(t,i,r){
  <p class="note" style="margin:8px 0 0">Restrição: <span class="tag">${ETAPA[r.restr]}</span> · entregou <b class="num">${nf(r.entregues)}</b> · fila <b class="num">${nf(r.fila)}</b></p>${r.boom&&!r.boom.ok?`<p class="note" style="margin:6px 0 0;color:var(--red)">Perdeu a oportunidade: tecnologia ${nf(r.tecUso)}, mínimo ${r.boom.min}</p>`:''}</div>`}
 
 function board(rk,k){
- return `<div class="lb">${rk.map((x,p)=>`<button class="lbr ${p<3&&k>0?'p'+(p+1):''}" data-t="${x.t.id}"><span class="pos">${p+1}</span>${emb(x.t,x.i)}<span class="lbn"><b>${esc(x.t.nome)}</b><span>${esc(AN(x.t.animal)[1])}${x.r?' · restrição: '+ETAPA[x.r.restr]:''}</span></span><span class="lbv"><b class="num ${x.s.lucroAc<0?'neg':''}">${rs(x.s.lucroAc)}</b><span class="note">reputação ${nf(x.s.rep)}</span><span class="hp ${hpc(x.s.rep)}"><i style="width:${Math.max(2,x.s.rep)}%"></i></span></span></button>`).join('')}</div>`}
+ return `<div class="lb">${rk.map((x,p)=>{const own=!EQ||x.t.id===S.eq,tg=own?'button':'div';return `<${tg} class="lbr ${p<3&&k>0?'p'+(p+1):''}${EQ&&x.t.id===S.eq?' eu':''}"${own?` data-t="${x.t.id}"`:''}><span class="pos">${p+1}</span>${emb(x.t,x.i)}<span class="lbn"><b>${esc(x.t.nome)}${EQ&&x.t.id===S.eq?' <span class="tag">sua equipe</span>':''}</b><span>${esc(AN(x.t.animal)[1])}${x.r?.restr?' · restrição: '+ETAPA[x.r.restr]:''}</span></span><span class="lbv"><b class="num ${x.s.lucroAc<0?'neg':''}">${rs(x.s.lucroAc)}</b><span class="note">reputação ${nf(x.s.rep)}</span><span class="hp ${hpc(x.s.rep)}"><i style="width:${Math.max(2,x.s.rep)}%"></i></span></span></${tg}>`}).join('')}</div>`}
 
 function vTelao(){
  const k=S.k,done=k>=R(),cur=done?null:scenOf(k);
@@ -348,7 +387,7 @@ function vTelao(){
  ${pod}<div class="grid2"><div>${k>0?desdCard(k-1):''}${mission}
  <div class="hud"><h2>Placar</h2>${board(rk,k)}<p class="note" style="margin:0">Toque numa empresa para ver o DRE e a evolução.</p></div></div>
  <div class="hud"><h2>Lucro acumulado</h2><div class="fig"><svg id="chart" role="img" aria-label="Lucro acumulado de cada equipe por trimestre"></svg></div></div></div>
- ${k>0?`<div class="bar2" style="margin-top:28px;justify-content:space-between"><h2 style="margin:0">Onde está a restrição de cada empresa no trimestre ${k}</h2><button class="btn pri" id="toRel">Ver relatório do trimestre</button></div><p></p><p class="note" style="margin-top:-6px">Capacidade de cada etapa em projetos por trimestre. A barra amarela é a mais estreita: é ela que define o resultado.</p><div class="flows">${rk.map(x=>flowCard(x.t,x.i,x.r)).join('')}</div>`:''}`}
+ ${k>0?`<div class="bar2" style="margin-top:28px;justify-content:space-between"><h2 style="margin:0">Trimestre ${k} processado</h2><button class="btn pri" id="toRel">Ver relatório do trimestre</button></div><details class="caps" style="margin-top:14px"${S.capsOpen?' open':''}><summary>Capacidade por etapa de cada empresa (só facilitador: as equipes não veem as capacidades umas das outras)</summary><p class="note">Capacidade de cada etapa em projetos por trimestre. A barra amarela é a mais estreita: é ela que define o resultado.</p><div class="flows">${rk.map(x=>flowCard(x.t,x.i,x.r)).join('')}</div></details>`:''}`}
 
 function drawChart(){
  const s=document.getElementById('chart');if(!s)return;
@@ -379,17 +418,18 @@ function drawChart(){
 function vDecisoes(){
  const k=S.k;if(k>=R())return `<h1>Torneio encerrado</h1><p class="mut">Use Configurar para começar um novo torneio.</p>`;
  return `<div class="hero"><div><span class="eyebrow">Trimestre ${k+1} de ${R()}${S.reveal?' · '+esc(scenOf(k).nome):''}</span><h1>Decisões das equipes</h1>
- <p class="mut" style="margin:10px 0 0">Digite o que cada equipe marcou na ficha. Os campos já vêm com a decisão do trimestre anterior.</p></div>
+ <p class="mut" style="margin:10px 0 0">${FAC?`As decisões que as equipes enviam pela área da equipe entram aqui sozinhas (<b style="color:var(--ink)">${Object.keys(S.receb||{}).length} de ${S.cfg.teams.length}</b> enviadas). Você pode ajustar ou digitar as de quem usa ficha em papel.`:'Digite o que cada equipe marcou na ficha.'} Os campos já vêm com a decisão do trimestre anterior.</p></div>
  <div class="bar2"><button class="btn pri big" id="run">Processar trimestre ${k+1}</button></div></div>
  <div class="teams">${S.cfg.teams.map((t,i)=>{const d=draftOf(t.id),s=stOf(t.id);
- return `<div class="hud" data-team="${t.id}"><div class="th">${emb(t,i,40)}<h3>${esc(t.nome)}</h3></div>
+ return `<div class="hud" data-team="${t.id}"><div class="th">${emb(t,i,40)}<h3>${esc(t.nome)}</h3></div>${FAC?(S.receb?.[t.id]?`<p class="env" style="margin:0 0 8px">Recebida da equipe às ${hora(S.receb[t.id])}</p>`:`<p class="env no" style="margin:0 0 8px">Aguardando a equipe</p>`):''}
  <p class="note" style="margin:0 0 6px">Hoje: ${s.esp} especialistas, ${s.vend} vendedores, ${s.assist} assistentes · tecnologia ${nf(s.tec??30)} · retrabalho ${pct(s.rew)} · fila ${nf(s.fila)} · caixa <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span></p>${s.rew<=.08?'<p class="note" style="margin:0 0 6px;color:var(--y)">Retrabalho já baixo: treinamento extra reduz pouco.</p>':''}
  ${FIELDS.map(([f,l,u,mn,mx,st])=>`<label class="f" for="${t.id}-${f}"><span>${l}<small>${u}</small></span><input type="number" inputmode="decimal" id="${t.id}-${f}" data-f="${f}" min="${mn}" max="${mx}" step="${st}" value="${d[f]}"></label>`).join('')}
- <label class="f" for="${t.id}-regra"><span>Liberação de trabalho<small>como a operação aceita pedidos</small></span><select id="${t.id}-regra" data-f="regra"><option value="empurrar"${d.regra==='empurrar'?' selected':''}>Empurrar tudo</option><option value="ritmo"${d.regra==='ritmo'?' selected':''}>No ritmo do gargalo</option></select></label></div>`}).join('')}</div>`}
+ <label class="f" for="${t.id}-regra"><span>Liberação de trabalho<small>como a operação aceita pedidos</small></span><select id="${t.id}-regra" data-f="regra"><option value="empurrar"${d.regra==='empurrar'?' selected':''}>Empurrar tudo</option><option value="ritmo"${d.regra==='ritmo'?' selected':''}>No ritmo do gargalo</option></select></label>
+ <p class="note" style="margin:10px 0 4px">Serviços pagos com o caixa neste trimestre</p><div class="chk">${EXTRAS.map(f=>`<label><input type="checkbox" data-f="${f}"${d[f]?' checked':''}> ${esc(CONS[f].marca==='Écsilab'?'Análise crítica':CONS[f].marca)} <small>${rs(CONS[f].custo)}</small></label>`).join('')}</div></div>`}).join('')}</div>`}
 
 function detail(id){
  const i=S.cfg.teams.findIndex(t=>t.id===id),t=S.cfg.teams[i],h=H(id).slice(0,S.k);
- const rows=[['Cenário',(r,j)=>esc(scenOf(j).nome)],['Especialistas',r=>r.esp??''],['Vendedores',r=>r.vend??''],['Assistentes',r=>r.assist??''],['Capacidade de vendas',r=>nf(r.capVendas)],['Capacidade de entrega',r=>nf(r.capEsp)],['Desdobramento',(r,j)=>{const d=desdOf(j);return d?(d.tipo==='up'?'Melhora':'Piora'):'Nenhum'}],...(S.cfg.modo==='competitivo'?[['Fatia do mercado',r=>r.share!=null?pct(r.share):'']]:[]),['Demanda qualificada',r=>nf(r.leads)],['Vendas',r=>nf(r.vendas)],['Entregues',r=>nf(r.entregues)],['Terceirizados',r=>nf(r.tercU)],['Cancelados',r=>nf(r.cancel)],['Fila no fim',r=>nf(r.fila)],['Restrição',r=>ETAPA[r.restr]],['Tecnologia no trimestre',r=>r.tecUso!=null?nf(r.tecUso):''],['Oportunidades perdidas',r=>nf(r.boomPerdido||0)],['Receita',r=>rs(r.bruta??r.receita)],['Impostos',r=>rs(-(r.imposto||0))],['Custo terceirização',r=>rs(-r.cTerc)],['Ganho (T)',r=>rs(r.ganho)],['Juros',r=>rs(-(r.juros||0))],['Despesa operacional (DO)',r=>rs(-r.desp)],['Lucro (T − DO)',r=>`<b class="${r.lucro<0?'neg':''}">${rs(r.lucro)}</b>`],['Reputação',r=>nf(r.rep)],['Retrabalho seguinte',r=>pct(r.rew)]];
+ const rows=[['Cenário',(r,j)=>esc(scenOf(j).nome)],['Especialistas',r=>r.esp??''],['Vendedores',r=>r.vend??''],['Assistentes',r=>r.assist??''],['Capacidade de vendas',r=>nf(r.capVendas)],['Capacidade de entrega',r=>nf(r.capEsp)],['Desdobramento',(r,j)=>{const d=desdOf(j);return d?(d.tipo==='up'?'Melhora':'Piora'):'Nenhum'}],...(S.cfg.modo==='competitivo'?[['Fatia do mercado',r=>r.share!=null?pct(r.share):'']]:[]),['Demanda qualificada',r=>nf(r.leads)],['Vendas',r=>nf(r.vendas)],['Entregues',r=>nf(r.entregues)],['Terceirizados',r=>nf(r.tercU)],['Cancelados',r=>nf(r.cancel)],['Fila no fim',r=>nf(r.fila)],['Restrição',r=>ETAPA[r.restr]],['Tecnologia no trimestre',r=>r.tecUso!=null?nf(r.tecUso):''],['Oportunidades perdidas',r=>nf(r.boomPerdido||0)],['Receita',r=>rs(r.bruta??r.receita)],['Impostos',r=>rs(-(r.imposto||0))],['Custo terceirização',r=>rs(-r.cTerc)],['Ganho (T)',r=>rs(r.ganho)],['Juros',r=>rs(-(r.juros||0))],['Consultorias e análise',r=>rs(-(r.cCons||0))],['Imposto economizado',r=>rs(r.impEcon||0)],['Despesa operacional (DO)',r=>rs(-r.desp)],['Lucro (T − DO)',r=>`<b class="${r.lucro<0?'neg':''}">${rs(r.lucro)}</b>`],['Reputação',r=>nf(r.rep)],['Retrabalho seguinte',r=>pct(r.rew)]];
  const d=document.getElementById('dlg');
  d.innerHTML=`<div class="th">${emb(t,i,52)}<h2 style="margin:0">${esc(t.nome)}</h2></div>${h.length?`<div class="scroll"><table><thead><tr><th></th>${h.map((_,j)=>`<th class="r">T${j+1}</th>`).join('')}</tr></thead><tbody>${rows.map(([l,f])=>`<tr><td>${l}</td>${h.map((x,j)=>`<td class="r num">${f(x.r,j)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="mut">Nenhum trimestre processado ainda.</p>'}
  <p class="note">Valores em R$ mil por trimestre, quantidades em projetos. Ganho = receita líquida de impostos menos custo totalmente variável (terceirização), como na contabilidade de ganhos da TOC. Juros entram na despesa quando o caixa está negativo. Tecnologia no trimestre = índice do início do trimestre mais metade do efeito do investimento feito nele; é esse número que é comparado com o mínimo exigido pelas oportunidades.</p><button class="btn pri" id="close">Fechar</button>`;
@@ -421,6 +461,9 @@ function relatorio(id,j){
  if(r.tercU>.5)add('info',`${nf(r.tercU)} projetos terceirizados aliviaram a fila, ao custo de ${rs(r.cTerc)}.`);
  if(d.tec>0)add('info',`O investimento de ${rs(d.tec)} em tecnologia leva o índice para ${nf(s.tec)} no próximo trimestre.`);
  else add('info',`Sem investimento, a tecnologia se desatualiza: o índice caiu para ${nf(s.tec)}.`);
+ if(d.cCont)add(r.impEcon>=CONS.cCont.custo?'bom':'ruim',`Gestão 360 (contabilidade) economizou ${rs(r.impEcon)} de impostos, para um custo de ${rs(CONS.cCont.custo)}${r.impEcon>=CONS.cCont.custo?'':': a receita ainda era pequena para compensar'}.`);
+ if(d.cMkt)add(r.restr==='mercado'?'bom':'ruim',`Ecsilab Marketing fez cada real de marketing render 60% mais${r.restr==='mercado'?', e a demanda era a restrição':', mas a restrição estava em '+ETAPA[r.restr]+': a demanda extra não virou resultado'}.`);
+ if(d.cRh)add(r.restr==='entrega'?'bom':'ruim',`MS Consulting (RH) aumentou a produtividade dos especialistas${r.restr==='entrega'?', exatamente na restrição':', mas a entrega não era a restrição'}.`);
  if(r.share!=null)add('info',`Fatia do mercado disputado: ${pct(r.share)}.`);
  if(r.juros>.5)add('ruim',`Caixa negativo custou ${rs(r.juros)} de juros.`);
  if(dd)add(dd.tipo==='up'?'bom':'ruim',`Desdobramento do cenário: ${dd.nome}.`);
@@ -430,6 +473,74 @@ function relatorio(id,j){
 function quadro(id,j){const s=H(id)[j].s,foc=.6+.25*Math.min(1,s.assist/Math.max(1,s.esp*.5)),cE=s.esp*15*foc*(1-s.rew)*(1+tecBonus(s.tec??30)),cV=s.vend*55*.45;
  return `<p class="note" style="margin:0 0 6px">Sua equipe agora e a capacidade para o próximo trimestre (sem contratar nem treinar):</p><div class="stats q">${[[s.esp,'especialistas'],[s.vend,'vendedores'],[s.assist,'assistentes'],[nf(cV),'vendas possíveis'],[nf(cE),'entregas possíveis'],[nf(s.fila),'projetos na fila'],[pct(s.rew),'retrabalho'],[pct(foc),'foco dos especialistas'],[rs(s.caixa),'caixa']].map(([v,l])=>`<div class="stat"><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>`}
 const MK={bom:'var(--grn)',ruim:'var(--red)',info:'rgba(255,255,255,.55)',dica:'var(--y)'};
+
+/* ---------- análise crítica das decisões (serviço pago) ---------- */
+// Refaz o trimestre trocando uma decisão, para estimar quanto ela pesou no lucro (mesmo cenário e desdobramento).
+function contrafactual(id,j,mud){
+ const h=H(id),x=h[j];if(!x)return null;
+ const prev=j>0?h[j-1].s:{...START},rk=RISCO[S.cfg.risco]||RISCO.nenhum;
+ const c={...scenOf(j),impBase:(S.cfg.imp??8)/100},fx=fxDe(c,S.desd[j],rk.k);
+ const lo=S.cfg.modo==='competitivo'&&x.r.share!=null?x.r.leads-(x.r.boom?.ok?x.r.boom.leads:0):null;
+ return step(prev,{...x.d,...mud},c,fx,lo!=null&&!mud.preco&&!mud.mkt&&!mud.cMkt?lo:undefined).r.lucro;
+}
+function analise(id,j){
+ const h=H(id),x=h[j];if(!x)return '';
+ const r=x.r,d=x.d,s=x.s,prev=j>0?h[j-1].s:{...START},pd=j>0?{...DEC0,...h[j-1].d}:{...DEC0},pr=j>0?h[j-1].r:null;
+ const E=r.etapas,rs0=r.restr,cs=scenOf(j);
+ const out=[],ok=[],vies=[],rec=[];
+ const ef=(mud)=>{const l=contrafactual(id,j,mud);return l==null?null:r.lucro-l};
+ const imp=v=>v==null?'':` (impacto estimado no lucro: ${v>=0?'+':''}${rs(v)})`;
+ // 1. diagnóstico
+ out.push(`<p>No trimestre ${j+1} (${esc(cs.nome)}), a etapa mais estreita foi <b>${ETAPA[rs0]}</b>, com capacidade para ${nf(E[rs0])} projetos. Mercado comportava ${nf(E.mercado)}, Vendas ${nf(E.vendas)} e Entrega ${nf(E.entrega)}. Tudo o que a empresa ganhou ou perdeu passou por essa etapa: um projeto a mais na restrição vale cerca de ${rs(d.preco*(1-((S.cfg.imp??8)/100)))} de ganho; um projeto a mais fora dela vale zero.</p>`);
+ const salV=P.salVend,salE=P.salEsp*(cs.sal||1);
+ if(rs0!=='vendas'&&E.vendas>E[rs0]*1.25){const ociosos=Math.floor((E.vendas-E[rs0])/(P.leadPorVend*P.conv));if(ociosos>=1)out.push(`<p>Vendas tinha folga de ${pct(E.vendas/E[rs0]-1)} sobre a restrição: o equivalente a ${ociosos} vendedor(es) ocioso(s), cerca de ${rs(ociosos*salV)} por trimestre sem retorno.</p>`)}
+ if(rs0!=='entrega'&&E.entrega>E[rs0]*1.25){const porEsp=r.capEsp/Math.max(1,d.esp),ociosos=Math.floor((E.entrega-d.terc-E[rs0])/Math.max(1,porEsp));if(ociosos>=1)out.push(`<p>A entrega tinha folga de ${pct(E.entrega/E[rs0]-1)} sobre a restrição: o equivalente a ${ociosos} especialista(s) sem projeto, cerca de ${rs(ociosos*salE)} por trimestre.</p>`)}
+ // 2. por que o resultado foi positivo ou negativo
+ const porProj=r.entregues>0?r.ganho/r.entregues:0,custoProj=r.entregues>0?r.desp/r.entregues:0;
+ out.push(`<p>${r.lucro>=0?'<b style="color:var(--grn)">Resultado positivo</b>':'<b style="color:var(--red)">Resultado negativo</b>'}: ${rs(r.lucro)}. A empresa entregou ${nf(r.entregues)} projetos, com ganho médio de ${rs(porProj)} por projeto, e a despesa operacional custou ${rs(custoProj)} por projeto entregue. ${r.lucro>=0?'O ganho cobriu a estrutura porque a restrição foi bem usada.':'A estrutura ficou maior do que o volume que a restrição deixou passar.'}</p>`);
+ // 3. decisões, uma a uma
+ const dec=[];
+ const add=(bom,txt)=>dec.push(`<li><i style="background:${bom===true?'var(--grn)':bom===false?'var(--red)':'rgba(255,255,255,.55)'}"></i>${txt}</li>`);
+ if(d.mkt!==pd.mkt)add(d.mkt>pd.mkt?rs0==='mercado':rs0!=='mercado',`Marketing ${d.mkt>pd.mkt?'subiu':'caiu'} de ${rs(pd.mkt)} para ${rs(d.mkt)}. ${d.mkt>pd.mkt?(rs0==='mercado'?'Coerente: a restrição era a demanda.':'A restrição não era a demanda: mais oportunidades viraram fila ou cliente perdido.'):(rs0==='mercado'?'Cortar a entrada justamente quando a demanda era a restrição tirou resultado.':'Corte coerente: a demanda não era a restrição.')}${imp(ef({mkt:pd.mkt}))}`);
+ if(d.preco!==pd.preco)add(d.preco>pd.preco?rs0!=='mercado':rs0==='mercado',`Preço ${d.preco>pd.preco?'subiu':'caiu'} de R$ ${nf(pd.preco,1)} para R$ ${nf(d.preco,1)} mil. ${d.preco>pd.preco?(rs0==='mercado'?'Com a demanda como restrição, cada cliente que o preço afastou fez falta.':'Com a operação cheia, cobrar mais aumentou o ganho por projeto sem perder entrega.'):(rs0==='mercado'?'Baixar o preço trouxe clientes quando eles eram a restrição.':'Baixar o preço com a operação cheia só reduziu o ganho de cada projeto.')}${imp(ef({preco:pd.preco}))}`);
+ if(d.vend!==pd.vend)add(d.vend>pd.vend?rs0==='vendas':rs0!=='vendas',`Vendedores: de ${pd.vend} para ${d.vend}. ${d.vend>pd.vend?(rs0==='vendas'?'Coerente: vendas segurava o resultado.':'Vendas não era a restrição: a capacidade nova ficou ociosa ou só aumentou a fila.'):'Menos vendedores reduz custo fixo; só é problema se vendas virar a restrição.'}${imp(ef({vend:pd.vend}))}`);
+ if(d.esp!==pd.esp)add(d.esp>pd.esp?rs0==='entrega':rs0!=='entrega',`Especialistas: de ${pd.esp} para ${d.esp}. ${d.esp>pd.esp?(rs0==='entrega'?'Atacou a restrição, mas contratar é o jeito mais caro de ganhar capacidade: os novos rendem pouco no primeiro trimestre.':'A entrega não era a restrição: a capacidade nova não gerou resultado.'):(rs0==='entrega'?'Demitir na restrição tirou capacidade de onde ela mais faz falta.':'Ajuste coerente: a entrega tinha folga.')}${imp(ef({esp:pd.esp}))}`);
+ if(d.assist!==pd.assist)add(d.assist>pd.assist?rs0==='entrega':null,`Assistentes: de ${pd.assist} para ${d.assist}. ${rs0==='entrega'?'Devolver tempo aos especialistas é explorar a restrição antes de contratar.':'Liberou tempo dos especialistas, mas a entrega não era a restrição.'}${imp(ef({assist:pd.assist}))}`);
+ if(d.trein>0)add(prev.rew-s.rew>=.02,`Treinamento de ${rs(d.trein)}: retrabalho de ${pct(prev.rew)} para ${pct(s.rew)} no próximo trimestre. ${prev.rew-s.rew>=.02?'Investimento que aumenta a capacidade da entrega daqui para frente.':'O retrabalho já estava baixo: retorno pequeno.'}`);
+ if(d.regra!==pd.regra||d.regra==='empurrar'&&r.mt<.95)add(d.regra==='ritmo',d.regra==='ritmo'?'Liberar o trabalho no ritmo do gargalo protegeu a produtividade da entrega.':`Empurrar todo o trabalho para a operação gerou multitarefa: a equipe produziu ${pct(1-r.mt)} a menos.${imp(ef({regra:'ritmo'}))}`);
+ if(d.tec!==pd.tec)add(r.boom?r.boom.ok:null,`Tecnologia: ${rs(d.tec)} no trimestre, índice ${nf(r.tecUso)}. ${r.boom?(r.boom.ok?'Garantiu a oportunidade que exigia tecnologia.':'Não bastou para a oportunidade que exigia tecnologia '+r.boom.min+'.'):'Sem oportunidade de tecnologia neste cenário; o ganho é de produtividade e de preparo.'}`);
+ if(d.terc!==pd.terc)add(rs0==='entrega'?r.tercU>.5:null,`Limite de terceirização: ${d.terc} projetos (usou ${nf(r.tercU)}).`);
+ if(d.cCont){const v=ef({cCont:0});add(v>0,`Gestão 360 (contabilidade): economizou ${rs(r.impEcon)} de impostos por ${rs(CONS.cCont.custo)}.${imp(v)}`)}
+ if(d.cMkt){const v=ef({cMkt:0});add(rs0==='mercado'&&v>0,`Ecsilab Marketing: ${rs0==='mercado'?'reforçou a demanda, que era a restrição.':'a demanda não era a restrição, então a consultoria não virou resultado.'}${imp(v)}`)}
+ if(d.cRh){const v=ef({cRh:0});add(rs0==='entrega'&&v>0,`MS Consulting (RH): ${rs0==='entrega'?'aumentou a capacidade justamente na restrição.':'aumentou a produtividade de uma etapa que tinha folga.'}${imp(v)}`)}
+ if(!dec.length)dec.push('<li><i style="background:rgba(255,255,255,.55)"></i>A equipe repetiu as decisões do trimestre anterior.</li>');
+ // 4. vieses
+ const V=(n,t)=>vies.push(`<div class="vies"><b>${n}</b>${t}</div>`);
+ const fora=[];if(d.mkt>pd.mkt+4&&rs0!=='mercado')fora.push('marketing');if(d.vend>pd.vend&&rs0!=='vendas')fora.push('vendedores');if(d.esp>pd.esp&&rs0!=='entrega')fora.push('especialistas');if(d.cMkt&&rs0!=='mercado')fora.push('consultoria de marketing');if(d.cRh&&rs0!=='entrega')fora.push('consultoria de RH');
+ if(fora.length)V('Otimização local',`A equipe reforçou ${fora.join(', ')} enquanto a restrição estava em ${ETAPA[rs0]}. É a tendência de melhorar a área mais visível ou mais confortável, e não a que limita o sistema. Pergunta para a próxima rodada: "isso aumenta o que passa pela restrição?"`);
+ if(d.regra==='empurrar'&&r.mt<.95)V('Viés da ocupação total',`A crença de que manter todo mundo ocupado é ser eficiente. Empurrar todos os pedidos para a operação fez a equipe produzir ${pct(1-r.mt)} a menos por causa da multitarefa.`);
+ if(j>0&&FIELDS.every(([f])=>Number(d[f])===Number(pd[f]))&&d.regra===pd.regra&&(r.lucro<0||r.fila>prev.fila+3))V('Viés do status quo (ancoragem)',`As decisões ficaram iguais às do trimestre anterior, mesmo com ${r.lucro<0?'prejuízo':'a fila crescendo'}. A decisão anterior virou âncora e o novo cenário não foi levado em conta.`);
+ if(pr&&pr.restr===rs0&&j>0){const mexeu=rs0==='entrega'?(d.esp>pd.esp||d.assist>pd.assist||d.trein>0||d.regra==='ritmo'||d.terc>pd.terc||d.cRh||d.preco>pd.preco):rs0==='vendas'?d.vend>pd.vend:(d.mkt>pd.mkt||d.preco<pd.preco||d.cMkt||d.tec>0);if(!mexeu)V('Viés de confirmação',`A restrição já era ${ETAPA[rs0]} no trimestre anterior, e nenhuma decisão deste trimestre atacou essa etapa. É comum a equipe buscar sinais que confirmam o plano que já tinha, em vez de olhar o dado que contradiz.`)}
+ if(d.trein===0&&(d.tec||0)===0&&(prev.rew>.15||(s.tec??30)<40))V('Miopia de curto prazo',`Sem treinamento e sem tecnologia neste trimestre, com retrabalho em ${pct(prev.rew)} e tecnologia em ${nf(s.tec??30)}. Cortar o que não aparece no lucro do trimestre protege o resultado de agora e enfraquece os próximos.`);
+ if(d.esp-pd.esp>=4||d.vend-pd.vend>=2||Math.abs(d.preco-pd.preco)>=2||d.mkt-pd.mkt>=60)V('Excesso de confiança',`A equipe fez uma mudança grande de uma vez (${[d.esp-pd.esp>=4?'+'+(d.esp-pd.esp)+' especialistas':'',d.vend-pd.vend>=2?'+'+(d.vend-pd.vend)+' vendedores':'',Math.abs(d.preco-pd.preco)>=2?'preço de R$ '+nf(pd.preco,1)+' para R$ '+nf(d.preco,1)+' mil':'',d.mkt-pd.mkt>=60?'marketing +'+rs(d.mkt-pd.mkt):''].filter(Boolean).join(', ')}). Apostas grandes sem testar o efeito aumentam o risco de errar a mão.`);
+ if(d.preco<pd.preco&&rs0==='entrega')V('Ilusão do preço baixo',`Baixar preço para vender mais quando o problema era entregar. A empresa abriu mão de margem sem conseguir entregar o volume extra.`);
+ if(rs0!=='entrega'&&E.entrega>E[rs0]*1.4&&d.esp>=pd.esp)V('Aversão à perda',`A entrega tinha muita folga e a equipe manteve toda a estrutura. Cortar capacidade parece perda, mas capacidade que não passa pela restrição é só custo.`);
+ if(!vies.length)ok.push(`<div class="ok"><b>Sem sinais fortes de viés neste trimestre</b>As decisões olharam para a restrição. Continue perguntando, a cada decisão, se ela aumenta o que passa pela etapa mais estreita.</div>`);
+ // 5. próximo passo
+ const def=Math.max(0,r.wip-r.capEsp-d.terc);
+ if(rs0==='entrega'){rec.push(`A entrega deixou ${nf(def)} projetos para trás. Antes de contratar, explore a restrição: liberar o trabalho no ritmo do gargalo${d.regra==='ritmo'?' (já feito)':''}; assistentes até 1 para cada 2 especialistas (hoje ${d.assist} para ${d.esp}); treinamento para baixar o retrabalho (${pct(s.rew)}); terceirizar o excesso; e preço maior para escolher melhor os clientes.`);if(!d.cRh)rec.push(`A MS Consulting (RH, ${rs(CONS.cRh.custo)}) aumenta a produtividade justamente na restrição.`)}
+ else if(rs0==='vendas'){const nv=Math.ceil((E.mercado-E.vendas)/(P.leadPorVend*P.conv));rec.push(`O mercado oferecia ${nf(E.mercado-E.vendas)} vendas a mais do que a equipe comercial fechava: cerca de ${nv} vendedor(es) a mais resolveriam. Confira se a entrega acompanha o novo volume.`)}
+ else{rec.push(`A demanda é a restrição: marketing${S.cfg.modo==='competitivo'?', preço e reputação (que definem a fatia do mercado)':' e preço'}, e tecnologia para as oportunidades que exigem índice mínimo. Segure contratações na operação até a demanda crescer.`);if(!d.cMkt)rec.push(`A Ecsilab Marketing (${rs(CONS.cMkt.custo)}) faz cada real de marketing render 60% mais.`)}
+ if(!d.cCont&&r.bruta>CONS.cCont.custo/CONS.cCont.imp)rec.push(`Com receita de ${rs(r.bruta)}, a Gestão 360 (${rs(CONS.cCont.custo)}) teria economizado cerca de ${rs(r.bruta*CONS.cCont.imp)} em impostos.`);
+ return `<div class="anl"><h3>1. Diagnóstico do trimestre</h3>${out.join('')}<h3>2. Cada decisão diante da restrição</h3><ul class="rep">${dec.join('')}</ul><h3>3. O que pode estar enviesando as decisões</h3>${vies.join('')}${ok.join('')}<h3>4. Para o próximo trimestre</h3><ul class="rep">${rec.map(t=>`<li><i style="background:var(--y)"></i>${t}</li>`).join('')}</ul><p class="note">Impactos estimados refazendo o trimestre com só aquela decisão trocada, no mesmo cenário${S.cfg.modo==='competitivo'?' e com a mesma fatia de mercado (aproximação)':''}. Valores em R$ mil.</p></div>`;
+}
+function abrirAnalise(id,j){
+ const i=S.cfg.teams.findIndex(t=>t.id===id),t=S.cfg.teams[i],dl=document.getElementById('dlg');
+ dl.innerHTML=`<div class="th">${emb(t,i,52)}<div><span class="eyebrow">Análise crítica Écsilab · T${j+1}</span><h2 style="margin:0">${esc(t.nome)}</h2></div></div>${analise(id,j)}<button class="btn pri" id="close">Fechar</button>`;
+ dl.showModal();
+}
+function banner(f,on,pode){const c=CONS[f];
+ return `<div class="ban${on?' on':''}" style="--bc:${c.cor}">${on?'<span class="sel">Contratado</span>':''}<span class="ic">${c.ic}</span><span class="ar">${esc(c.area)}</span><h3>${esc(c.marca==='Écsilab'?'Análise crítica Écsilab':c.marca)}</h3><p class="sl">${esc(c.slogan)}</p><ul>${c.ben.map(b=>`<li>${esc(b)}</li>`).join('')}</ul><div class="pr"><b>${rs(c.custo)}</b><span>por trimestre, pago com o caixa</span></div>${pode===null?'':`<button data-tog="${f}"${pode?'':' disabled'}>${on?'Cancelar contratação':f==='anal'?'Comprar a análise deste trimestre':'Contratar neste trimestre'}</button>`}</div>`}
 function vRelatorios(){
  const k=S.k;if(k===0)return `<h1 style="margin-bottom:12px">Relatórios</h1><p class="mut">O relatório de cada empresa aparece depois do primeiro trimestre processado.</p>`;
  let j=S.relQ??k-1;if(j>k-1)j=k-1;
@@ -440,9 +551,9 @@ function vRelatorios(){
  <div class="teams">${rk.map((x,p)=>{const r=H(x.t.id)[j].r;return `<div class="hud"><div class="th">${emb(x.t,x.i,52)}<div><h3>${esc(x.t.nome)}</h3><span class="note">${p+1}º lugar após o T${j+1}</span></div></div>
  <div class="stats"><div class="stat"><b class="num ${r.lucro<0?'neg':''}">${rs(r.lucro)}</b><span>lucro no trimestre</span></div><div class="stat"><b class="num">${nf(x.s.tec??30)}</b><span>tecnologia</span></div><div class="stat"><b class="num">${nf(x.s.rep)}</b><span>reputação</span></div></div>
  ${quadro(x.t.id,j)}<ul class="rep">${relatorio(x.t.id,j).map(o=>`<li><i style="background:${MK[o.t]}"></i>${o.t==='dica'?`<b>${esc(o.txt)}</b>`:esc(o.txt)}</li>`).join('')}</ul>
- <button class="btn sm" data-det="${x.t.id}">Ver DRE completo</button></div>`}).join('')}</div>`}
+ <div class="bar2"><button class="btn sm" data-det="${x.t.id}">Ver DRE completo</button>${H(x.t.id)[j].d.anal?`<button class="btn sm pri" data-an="${x.t.id}" data-aj="${j}">Ver análise crítica comprada</button>`:''}</div></div>`}).join('')}</div>`}
 
-function vEmpresa(){
+function vEmpresa(extra=''){
  const imp=S.cfg.imp??8;
  const dic=[
   ['Especialistas','8 no início · R$ 24 mil por trimestre cada (R$ 8 mil por mês)','São os profissionais que executam e entregam os projetos. Com foco total, cada um entrega cerca de 15 projetos por trimestre. No início eles gastam 40% do tempo com tarefas administrativas, então rendem 60% disso. Quem é contratado no trimestre rende metade nesse primeiro trimestre.'],
@@ -465,11 +576,12 @@ function vEmpresa(){
   ['Tecnologia e desenvolvimento','R$ mil no trimestre (custo)','Sobe o índice de tecnologia: +6 pontos a cada R$ 10 mil.'],
   ['Terceirização','limite de projetos','Quantos projetos, no máximo, podem ir para um parceiro se a operação não der conta. Custa R$ 6 mil cada, só se usado, e tira um pouco de reputação.'],
   ['Liberação de trabalho','empurrar ou no ritmo do gargalo','<b>Empurrar tudo:</b> toda venda entra na operação na hora. Com mais trabalho do que capacidade, os especialistas tocam vários projetos ao mesmo tempo e perdem produtividade (com carga 50% acima da capacidade, rendem cerca de 23% menos), e 30% do que sobra na fila cancela. <b>No ritmo do gargalo:</b> a venda espera com data combinada e a operação só puxa o que consegue terminar: sem perda por multitarefa, e só 12% da fila cancela.']];
- return `<div class="hero"><div><span class="eyebrow">Antes de jogar</span><h1>Sua empresa</h1><p class="mut" style="margin:10px 0 0;max-width:72ch">Todas as equipes começam com a mesma empresa de projetos de serviço. Um projeto passa por três etapas: o mercado gera oportunidades, os vendedores fecham, os especialistas entregam. A empresa só fatura o que entrega. <b style="color:var(--ink)">Todos os valores e decisões são por trimestre.</b></p></div></div>
+ return `<div class="hero"><div><span class="eyebrow">Antes de jogar</span><h1>Sua empresa</h1><p class="mut" style="margin:10px 0 0;max-width:72ch">Todas as equipes começam com a mesma empresa de projetos de serviço. Um projeto passa por três etapas: o mercado gera oportunidades, os vendedores fecham, os especialistas entregam. A empresa só fatura o que entrega. <b style="color:var(--ink)">Todos os valores e decisões são por trimestre.</b></p></div></div>${extra}
  <div class="hud" style="margin-bottom:20px"><h2>Capacidade da empresa no início, por trimestre</h2><p class="note" style="margin-top:-4px">Em projetos. Descubra qual etapa segura o resultado.</p>
  <div class="pipe">${[['Mercado','cerca de 63 vendas possíveis','140 oportunidades, das quais 45% viram venda'],['Vendas','até 74 fechamentos','3 vendedores × 55 oportunidades × 45%'],['Entrega','cerca de 54 projetos','8 especialistas × 15 projetos × 60% de foco × 75% sem retrabalho. Menos se a operação ficar sobrecarregada.'],['Clientes','receita','R$ 9 mil por projeto entregue, menos impostos']].map((e,i)=>`<div class="st"><span class="g">${i+1}</span><b>${e[0]}</b><em>${e[1]}</em><small>${e[2]}</small></div>`).join('')}</div></div>
  <h2>O que é cada coisa na sua empresa</h2>
  <div class="dic">${dic.map(([t,v,x])=>`<div class="hud"><h3>${t}</h3><p class="dv">${v}</p><p>${x}</p></div>`).join('')}</div>
+ <h2 style="margin-top:28px">Consultorias e serviços à venda</h2><p class="note" style="margin-top:-4px">Contratados junto com as decisões, pagos com o caixa e válidos só no trimestre da contratação.</p><div class="bans">${EXTRAS.map(f=>banner(f,false,null)).join('')}</div>
  <h2 style="margin-top:28px">As decisões de cada trimestre</h2>
  <div class="hud scroll"><table class="dect"><thead><tr><th>Decisão</th><th>Como se informa</th><th>O que faz</th></tr></thead><tbody>${dec.map(([a,b,c])=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table></div>
  <div class="rules hud" style="margin-top:20px">
@@ -499,14 +611,15 @@ function vConfig(){
  <p class="note">Ou escolha à mão o cenário de cada trimestre entre os ${SCEN.length} da biblioteca. Mexer num trimestre vira montagem manual.</p>
  ${S.cfg.scen.map((id,i)=>{const s=scenOf(i);return `<div style="margin:10px 0"><label class="f" style="grid-template-columns:3em minmax(0,1fr);margin:0" for="sc-${i}"><span class="g">T${i+1}</span><select id="sc-${i}" data-sc="${i}"${i<S.k?' disabled':''}>${SCEN.map(c=>`<option value="${c.id}"${c.id===id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select></label><p class="note" style="margin:4px 0 0 3.6em">${esc(s.txt)}</p></div>`}).join('')}
  <div class="bar2" style="margin-top:12px"><button class="btn sm" id="addR">Mais um trimestre</button><button class="btn sm" id="rmR">Um trimestre a menos</button></div></div></div>
- <div class="hud" style="margin-top:20px"><h2>Salvar e recomeçar</h2><p class="note">O torneio fica salvo neste navegador. Para levar para outro computador, copie o código abaixo e cole lá.</p>
+ ${FAC?vAcessos():''}<div class="hud" style="margin-top:20px"><h2>Salvar e recomeçar</h2><p class="note">${FAC?'O torneio fica salvo no site: abra /simulador em outro computador com o seu login e ele continua de onde parou. Também dá para copiar o código abaixo como cópia de segurança.':'O torneio fica salvo neste navegador. Para levar para outro computador, copie o código abaixo e cole lá.'}</p>
  <textarea id="dump" spellcheck="false">${esc(JSON.stringify(S))}</textarea>
  <div class="bar2" style="margin-top:10px"><button class="btn sm" id="copy">Copiar código</button><button class="btn sm" id="load">Carregar código colado</button><button class="btn sm" id="reset">Zerar torneio</button><span class="note" id="msg"></span></div></div>`}
 
 function render(){
  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===S.view));
  const k=S.k;document.getElementById('hudR').textContent=k>=R()?'Fim de jogo':`Trimestre ${k+1}/${R()}`;
- const v={empresa:vEmpresa,telao:vTelao,decisoes:vDecisoes,relatorios:vRelatorios,config:vConfig}[S.view]||vTelao;
+ if(EQ&&!S.cfg.teams.some(t=>t.id===S.eq)){document.getElementById('main').innerHTML=`<h1 style="margin:28px 0 12px">Sua equipe não está neste torneio</h1><p class="mut">O facilitador pode ter mudado as equipes. Peça um novo código.</p><button class="btn pri" id="sairEq2">Sair</button>`;return}
+ const v=(EQ?{empresa:vEmpresaEq,telao:vPlacar,decisoes:vDecEq,relatorios:vRelEq}:{empresa:vEmpresa,telao:vTelao,decisoes:vDecisoes,relatorios:vRelatorios,config:vConfig})[S.view]||(EQ?vPlacar:vTelao);
  document.getElementById('main').innerHTML=v();
  drawChart();
 }
@@ -587,12 +700,12 @@ document.getElementById('ovPause').addEventListener('click',e=>{if(!anim||anim.d
 
 function process(){
  const k=S.k,sc=scenOf(k);
- S.cfg.teams.forEach(t=>{const d={...DEC0,...draftOf(t.id)};FIELDS.forEach(([f,,,mn,mx])=>{d[f]=Math.min(mx,Math.max(mn,Number(d[f])||0))});t._d=d});
+ S.cfg.teams.forEach(t=>{const d={...DEC0,...draftOf(t.id)};FIELDS.forEach(([f,,,mn,mx])=>{d[f]=Math.min(mx,Math.max(mn,Number(d[f])||0))});EXTRAS.forEach(f=>d[f]=d[f]?1:0);t._d=d});
  const rk=RISCO[S.cfg.risco]||RISCO.nenhum,desd=rk.k?(Math.random()<.5?'up':'down'):null;
  const res=rodada(S.cfg.teams.map(t=>({s:stOf(t.id),d:t._d})),sc,S.cfg.modo,desd,rk.k,(S.cfg.imp??8)/100);
  S.cfg.teams.forEach((t,i)=>{const h=H(t.id);h.length=k;h.push({d:t._d,r:res[i].r,s:res[i].s});delete t._d});
  S.desd.length=k;S.desd.push(desd);S.revealD=false;
- S.k=k+1;S.draft={};S.reveal=false;S.relQ=k;S.view='telao';save();tmReset();
+ S.k=k+1;S.draft={};S.receb={};S.reveal=false;S.relQ=k;S.view='telao';save();tmReset();
  try{startAnim(S.k)}catch(e){endAnim()}
 }
 let confirmReset=false;
@@ -601,24 +714,29 @@ main.addEventListener('click',e=>{const id=e.target.id;
  else if(id==='go')setView('decisoes');
  else if(id==='run')process();
  else if(id==='revD'){S.revealD=true;save();render()}
- else if(id==='novo'){if(e.target.dataset.ok!=='1'){e.target.dataset.ok='1';e.target.textContent='Toque de novo para zerar';return}const c=S.cfg;if(c.extra){c.scen=c.scen.slice(0,c.scen.length-c.extra);c.preset=c.presetAnt||c.preset;delete c.extra;delete c.presetAnt}S=fresh();S.cfg=c;S.view='telao';save();tmReset();render()}
+ else if(id==='novo'){if(e.target.dataset.ok!=='1'){e.target.dataset.ok='1';e.target.textContent='Toque de novo para zerar';return}const c=S.cfg;if(c.extra){c.scen=c.scen.slice(0,c.scen.length-c.extra);c.preset=c.presetAnt||c.preset;delete c.extra;delete c.presetAnt}S=fresh();S.cfg=c;S.view='telao';limparEnvios();save();tmReset();render()}
  else if(id==='addQ'){const v=document.getElementById('extraSc').value;if(S.cfg.scen.length<12){S.cfg.scen.push(v);if(!S.cfg.extra)S.cfg.presetAnt=S.cfg.preset;S.cfg.extra=(S.cfg.extra||0)+1;S.cfg.preset='manual';S.reveal=false;S.revealD=true;save();render()}}
  else if(id==='toRel'){S.relQ=S.k-1;setView('relatorios')}
  else if(e.target.dataset.rq!==undefined){S.relQ=+e.target.dataset.rq;save();render()}
- else if(id==='undo'){S.k--;S.cfg.teams.forEach(t=>{H(t.id).length=S.k});S.desd.length=S.k;S.revealD=true;S.draft={};S.reveal=true;save();render()}
- else if(id==='addT'){if(S.cfg.teams.length<12){const used=S.cfg.teams.map(t=>t.animal),a=ANIMAIS.find(x=>!used.includes(x[0]))||ANIMAIS[0];S.cfg.teams.push({id:'t'+Date.now(),nome:'Equipe '+a[1],animal:a[0]});S.k=0;S.hist={};S.draft={};S.desd=[];save();render()}}
- else if(id==='rmT'){if(S.cfg.teams.length>2){S.cfg.teams.pop();S.k=0;S.hist={};S.draft={};S.desd=[];save();render()}}
+ else if(id==='undo'){S.k--;S.cfg.teams.forEach(t=>{H(t.id).length=S.k});S.desd.length=S.k;S.revealD=true;S.draft={};S.receb={};S.reveal=true;save();render();puxarDecisoes()}
+ else if(id==='addT'){if(S.cfg.teams.length<12){const used=S.cfg.teams.map(t=>t.animal),a=ANIMAIS.find(x=>!used.includes(x[0]))||ANIMAIS[0];S.cfg.teams.push({id:'t'+Date.now(),nome:'Equipe '+a[1],animal:a[0]});S.k=0;S.hist={};S.draft={};S.receb={};S.desd=[];limparEnvios();save();render()}}
+ else if(id==='rmT'){if(S.cfg.teams.length>2){S.cfg.teams.pop();S.k=0;S.hist={};S.draft={};S.receb={};S.desd=[];limparEnvios();save();render()}}
  else if(id==='addR'){if(S.cfg.scen.length<12){S.cfg.scen.push('s1');S.cfg.preset='manual';save();render()}}
  else if(id==='rmR'){if(S.cfg.scen.length>Math.max(1,S.k)){S.cfg.scen.pop();S.cfg.preset='manual';save();render()}}
  else if(id==='copy'){navigator.clipboard?.writeText(document.getElementById('dump').value).then(()=>msg('Copiado.'),()=>msg('Selecione o texto e copie manualmente.'))}
- else if(id==='load'){try{const o=JSON.parse(document.getElementById('dump').value);if(!o.cfg||!o.cfg.teams)throw 0;S=o;S.desd=S.desd||[];save();render();msg('Torneio carregado.')}catch(_){msg('Código inválido.')}}
- else if(id==='reset'){if(!confirmReset){confirmReset=true;msg('Toque de novo em Zerar para confirmar.');return}const c=S.cfg;S=fresh();S.cfg=c;S.view='config';confirmReset=false;save();render();msg('Torneio zerado, equipes e cenários mantidos.')}
+ else if(id==='load'){try{const o=JSON.parse(document.getElementById('dump').value);if(!o.cfg||!o.cfg.teams)throw 0;S=o;norm();save();render();msg('Torneio carregado.')}catch(_){msg('Código inválido.')}}
+ else if(id==='copyAc'){navigator.clipboard?.writeText(textoAcessos()).then(()=>msgAc('Acessos copiados.'),()=>msgAc('Não foi possível copiar.'))}
+ else if(id==='enviar')enviarEq();
+ else if(id==='sairEq2')PONTE?.sair?.();
+ else if(id==='reset'){if(!confirmReset){confirmReset=true;msg('Toque de novo em Zerar para confirmar.');return}const c=S.cfg;S=fresh();S.cfg=c;S.view='config';confirmReset=false;limparEnvios();save();render();msg('Torneio zerado, equipes e cenários mantidos.')}
  const tr=e.target.closest('[data-t]');if(tr)detail(tr.dataset.t);
  const db=e.target.closest('[data-det]');if(db)detail(db.dataset.det);
+ const ab=e.target.closest('button[data-an]');if(ab)abrirAnalise(ab.dataset.an,+ab.dataset.aj);
+ const tg=e.target.closest('[data-tog]');if(tg&&!tg.disabled){const tid=tg.closest('[data-team]')?.dataset.team||S.eq;const d=draftOf(tid);d[tg.dataset.tog]=d[tg.dataset.tog]?0:1;save();render()}
 });
 function msg(t){const m=document.getElementById('msg');if(m)m.textContent=t}
 main.addEventListener('input',e=>{const el=e.target;
- const card=el.closest('[data-team]');if(card&&el.dataset.f){const d=draftOf(card.dataset.team);d[el.dataset.f]=el.dataset.f==='regra'?el.value:Number(el.value);save();return}
+ const card=el.closest('[data-team]');if(card&&el.dataset.f){const d=draftOf(card.dataset.team);d[el.dataset.f]=el.type==='checkbox'?(el.checked?1:0):el.dataset.f==='regra'?el.value:Number(el.value);save();if(el.type==='checkbox'&&!EQ)render();return}
  if(el.dataset.nm){const t=S.cfg.teams.find(t=>t.id===el.dataset.nm);if(t){t.nome=el.value.trim()||t.nome;save()}}});
 main.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.sc!==undefined){S.cfg.scen[+el.dataset.sc]=el.value;S.cfg.preset='manual';save();render()}
@@ -627,7 +745,152 @@ main.addEventListener('change',e=>{const el=e.target;
  else if(el.dataset.cfg==='imp'){if(S.k===0){S.cfg.imp=Math.max(0,Math.min(40,Number(el.value)||0));save()}}
  else if(el.dataset.cfg==='tempo'){S.cfg.tempo=Math.max(1,Math.min(60,Number(el.value)||15));save();tmReset()}
  else if(el.dataset.cfg&&S.k===0){S.cfg[el.dataset.cfg]=el.value;save();render()}});
+main.addEventListener('toggle',e=>{if(e.target.classList?.contains('caps')){S.capsOpen=e.target.open;if(!EQ)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}},true);
 document.getElementById('dlg').addEventListener('click',e=>{if(e.target.id==='close'||e.target.id==='dlg')e.currentTarget.close()});
+
+/* ---------- site: facilitador grava no banco, equipes veem só o permitido ---------- */
+const hora=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+const ativo=()=>{const a=document.activeElement;return a&&main.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)};
+let pendente=false;
+function renderSeguro(){if(ativo()){pendente=true;return}pendente=false;render()}
+main.addEventListener('focusout',()=>setTimeout(()=>{if(pendente&&!ativo())renderSeguro()},150));
+function syncMsg(t,err){const e=document.getElementById('sync');if(!e)return;e.hidden=false;e.textContent=t;e.classList.toggle('err',!!err)}
+// trimestres que as equipes já podem ver: enquanto o desdobramento não é revelado, o último fica escondido
+const visK=()=>S.k>0&&S.desd[S.k-1]&&!S.revealD?S.k-1:S.k;
+function publicar(){
+ if(!FAC)return;
+ const kv=visK(),aguard=kv<S.k,done=S.k>=R();
+ const pub={k:kv,aguardando:aguard,reveal:!aguard&&!done&&!!S.reveal,
+  cfg:{teams:S.cfg.teams.map(t=>({id:t.id,nome:t.nome,animal:t.animal})),nq:R(),scen:S.cfg.scen.map((id,i)=>i<kv||(i===kv&&(aguard||S.reveal))?id:null),modo:S.cfg.modo,risco:S.cfg.risco,tempo:S.cfg.tempo,imp:S.cfg.imp},
+  desd:S.desd.slice(0,kv),
+  hist:Object.fromEntries(S.cfg.teams.map(t=>[t.id,H(t.id).slice(0,kv).map(h=>({s:{lucroAc:h.s.lucroAc,rep:h.s.rep},r:{lucro:h.r.lucro}}))]))};
+ const privados=Object.fromEntries(S.cfg.teams.map(t=>[t.id,{hist:H(t.id).slice(0,kv)}]));
+ syncMsg('Salvando…');
+ PONTE.salvar({estado:S,publico:pub,aberto:aguard||done?null:S.k,privados}).then(ok=>{
+  syncMsg(ok?'Salvo no site':'Sem conexão: não salvou',!ok);
+  if(ok&&S.cfg.teams.some(t=>!CODS?.[t.id]))carregarCodigos()});
+}
+let CODS=null;
+async function carregarCodigos(){if(!FAC)return;try{CODS=await PONTE.codigos()}catch(e){}if(S.view==='config')renderSeguro()}
+function limparEnvios(){S.receb={};if(FAC)PONTE.limparDecisoes().catch(()=>{})}
+const linkEq=c=>PONTE.enderecoEquipes+'?c='+c;
+function textoAcessos(){return 'Torneio de Decisões · Écsilab\nEntre em '+PONTE.enderecoEquipes+' com o código da sua equipe.\n\n'+S.cfg.teams.map(t=>t.nome+': '+(CODS?.[t.id]||'…')+'  ('+linkEq(CODS?.[t.id]||'')+')').join('\n')}
+function msgAc(t){const m=document.getElementById('msgAc');if(m)m.textContent=t}
+function vAcessos(){
+ return `<div class="hud" style="margin-top:20px"><h2>Acesso das equipes</h2><p class="note" style="margin-top:-4px">Cada equipe entra em <b style="color:var(--ink)">${esc(PONTE.enderecoEquipes.replace(/^https?:\/\//,''))}</b> com o próprio código. Lá ela vê a empresa dela, envia as decisões e acompanha o placar. Não vê as capacidades nem as decisões das outras equipes. Entregue cada código só para a sua equipe.</p>
+ <div class="cods">${S.cfg.teams.map((t,i)=>`<div class="cd">${emb(t,i,36)}<span><b>${esc(t.nome)}</b><br><span class="note">${CODS?.[t.id]?esc(linkEq(CODS[t.id]).replace(/^https?:\/\//,'')):'gerando código…'}</span></span><code>${esc(CODS?.[t.id]||'…')}</code></div>`).join('')}</div>
+ <div class="bar2" style="margin-top:12px"><button class="btn sm" id="copyAc">Copiar todos os acessos</button><span class="note" id="msgAc"></span></div></div>`}
+async function puxarDecisoes(){
+ if(!FAC||S.k>=R()||visK()<S.k)return;
+ const k=S.k;let l;try{l=await PONTE.decisoes(k)}catch(e){return}
+ if(k!==S.k)return;
+ let mudou=false;S.receb=S.receb||{};
+ for(const x of l){if(!S.cfg.teams.some(t=>t.id===x.equipe)||S.receb[x.equipe]===x.em)continue;
+  S.receb[x.equipe]=x.em;const d=draftOf(x.equipe);
+  FIELDS.forEach(([f,,,mn,mx])=>{const v=Number(x.decisao?.[f]);if(Number.isFinite(v))d[f]=Math.min(mx,Math.max(mn,v))});
+  if(['empurrar','ritmo'].includes(x.decisao?.regra))d.regra=x.decisao.regra;EXTRAS.forEach(f=>d[f]=x.decisao?.[f]?1:0);mudou=true}
+ if(mudou){save();if(S.view==='decisoes'||S.view==='telao')renderSeguro()}
+}
+
+/* ----- modo equipe ----- */
+let PSTR='';
+function eqAplicar(p){
+ const pub=p.publico||{},prev=S&&S.eq===p.equipe?S:null;
+ let loc=null;try{loc=JSON.parse(localStorage.getItem(KEY_EQ)||'null')}catch(e){}
+ if(loc&&loc.eq!==p.equipe)loc=null;
+ const cfg={teams:[],scen:[],nq:0,...(pub.cfg||{})};
+ cfg.modo=cfg.modo||'comparativo';cfg.risco=cfg.risco||'nenhum';cfg.tempo=cfg.tempo||15;cfg.imp=cfg.imp??8;
+ S={eq:p.equipe,cfg,k:pub.k||0,hist:{},desd:pub.desd||[],reveal:!!pub.reveal,revealD:true,aguardando:!!pub.aguardando,aberto:p.aberto,enviada:p.enviada||null,
+  view:prev?.view||loc?.view||'telao',relQ:prev?.relQ,draft:prev?.draft||loc?.draft||{},draftQ:prev?prev.draftQ:loc?.draftQ};
+ for(const t of cfg.teams)S.hist[t.id]=t.id===p.equipe?(p.privado?.hist||[]):(pub.hist?.[t.id]||[]);
+ if(S.draftQ!==S.aberto){S.draft={};S.draftQ=S.aberto;if(S.enviada&&S.cfg.teams.some(t=>t.id===S.eq))S.draft[S.eq]={...lastDec(S.eq),...S.enviada.decisao}}
+}
+async function eqAtualizar(){
+ let p;try{p=await PONTE.painel()}catch(e){return}
+ if(p==null){PONTE.sair();return}
+ const str=JSON.stringify(p);if(str===PSTR)return;PSTR=str;eqAplicar(p);save();renderSeguro();
+}
+const meuIdx=()=>S.cfg.teams.findIndex(t=>t.id===S.eq);
+function eqHeader(){
+ document.getElementById('timer').style.display='none';
+ const i=meuIdx(),t=S.cfg.teams[i],l=document.querySelector('.logo span');
+ if(l&&t)l.innerHTML=esc(t.nome);
+ document.getElementById('nav').innerHTML='<button data-v="empresa">Sua empresa</button><button data-v="telao">Placar</button><button data-v="decisoes">Decisões</button><button data-v="relatorios">Relatórios</button><button id="sairEq">Sair</button>';
+}
+function vEmpresaEq(){
+ const k=S.k,id=S.eq,h=H(id);
+ const agora=k>0&&h[k-1]?`<div class="hud" style="margin-bottom:20px;box-shadow:inset 0 0 0 2px var(--y)"><h2>Sua empresa agora, depois do trimestre ${k}</h2>${quadro(id,k-1)}<p class="note" style="margin:0">Tecnologia ${nf(h[k-1].s.tec??30)} · reputação ${nf(h[k-1].s.rep)} · lucro acumulado ${rs(h[k-1].s.lucroAc)}. Só a sua equipe vê estes números.</p></div>`:'';
+ return vEmpresa(agora)}
+function vPlacar(){
+ const k=S.k,done=k>=R(),rk=ranking(),pos=rk.findIndex(x=>x.t.id===S.eq),me=rk[pos],cur=done?null:scenOf(k);
+ const mission=done?'':S.aguardando?`<div class="mission hide"><small>Trimestre ${k+1}</small><h2>Resultados a caminho</h2><p>O trimestre foi processado. Os resultados aparecem aqui assim que o facilitador revelar o desdobramento no telão.</p></div>`
+  :S.reveal?`<div class="mission"><small>Missão do trimestre ${k+1}</small><h2>${esc(cur.nome)}</h2><p>${esc(cur.txt)}</p>${cur.boom?`<p style="margin-top:10px"><span class="tag" style="background:#0b0b0c;color:var(--y)">Exige tecnologia ${cur.tecMin}+</span></p>`:''}</div>`
+  :`<div class="mission hide"><small>Missão do trimestre ${k+1}</small><h2>Cenário oculto</h2><p>O facilitador revela o cenário no telão. Ele aparece aqui na mesma hora.</p></div>`;
+ const pod=done?`<div class="podium">${[1,0,2].map(p=>rk[p]?`<div class="pd g${p+1}">${emb(rk[p].t,rk[p].i,p===0?96:72)}<b>${esc(rk[p].t.nome)}</b><span class="num ${rk[p].s.lucroAc<0?'neg':''}">${rs(rk[p].s.lucroAc)}</span><div class="blk">${p+1}</div></div>`:'<div></div>').join('')}</div>`:'';
+ const podeDecidir=!done&&!S.aguardando&&S.aberto===k;
+ return `<div class="hero"><div><span class="eyebrow">${done?'Fim de jogo · '+fmt():`Trimestre ${k+1} de ${R()} · ${fmt()}`}</span>
+ <h1>${done?`<span class="y">${esc(rk[0].t.nome)}</span> venceu o torneio`:k===0?`Boa sorte, <span class="y">${esc(me.t.nome)}</span>`:`Sua empresa está em <span class="y">${pos+1}º lugar</span>`}</h1></div>
+ <div class="bar2">${podeDecidir?`<button class="btn pri big" id="go">${S.enviada?'Rever decisões':'Tomar decisões'}</button>`:''}</div></div>
+ ${pod}<div class="grid2"><div>${k>0?desdCard(k-1):''}${mission}
+ <div class="hud"><h2>Placar</h2>${board(rk,k)}<p class="note" style="margin:0">Você vê o resultado de todas as empresas. Capacidades e decisões são só da sua. Toque na sua empresa para ver o DRE.</p></div></div>
+ <div class="hud"><h2>Lucro acumulado</h2><div class="fig"><svg id="chart" role="img" aria-label="Lucro acumulado de cada equipe por trimestre"></svg></div></div></div>
+ ${k>0&&me?.r?`<h2 style="margin-top:28px">Onde está a restrição da sua empresa no trimestre ${k}</h2><div class="flows">${flowCard(me.t,me.i,me.r)}</div>`:''}`}
+function vDecEq(){
+ const k=S.k;if(k>=R())return `<h1 style="margin:28px 0 12px">Torneio encerrado</h1><p class="mut">Veja o placar final e os relatórios da sua empresa.</p>`;
+ const i=meuIdx(),t=S.cfg.teams[i],d=draftOf(t.id),s=stOf(t.id);
+ const aberto=!S.aguardando&&S.aberto===k,env=S.enviada;
+ const mudou=env&&(FIELDS.some(([f])=>Number(env.decisao[f])!==Number(d[f]))||env.decisao.regra!==d.regra||EXTRAS.some(f=>!!env.decisao[f]!==!!d[f]));
+ const status=!aberto?`<p class="env no">${S.aguardando?'O facilitador está processando o trimestre. As decisões do próximo abrem em seguida.':'As decisões deste trimestre estão fechadas.'}</p>`
+  :env?(mudou?`<p class="env mud">Você mudou algo depois de enviar (envio anterior às ${hora(env.em)}). Envie de novo para valer.</p>`:`<p class="env">Decisões enviadas às ${hora(env.em)}. Dá para mudar e enviar de novo até o facilitador processar o trimestre.</p>`)
+  :`<p class="env no">Ainda não enviadas. Os campos vêm com a decisão do trimestre anterior.</p>`;
+ return `<div class="hero"><div><span class="eyebrow">Trimestre ${k+1} de ${R()}${S.reveal?' · '+esc(scenOf(k).nome):''}</span><h1>Decisões da sua empresa</h1>
+ <p class="mut" style="margin:10px 0 0;max-width:66ch">Só a sua equipe e o facilitador veem estas decisões.</p></div></div>
+ <div style="max-width:620px">${status}<div class="hud" data-team="${t.id}"><div class="th">${emb(t,i,40)}<h3>${esc(t.nome)}</h3></div>
+ <p class="note" style="margin:0 0 6px">Hoje: ${s.esp} especialistas, ${s.vend} vendedores, ${s.assist} assistentes · tecnologia ${nf(s.tec??30)} · retrabalho ${pct(s.rew)} · fila ${nf(s.fila)} · caixa <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span></p>
+ ${FIELDS.map(([f,l,u,mn,mx,st])=>`<label class="f" for="${t.id}-${f}"><span>${l}<small>${u}</small></span><input type="number" inputmode="decimal" id="${t.id}-${f}" data-f="${f}" min="${mn}" max="${mx}" step="${st}" value="${d[f]}"${aberto?'':' disabled'}></label>`).join('')}
+ <label class="f" for="${t.id}-regra"><span>Liberação de trabalho<small>como a operação aceita pedidos</small></span><select id="${t.id}-regra" data-f="regra"${aberto?'':' disabled'}><option value="empurrar"${d.regra==='empurrar'?' selected':''}>Empurrar tudo</option><option value="ritmo"${d.regra==='ritmo'?' selected':''}>No ritmo do gargalo</option></select></label>
+ </div></div>
+ <h2 style="margin-top:28px">Consultorias e serviços</h2><p class="note" style="margin-top:-4px">Pagos com o caixa da empresa e válidos só neste trimestre. Contratados: <b style="color:var(--ink)">${rs(custoCons(d))}</b> · caixa hoje <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span>.</p>
+ <div class="bans">${EXTRAS.map(f=>banner(f,!!d[f],aberto)).join('')}</div>
+ ${aberto?`<div class="hud" style="max-width:620px;margin-top:6px"><div class="bar2"><button class="btn pri big" id="enviar">${env?'Enviar de novo':'Enviar decisões'}</button><span class="note" id="msgEnv"></span></div><p class="note" style="margin:8px 0 0">O envio leva os números acima e os serviços contratados.</p></div>`:''}`}
+async function enviarEq(){
+ const b=document.getElementById('enviar');if(!b||b.disabled)return;
+ const d={...DEC0,...draftOf(S.eq)};FIELDS.forEach(([f,,,mn,mx])=>{d[f]=Math.min(mx,Math.max(mn,Number(d[f])||0))});EXTRAS.forEach(f=>d[f]=d[f]?1:0);
+ b.disabled=true;b.textContent='Enviando…';
+ let r;try{r=await PONTE.enviar(S.k,d)}catch(e){r={ok:false,erro:'rede'}}
+ if(r&&r.ok){S.enviada={decisao:d,em:r.em||new Date().toISOString()};S.draft[S.eq]={...d};save();render();return}
+ b.disabled=false;b.textContent='Enviar decisões';
+ const m=document.getElementById('msgEnv');if(m)m.textContent=r?.erro==='fechado'?'O trimestre já foi fechado pelo facilitador.':'Não foi possível enviar. Tente de novo.';
+ if(r?.erro==='fechado')eqAtualizar();
+}
+function vRelEq(){
+ const k=S.k;if(k===0)return `<h1 style="margin:28px 0 12px">Relatórios</h1><p class="mut">O relatório da sua empresa aparece depois do primeiro trimestre.</p>`;
+ let j=S.relQ??k-1;if(j>k-1)j=k-1;
+ const id=S.eq,i=meuIdx(),t=S.cfg.teams[i],x=H(id)[j];if(!x)return '';
+ const pos=ranking(j+1).findIndex(y=>y.t.id===id);
+ return `<div class="hero"><div><span class="eyebrow">Trimestre ${j+1} · ${esc(scenOf(j).nome)}</span><h1>Relatório da sua empresa</h1><p class="mut" style="margin:10px 0 0;max-width:66ch">O que cada decisão causou, e por que a empresa ganhou ou perdeu.</p></div>
+ <div class="bar2">${Array.from({length:k},(_,q)=>`<button class="btn sm${q===j?' pri':''}" data-rq="${q}">T${q+1}</button>`).join('')}</div></div>
+ <div class="hud" style="max-width:820px"><div class="th">${emb(t,i,52)}<div><h3>${esc(t.nome)}</h3><span class="note">${pos+1}º lugar após o T${j+1}</span></div></div>
+ <div class="stats"><div class="stat"><b class="num ${x.r.lucro<0?'neg':''}">${rs(x.r.lucro)}</b><span>lucro no trimestre</span></div><div class="stat"><b class="num">${nf(x.s.tec??30)}</b><span>tecnologia</span></div><div class="stat"><b class="num">${nf(x.s.rep)}</b><span>reputação</span></div></div>
+ ${quadro(id,j)}<ul class="rep">${relatorio(id,j).map(o=>`<li><i style="background:${MK[o.t]}"></i>${o.t==='dica'?`<b>${esc(o.txt)}</b>`:esc(o.txt)}</li>`).join('')}</ul>
+ <button class="btn sm" data-det="${id}">Ver DRE completo</button></div>
+ ${x.d.anal?`<div class="hud" style="max-width:820px;margin-top:20px;box-shadow:inset 0 0 0 2px var(--y)"><span class="eyebrow">Análise crítica Écsilab · comprada no T${j+1}</span><h2 style="margin:4px 0 0">Como a equipe decidiu, e por que deu ${x.r.lucro>=0?'certo':'errado'}</h2>${analise(id,j)}</div>`
+  :`<div style="max-width:420px;margin-top:20px">${banner('anal',false,null)}<p class="note">Sua equipe não comprou a análise deste trimestre. Ela pode ser comprada junto com as decisões do próximo, na tela Decisões.</p></div>`}`}
+document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('#sairEq'))PONTE?.sair?.()});
+
+async function boot(){
+ if(EQ){
+  let p=null;try{p=await PONTE.painel()}catch(e){}
+  if(!p){document.getElementById('main').innerHTML='<p>Não foi possível abrir o torneio. Recarregue a página.</p>';return}
+  PSTR=JSON.stringify(p);eqAplicar(p);eqHeader();render();
+  setInterval(eqAtualizar,4000);return}
+ if(FAC){
+  syncMsg('Carregando…');
+  try{const e=await PONTE.carregar();if(e&&e.cfg){S=e;norm()}}catch(e){}
+  tmReset();render();publicar();carregarCodigos();
+  setInterval(puxarDecisoes,4000);return}
+ render();
+}
 
 /* ---------- cronômetro da rodada ---------- */
 let tmLeft=S.cfg.tempo*60,tmEnd=0,tmInt=0;
@@ -636,7 +899,7 @@ function tmReset(){clearInterval(tmInt);tmInt=0;tmLeft=S.cfg.tempo*60;document.g
 document.getElementById('tmGo').addEventListener('click',e=>{if(tmInt){clearInterval(tmInt);tmInt=0;tmLeft=(tmEnd-Date.now())/1000;e.target.textContent='Seguir';tmShow()}else{if(tmLeft<=0)tmLeft=S.cfg.tempo*60;tmEnd=Date.now()+tmLeft*1000;e.target.textContent='Pausar';tmInt=setInterval(()=>{tmLeft=(tmEnd-Date.now())/1000;if(tmLeft<=0){tmLeft=0;clearInterval(tmInt);tmInt=0;document.getElementById('tmGo').textContent='Iniciar'}tmShow()},250)}});
 document.getElementById('tmRs').addEventListener('click',tmReset);
 tmShow();
-const start=()=>render();
+const start=()=>{boot()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start();
 }
 </script>

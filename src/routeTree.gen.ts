@@ -17,6 +17,7 @@ import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-
 import { Route as SimuladorRouteImport } from './routes/simulador'
 import { Route as SolucoesRouteImport } from './routes/solucoes'
 import { Route as TermosDeUsoRouteImport } from './routes/termos-de-uso'
+import { Route as TorneioRouteImport } from './routes/torneio'
 import { Route as XClubRouteImport } from './routes/x-club'
 import { Route as ApiNovoLeadRouteImport } from './routes/api.novo-lead'
 import { Route as ApiSimuladorRouteImport } from './routes/api.simulador'
@@ -61,6 +62,11 @@ const TermosDeUsoRoute = TermosDeUsoRouteImport.update({
   path: '/termos-de-uso',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TorneioRoute = TorneioRouteImport.update({
+  id: '/torneio',
+  path: '/torneio',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const XClubRoute = XClubRouteImport.update({
   id: '/x-club',
   path: '/x-club',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/simulador': typeof SimuladorRoute
   '/solucoes': typeof SolucoesRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
+  '/torneio': typeof TorneioRoute
   '/x-club': typeof XClubRoute
   '/api/novo-lead': typeof ApiNovoLeadRoute
   '/api/simulador': typeof ApiSimuladorRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/simulador': typeof SimuladorRoute
   '/solucoes': typeof SolucoesRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
+  '/torneio': typeof TorneioRoute
   '/x-club': typeof XClubRoute
   '/api/novo-lead': typeof ApiNovoLeadRoute
   '/api/simulador': typeof ApiSimuladorRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/simulador': typeof SimuladorRoute
   '/solucoes': typeof SolucoesRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
+  '/torneio': typeof TorneioRoute
   '/x-club': typeof XClubRoute
   '/api/novo-lead': typeof ApiNovoLeadRoute
   '/api/simulador': typeof ApiSimuladorRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
     | '/simulador'
     | '/solucoes'
     | '/termos-de-uso'
+    | '/torneio'
     | '/x-club'
     | '/api/novo-lead'
     | '/api/simulador'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/simulador'
     | '/solucoes'
     | '/termos-de-uso'
+    | '/torneio'
     | '/x-club'
     | '/api/novo-lead'
     | '/api/simulador'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/simulador'
     | '/solucoes'
     | '/termos-de-uso'
+    | '/torneio'
     | '/x-club'
     | '/api/novo-lead'
     | '/api/simulador'
@@ -168,6 +180,7 @@ export interface RootRouteChildren {
   SimuladorRoute: typeof SimuladorRoute
   SolucoesRoute: typeof SolucoesRoute
   TermosDeUsoRoute: typeof TermosDeUsoRoute
+  TorneioRoute: typeof TorneioRoute
   XClubRoute: typeof XClubRoute
   ApiNovoLeadRoute: typeof ApiNovoLeadRoute
   ApiSimuladorRoute: typeof ApiSimuladorRoute
@@ -231,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermosDeUsoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/torneio': {
+      id: '/torneio'
+      path: '/torneio'
+      fullPath: '/torneio'
+      preLoaderRoute: typeof TorneioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/x-club': {
       id: '/x-club'
       path: '/x-club'
@@ -264,6 +284,7 @@ const rootRouteChildren: RootRouteChildren = {
   SimuladorRoute: SimuladorRoute,
   SolucoesRoute: SolucoesRoute,
   TermosDeUsoRoute: TermosDeUsoRoute,
+  TorneioRoute: TorneioRoute,
   XClubRoute: XClubRoute,
   ApiNovoLeadRoute: ApiNovoLeadRoute,
   ApiSimuladorRoute: ApiSimuladorRoute,
