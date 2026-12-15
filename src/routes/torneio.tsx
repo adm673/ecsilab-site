@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 
-import { OvelhaPoeira } from "@/components/ovelha-poeira";
 import { Tela } from "@/components/portal-acesso";
 import { criarPonteEquipe } from "@/lib/torneio";
 
@@ -88,7 +87,6 @@ function AreaEquipe() {
   if (estado.tipo === "carregando") {
     return (
       <Tela>
-        <OvelhaPoeira pairar className="pointer-events-none absolute h-px w-px" />
         <p className="mt-4 text-sm text-paper/60">Carregando…</p>
       </Tela>
     );
@@ -120,7 +118,6 @@ function Entrada({ erro, entrar }: { erro?: string | undefined; entrar: (c: stri
       >
         <img src="/logo-ecsilab.png" alt="Écsilab" className="h-8 w-auto" />
       </a>
-      <OvelhaPoeira pairar className="pointer-events-none absolute h-px w-px" />
       <p className="mt-2 text-xs font-semibold uppercase tracking-[0.22em] text-accent">
         Área da equipe
       </p>

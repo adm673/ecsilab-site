@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FolderOpen, LogOut, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import { OvelhaPoeira } from "@/components/ovelha-poeira";
 import { Login, Tela } from "@/components/portal-acesso";
 import { portal, sair } from "@/lib/portal";
 import {
@@ -64,7 +63,6 @@ function AreaSimulador() {
   if (estado.tipo === "carregando") {
     return (
       <Tela>
-        <OvelhaPoeira pairar className="pointer-events-none absolute h-px w-px" />
         <p className="mt-4 text-sm text-paper/60">Carregando…</p>
       </Tela>
     );
@@ -75,6 +73,7 @@ function AreaSimulador() {
         rotulo="Simulador"
         titulo="Torneio de Decisões"
         descricao="Entre com o acesso enviado pela Écsilab para abrir o simulador."
+        poeira={false}
       />
     );
   }
