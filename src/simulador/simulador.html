@@ -241,7 +241,7 @@ const CONS={
  cCont:{marca:'Gestão 360',area:'Contabilidade',custo:15,imp:.035,cor:'#36d97b',ic:'📊',slogan:'Planejamento tributário que devolve margem',ben:['Imposto sobre a receita 3,5 pontos menor no trimestre','Compensa com receita acima de cerca de R$ 430 mil (uns 48 projetos a R$ 9 mil)']},
  cMkt:{marca:'Ecsilab Marketing',area:'Marketing',custo:20,ef:1.6,cor:'#fdca0a',ic:'🚀',slogan:'Mais demanda com o mesmo orçamento',ben:['Cada real de marketing rende 60% mais: R$ 30 mil investidos valem como R$ 48 mil','Cerca de 12% mais oportunidades com R$ 30 mil de marketing']},
  cRh:{marca:'MS Consulting',area:'Recursos Humanos',custo:22,prod:.08,cor:'#c39bff',ic:'🧩',slogan:'Equipe mais produtiva a partir deste trimestre',ben:['Especialistas produzem 8% mais no trimestre','Novos contratados rendem 75% no primeiro trimestre (sem a consultoria, 50%)']},
- anal:{marca:'Écsilab',area:'Análise crítica das decisões',custo:8,cor:'#ffffff',ic:'🔎',slogan:'Por que deu certo, por que deu errado',ben:['Análise crítica de cada decisão diante da restrição do trimestre','O que pode estar enviesando a tomada de decisão da equipe e o que fazer no próximo trimestre']}};
+ anal:{marca:'Écsilab',area:'Análise crítica das decisões',custo:25,cor:'#ffffff',ic:'🔎',slogan:'Por que deu certo, por que deu errado',ben:['Análise crítica de cada decisão diante da restrição do trimestre','O que pode estar enviesando a tomada de decisão da equipe e o que fazer no próximo trimestre']}};
 const EXTRAS=Object.keys(CONS);
 const custoCons=d=>EXTRAS.reduce((a,f)=>a+(d[f]?CONS[f].custo:0),0);
 const P={leadBase:140,leadPorVend:55,conv:.45,prodEsp:15,salEsp:24,salVend:15,salAss:8,overhead:40,custoTerc:6,contr:8,demis:15};
