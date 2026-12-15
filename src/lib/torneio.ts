@@ -1,7 +1,7 @@
 // Ponte entre o simulador (HTML num iframe) e o banco.
-// - Facilitador (/simulador): logado no portal; escolhe um torneio e lê e grava esse torneio
+// - Facilitador (/decisionlab): logado no portal; escolhe um torneio e lê e grava esse torneio
 //   (regra no banco, RLS).
-// - Equipe (/torneio): sem conta; só fala com as funções simulador_painel e simulador_enviar,
+// - Equipe (/decisionlab-participante): sem conta; só fala com as funções simulador_painel e simulador_enviar,
 //   que conferem o código da equipe e devolvem apenas o que ela pode ver.
 // - Avisos instantâneos (Supabase Realtime, canal de broadcast do torneio): só "atualizou" e
 //   "enviou", sem dados. Quem recebe busca os dados pelo caminho normal, com as mesmas regras.
@@ -179,7 +179,7 @@ export function criarPonteFacilitador(
   const ponte: PonteFacilitador = {
     modo: "facilitador",
     torneio,
-    enderecoEquipes: `${window.location.origin}/torneio`,
+    enderecoEquipes: `${window.location.origin}/decisionlab-participante`,
     async carregar() {
       if (!portal) return null;
       const { data, error } = await portal

@@ -89,7 +89,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   // No simulador e na área das equipes o botão do WhatsApp cobriria o jogo.
   const noSimulador = useRouterState({
-    select: (s) => /^\/(simulador|torneio)/.test(s.location.pathname),
+    select: (s) => /^\/(decisionlab|simulador|torneio)/.test(s.location.pathname),
   });
   return (
     <QueryClientProvider client={queryClient}>
