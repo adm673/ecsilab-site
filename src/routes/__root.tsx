@@ -87,9 +87,9 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  // No simulador (telão de torneio) o botão do WhatsApp cobriria o jogo.
+  // No simulador e na área das equipes o botão do WhatsApp cobriria o jogo.
   const noSimulador = useRouterState({
-    select: (s) => s.location.pathname.startsWith("/simulador"),
+    select: (s) => /^\/(simulador|torneio)/.test(s.location.pathname),
   });
   return (
     <QueryClientProvider client={queryClient}>
