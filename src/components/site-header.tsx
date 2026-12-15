@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { FlaskConical, Menu, X } from "lucide-react";
 
 const idDe = (href: string) => href.split("#")[1] ?? "";
 
@@ -58,13 +58,13 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/5 bg-ink/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <a href="/" aria-label="Écsilab, página inicial" className="flex items-center">
           <img src="/logo-ecsilab.png" alt="Écsilab" className="h-8 w-auto" />
         </a>
 
         <nav
-          className="hidden items-center gap-4 whitespace-nowrap lg:gap-7 md:flex"
+          className="hidden items-center gap-4 whitespace-nowrap md:flex lg:gap-6"
           aria-label="Principal"
         >
           {NAV.map((item) => {
@@ -93,6 +93,14 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
+          {/* Acesso ao simulador DECISION LAB (pede login). */}
+          <a
+            href="/decisionlab"
+            className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg border border-accent/60 px-3 py-2 text-xs font-bold tracking-[0.08em] text-accent transition hover:bg-accent hover:text-ink lg:inline-flex"
+          >
+            <FlaskConical size={15} aria-hidden="true" />
+            DECISION LAB
+          </a>
           <a
             href="/#contato"
             className="hidden btn-neon whitespace-nowrap rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-ink xl:inline-block"
@@ -138,6 +146,16 @@ export function SiteHeader() {
                 </a>
               </li>
             ))}
+            <li className="pt-2">
+              <a
+                href="/decisionlab"
+                onClick={() => setOpen(false)}
+                className="flex items-center justify-center gap-2 rounded-md border border-accent/60 px-3 py-3 text-sm font-bold tracking-[0.08em] text-accent"
+              >
+                <FlaskConical size={16} aria-hidden="true" />
+                DECISION LAB
+              </a>
+            </li>
             <li className="pt-2">
               <a
                 href="/#contato"

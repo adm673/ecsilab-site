@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CallimRouteImport } from './routes/callim'
+import { Route as DecisionlabRouteImport } from './routes/decisionlab'
+import { Route as DecisionlabParticipanteRouteImport } from './routes/decisionlab-participante'
 import { Route as EnterpriseRouteImport } from './routes/enterprise'
 import { Route as MentesRouteImport } from './routes/mentes'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
@@ -30,6 +32,16 @@ const IndexRoute = IndexRouteImport.update({
 const CallimRoute = CallimRouteImport.update({
   id: '/callim',
   path: '/callim',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DecisionlabRoute = DecisionlabRouteImport.update({
+  id: '/decisionlab',
+  path: '/decisionlab',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DecisionlabParticipanteRoute = DecisionlabParticipanteRouteImport.update({
+  id: '/decisionlab-participante',
+  path: '/decisionlab-participante',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnterpriseRoute = EnterpriseRouteImport.update({
@@ -86,6 +98,8 @@ const ApiSimuladorRoute = ApiSimuladorRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/callim': typeof CallimRoute
+  '/decisionlab': typeof DecisionlabRoute
+  '/decisionlab-participante': typeof DecisionlabParticipanteRoute
   '/enterprise': typeof EnterpriseRoute
   '/mentes': typeof MentesRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
@@ -100,6 +114,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/callim': typeof CallimRoute
+  '/decisionlab': typeof DecisionlabRoute
+  '/decisionlab-participante': typeof DecisionlabParticipanteRoute
   '/enterprise': typeof EnterpriseRoute
   '/mentes': typeof MentesRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
@@ -115,6 +131,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/callim': typeof CallimRoute
+  '/decisionlab': typeof DecisionlabRoute
+  '/decisionlab-participante': typeof DecisionlabParticipanteRoute
   '/enterprise': typeof EnterpriseRoute
   '/mentes': typeof MentesRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
@@ -131,6 +149,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/callim'
+    | '/decisionlab'
+    | '/decisionlab-participante'
     | '/enterprise'
     | '/mentes'
     | '/politica-de-privacidade'
@@ -145,6 +165,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/callim'
+    | '/decisionlab'
+    | '/decisionlab-participante'
     | '/enterprise'
     | '/mentes'
     | '/politica-de-privacidade'
@@ -159,6 +181,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/callim'
+    | '/decisionlab'
+    | '/decisionlab-participante'
     | '/enterprise'
     | '/mentes'
     | '/politica-de-privacidade'
@@ -174,6 +198,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CallimRoute: typeof CallimRoute
+  DecisionlabRoute: typeof DecisionlabRoute
+  DecisionlabParticipanteRoute: typeof DecisionlabParticipanteRoute
   EnterpriseRoute: typeof EnterpriseRoute
   MentesRoute: typeof MentesRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
@@ -200,6 +226,20 @@ declare module '@tanstack/react-router' {
       path: '/callim'
       fullPath: '/callim'
       preLoaderRoute: typeof CallimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/decisionlab': {
+      id: '/decisionlab'
+      path: '/decisionlab'
+      fullPath: '/decisionlab'
+      preLoaderRoute: typeof DecisionlabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/decisionlab-participante': {
+      id: '/decisionlab-participante'
+      path: '/decisionlab-participante'
+      fullPath: '/decisionlab-participante'
+      preLoaderRoute: typeof DecisionlabParticipanteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/enterprise': {
@@ -278,6 +318,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CallimRoute: CallimRoute,
+  DecisionlabRoute: DecisionlabRoute,
+  DecisionlabParticipanteRoute: DecisionlabParticipanteRoute,
   EnterpriseRoute: EnterpriseRoute,
   MentesRoute: MentesRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
