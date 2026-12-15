@@ -23,6 +23,9 @@ export const Route = createFileRoute("/torneio")({
 type Estado =
   { tipo: "carregando" } | { tipo: "codigo"; erro?: string } | { tipo: "ok"; html: string };
 
+// Canal de avisos da equipe aberta (um por vez).
+let fecharCanal: (() => void) | null = null;
+
 const limpar = (v: string) =>
   v
     .toUpperCase()
@@ -33,6 +36,8 @@ function AreaEquipe() {
   const [estado, setEstado] = useState<Estado>({ tipo: "carregando" });
 
   function sair() {
+    fecharCanal?.();
+    fecharCanal = null;
     localStorage.removeItem(CHAVE);
     delete window.ecsilabPonte;
     setEstado({ tipo: "codigo" });
@@ -56,7 +61,10 @@ function AreaEquipe() {
         return setEstado({ tipo: "codigo", erro: "Não foi possível entrar. Tente de novo." });
       const html = await resposta.text();
       localStorage.setItem(CHAVE, codigo);
-      window.ecsilabPonte = criarPonteEquipe(codigo, sair);
+      fecharCanal?.();
+      const { ponte, fechar } = criarPonteEquipe(codigo, sair);
+      fecharCanal = fechar;
+      window.ecsilabPonte = ponte;
       setEstado({ tipo: "ok", html });
     } catch {
       setEstado({ tipo: "codigo", erro: "Sem conexão. Tente de novo." });
@@ -71,6 +79,8 @@ function AreaEquipe() {
     if (codigo) void abrir(codigo);
     else setEstado({ tipo: "codigo" });
     return () => {
+      fecharCanal?.();
+      fecharCanal = null;
       delete window.ecsilabPonte;
     };
   }, []);
