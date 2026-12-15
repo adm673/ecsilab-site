@@ -214,7 +214,6 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 .cn-gate .cn-nome{opacity:1;transition:none}
 .cn-go{margin-top:clamp(28px,6vh,60px);background:var(--y);color:#0b0b0c;border:0;font:700 clamp(18px,1.8vw,26px) "Chakra Petch",Inter,sans-serif;padding:18px 42px;cursor:pointer;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);animation:cnRespira 2.2s ease-in-out infinite}
 @keyframes cnRespira{50%{transform:scale(1.05)}}
-.cn-dica{font:500 14px Inter,sans-serif;color:rgba(255,255,255,.5);margin-top:14px}
 .cn-cel .cn-e1 h2{font-size:30px;margin:16px 0 4px}.cn-cel .cn-e1 p{font:500 16px Inter,sans-serif;color:rgba(255,255,255,.78);margin:0}
 .cn-cel .cn-e1.on .emb{animation:cnPop .65s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes cnPop{0%{transform:scale(0) rotate(-25deg)}100%{transform:none}}
@@ -1191,7 +1190,7 @@ function cineFim(rapido){const c=CINE;if(!c)return;CINE=null;c.tm.forEach(clearT
 addEventListener('keydown',e=>{if(e.key==='Escape'&&CINE)cineFim()});
 function cinePortao(){
  const c=cineBase('cn-portao');c.el.querySelector('.cn-pular').textContent='Ir para o painel';
- c.palco.innerHTML=`<div class="cn-gate"><span class="cn-apr">Écsilab apresenta</span><div class="cn-tit">${tituloLetras(false)}</div><p class="cn-nome">${esc(PONTE?.torneio?.nome||'')}</p><button class="cn-go">▶ Começar torneio</button><p class="cn-dica">Abre em tela cheia, com som. Ideal para o projetor.</p></div>`;
+ c.palco.innerHTML=`<div class="cn-gate"><span class="cn-apr">Écsilab apresenta</span><div class="cn-tit">${tituloLetras(false)}</div><p class="cn-nome">${esc(PONTE?.torneio?.nome||'')}</p><button class="cn-go">▶ Começar torneio</button></div>`;
  partes().then(pt=>{if(CINE===c&&pt&&!REDUZ)c.p=poeira(c.el.querySelector('.cn-cv'),pt,{n:900,pairar:true,dur:1,cx:w=>w/2,cy:(w,h)=>h/2,tam:(w,h)=>Math.min(w,h)*.6})});
  c.el.querySelector('.cn-go').onclick=()=>{try{const r=document.documentElement.requestFullscreen?.();r?.catch?.(()=>{})}catch(e){}SOM.abrir();cineTelao()}}
 function cineTelao(){
