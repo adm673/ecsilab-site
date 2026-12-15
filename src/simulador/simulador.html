@@ -92,6 +92,9 @@ svg text{font-family:Inter,system-ui,sans-serif;font-size:14px;paint-order:strok
 .bar{height:14px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0;background:rgba(255,255,255,.5);transition:width .6s ease}
 .bar.c i{background:var(--y);box-shadow:0 0 12px var(--y)}
+.tag.bot{background:#2a2d33;color:#cfe3ff;font-size:12px;margin-left:6px;vertical-align:middle}
+.eqcfg{display:grid;grid-template-columns:46px minmax(0,1fr) minmax(0,1fr);gap:6px 8px;align-items:center;margin:10px 0 14px}
+.eqcfg .emb{grid-row:span 2}.eqcfg input{grid-column:span 2}
 .tag{display:inline-block;background:var(--y);color:#0b0b0c;font-family:"Chakra Petch",Inter,sans-serif;font-weight:700;font-size:13px;padding:1px 9px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 .th{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
@@ -392,6 +395,42 @@ const FIELDS=[
  ['trein','Treinamento e padronização','R$ mil',0,100,5],
  ['tec','Tecnologia e desenvolvimento','R$ mil',0,150,5],
  ['terc','Terceirização (limite)','projetos',0,40,1]];
+// ---------- participante computador ----------
+// fácil: olha só este trimestre e mexe pouco (decisões comuns); normal: olha dois trimestres e mexe em tudo, sem consultorias;
+// hell: planeja até o fim do torneio, usa consultorias e pondera o risco de desdobramento. Nenhum nível conhece os cenários futuros.
+const BOT={easy:{nome:'Fácil',h:1,f:['preco','mkt','vend','esp'],serv:false,regra:false,pass:2,mult:[1],ruido:1},
+ normal:{nome:'Normal',h:2,f:['preco','mkt','vend','esp','assist','trein','tec','terc'],serv:false,regra:true,pass:3,mult:[1,2,4],ruido:.5},
+ hell:{nome:'Hell',h:99,f:['preco','mkt','vend','esp','assist','trein','tec','terc'],serv:true,regra:true,pass:6,mult:[1,2,4,8],ruido:0}};
+function botDec(s0,base,c0,nivel,resta,riscoK,seed){
+ const L=BOT[nivel]||BOT.normal,H=Math.max(1,Math.min(L.h,resta)),lim=Object.fromEntries(FIELDS.map(x=>[x[0],x]));
+ let r=seed>>>0||1;const rnd=()=>{r=(r*1664525+1013904223)>>>0;return r/4294967296};
+ const cs=[c0,...Array.from({length:H-1},()=>({...B,impBase:c0.impBase}))];
+ const ramos=riscoK?[fxDe(c0,'up',riscoK),fxDe(c0,'down',riscoK)]:[{}];
+ const ajusta=(s,d,prev)=>{for(const f of EXTRAS){if(f==='anal'){d[f]=0;continue}if((s.cont?.[f]||0)>0)d[f]=prev[f]}
+  const novo=()=>EXTRAS.reduce((a,f)=>a+(d[f]>0&&!((s.cont?.[f]||0)>0)?precoServ(f,d[f]):0),0);
+  for(const f of EXTRAS.slice().reverse()){if(novo()<=Math.max(0,s.caixa))break;if(d[f]>0&&!((s.cont?.[f]||0)>0))d[f]=0}return d};
+ const nota=plano=>{let t=0;for(const fx of ramos){let s=s0,prev=base;for(let q=0;q<H;q++){const d=ajusta(s,{...plano[q]},prev);const o=step(s,d,cs[q],q?{}:fx);s=o.s;prev=d}t+=s.lucroAc+s.rep*.3+Math.min(0,s.caixa)*.2}return t/ramos.length};
+ const ini={...DEC0,...base};if(!L.serv)EXTRAS.forEach(f=>ini[f]=0);ini.anal=0;
+ const plano=Array.from({length:H},()=>({...ini}));
+ let melhor=nota(plano);
+ for(let p=0;p<L.pass;p++){let mudou=false;
+  for(let q=0;q<H;q++){
+   for(const f of L.f){const [,,,mn,mx,st]=lim[f],v0=plano[q][f];
+    for(const m of L.mult)for(const sg of [-1,1]){const v=Math.min(mx,Math.max(mn,+(v0+sg*m*st).toFixed(2)));if(v===plano[q][f])continue;
+     const ant=plano[q][f];plano[q][f]=v;const n=nota(plano);if(n>melhor+1e-6){melhor=n;mudou=true}else plano[q][f]=ant}}
+   if(L.regra){const ant=plano[q].regra;plano[q].regra=ant==='ritmo'?'empurrar':'ritmo';const n=nota(plano);if(n>melhor+1e-6){melhor=n;mudou=true}else plano[q].regra=ant}
+   if(L.serv&&q===0)for(const f of EXTRAS){if(f==='anal'||(s0.cont?.[f]||0)>0)continue;const ant=plano[0][f];
+    for(let n=0;n<=Math.min(MAXN(f),H);n++){if(n===ant)continue;plano[0][f]=n;for(let j=1;j<H;j++)plano[j][f]=j<n?n:plano[j][f];const v=nota(plano);if(v>melhor+1e-6){melhor=v;mudou=true}else{plano[0][f]=ant;for(let j=1;j<H;j++)plano[j][f]=j<ant?ant:plano[j][f]}}}
+  }
+  if(!mudou)break}
+ const d=ajusta(s0,{...plano[0]},base);
+ // um pouco de imprecisão humana nos níveis mais baixos
+ if(L.ruido)for(const f of ['preco','mkt']){const [,,,mn,mx,st]=lim[f];if(rnd()<.5*L.ruido)d[f]=Math.min(mx,Math.max(mn,+(d[f]+(rnd()<.5?-1:1)*st*Math.ceil(L.ruido*2)).toFixed(2)))}
+ return d}
+const botDe=t=>t&&BOT[t.bot]?t.bot:null;
+const botTag=t=>botDe(t)?` <span class="tag bot" title="Equipe controlada pelo computador">🤖 ${BOT[t.bot].nome}</span>`:'';
+// quem já enviou: equipes que mandaram pela área da equipe + as do computador (decidem na hora)
+const enviados=()=>[...new Set([...Object.keys(S.receb||{}),...S.cfg.teams.filter(botDe).map(t=>t.id)])].filter(id=>S.cfg.teams.some(t=>t.id===id));
 function ranking(k=S.k){return S.cfg.teams.map((t,i)=>({t,i,s:stOf(t.id,k),r:k>0?H(t.id)[k-1]?.r:null})).sort((a,b)=>b.s.lucroAc-a.s.lucroAc||b.s.rep-a.s.rep)}
 function setView(v){S.view=v;save();render()}
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)setView(b.dataset.v)});
@@ -405,7 +444,7 @@ function flowCard(t,i,r){
  <p class="note" style="margin:8px 0 0">Restrição: <span class="tag">${ETAPA[r.restr]}</span> · entregou <b class="num">${nf(r.entregues)}</b> · fila <b class="num">${nf(r.fila)}</b></p>${r.boom&&!r.boom.ok?`<p class="note" style="margin:6px 0 0;color:var(--red)">Perdeu a oportunidade: tecnologia ${nf(r.tecUso)}, mínimo ${r.boom.min}</p>`:''}</div>`}
 
 function board(rk,k){
- return `<div class="lb">${rk.map((x,p)=>{const own=!EQ||x.t.id===S.eq,tg=own?'button':'div';return `<${tg} class="lbr ${p<3&&k>0?'p'+(p+1):''}${EQ&&x.t.id===S.eq?' eu':''}"${own?` data-t="${x.t.id}"`:''}><span class="pos">${p+1}</span>${emb(x.t,x.i)}<span class="lbn"><b>${esc(x.t.nome)}${EQ&&x.t.id===S.eq?' <span class="tag">sua equipe</span>':''}</b><span>${esc(AN(x.t.animal)[1])}${x.r?.restr?' · restrição: '+ETAPA[x.r.restr]:''}</span></span><span class="lbv"><b class="num ${x.s.lucroAc<0?'neg':''}">${rs(x.s.lucroAc)}</b><span class="note">reputação ${nf(x.s.rep)}</span><span class="hp ${hpc(x.s.rep)}"><i style="width:${Math.max(2,x.s.rep)}%"></i></span></span></${tg}>`}).join('')}</div>`}
+ return `<div class="lb">${rk.map((x,p)=>{const own=!EQ||x.t.id===S.eq,tg=own?'button':'div';return `<${tg} class="lbr ${p<3&&k>0?'p'+(p+1):''}${EQ&&x.t.id===S.eq?' eu':''}"${own?` data-t="${x.t.id}"`:''}><span class="pos">${p+1}</span>${emb(x.t,x.i)}<span class="lbn"><b>${esc(x.t.nome)}${EQ&&x.t.id===S.eq?' <span class="tag">sua equipe</span>':''}${botTag(x.t)}</b><span>${esc(AN(x.t.animal)[1])}${x.r?.restr?' · restrição: '+ETAPA[x.r.restr]:''}</span></span><span class="lbv"><b class="num ${x.s.lucroAc<0?'neg':''}">${rs(x.s.lucroAc)}</b><span class="note">reputação ${nf(x.s.rep)}</span><span class="hp ${hpc(x.s.rep)}"><i style="width:${Math.max(2,x.s.rep)}%"></i></span></span></${tg}>`}).join('')}</div>`}
 
 function vTelao(){
  const k=S.k,done=k>=R(),cur=done?null:scenOf(k);
@@ -418,7 +457,7 @@ function vTelao(){
  <h1>${done?`<span class="y">${esc(rk[0].t.nome)}</span> venceu o torneio`:k===0?'O resultado só cresce onde está a restrição':`Liderança: <span class="y">${esc(rk[0].t.nome)}</span>`}</h1></div>
  <div class="bar2">${done?'':`<button class="btn pri big" id="go">Lançar decisões</button>`}${k>0?`<button class="btn" id="undo">Desfazer trimestre ${k}</button><button class="btn" id="novo">Nova rodada</button>`:''}</div></div>
  ${done&&R()<12?`<div class="hud" style="margin-bottom:20px;box-shadow:inset 0 0 0 2px var(--y)"><h2>E se o jogo continuasse?</h2><p class="mut" style="margin-top:-4px">Acrescente mais um trimestre para ver se as decisões se sustentam no prazo mais longo. As empresas seguem do ponto onde pararam.</p><div class="bar2"><select id="extraSc" aria-label="Cenário do novo trimestre" style="width:auto;max-width:100%">${SCEN.map(c=>`<option value="${c.id}"${c.id===(SCEN.find(x=>!S.cfg.scen.includes(x.id))||SCEN[0]).id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select><button class="btn pri" id="addQ">Adicionar novo trimestre</button></div></div>`:''}
- ${pod}${done?'':avisoFechado()+faixaEnvios(Object.keys(S.receb||{}))}<div class="grid2"><div>${k>0?desdCard(k-1):''}${mission}
+ ${pod}${done?'':avisoFechado()+faixaEnvios(enviados())}<div class="grid2"><div>${k>0?desdCard(k-1):''}${mission}
  <div class="hud"><h2>Placar</h2>${board(rk,k)}<p class="note" style="margin:0">Toque numa empresa para ver o DRE e a evolução.</p></div></div>
  <div class="hud"><h2>Lucro acumulado</h2><div class="fig"><svg id="chart" role="img" aria-label="Lucro acumulado de cada equipe por trimestre"></svg></div></div></div>
  ${k>0?`<div class="bar2" style="margin-top:28px;justify-content:space-between"><h2 style="margin:0">Trimestre ${k} processado</h2><button class="btn pri" id="toRel">Ver relatório do trimestre</button></div><details class="caps" style="margin-top:14px"${S.capsOpen?' open':''}><summary>Capacidade por etapa de cada empresa (só facilitador: as equipes não veem as capacidades umas das outras)</summary><p class="note">Capacidade de cada etapa em projetos por trimestre. A barra amarela é a mais estreita: é ela que define o resultado.</p><div class="flows">${rk.map(x=>flowCard(x.t,x.i,x.r)).join('')}</div></details>`:''}`}
@@ -452,9 +491,10 @@ function drawChart(){
 function vDecisoes(){
  const k=S.k;if(k>=R())return `<h1>Torneio encerrado</h1><p class="mut">Use Configurar para começar um novo torneio.</p>`;
  return `<div class="hero"><div><span class="eyebrow">Trimestre ${k+1} de ${R()}${S.reveal?' · '+esc(scenOf(k).nome):''}</span><h1>Decisões das equipes</h1>
- <p class="mut" style="margin:10px 0 0">${FAC?`As decisões que as equipes enviam pela área da equipe entram aqui sozinhas (<b style="color:var(--ink)">${Object.keys(S.receb||{}).length} de ${S.cfg.teams.length}</b> enviadas). Você pode ajustar ou digitar as de quem usa ficha em papel.`:'Digite o que cada equipe marcou na ficha.'} Os campos já vêm com a decisão do trimestre anterior.</p></div>
+ <p class="mut" style="margin:10px 0 0">${FAC?`As decisões que as equipes enviam pela área da equipe entram aqui sozinhas (<b style="color:var(--ink)">${enviados().length} de ${S.cfg.teams.length}</b> enviadas). Você pode ajustar ou digitar as de quem usa ficha em papel.`:'Digite o que cada equipe marcou na ficha.'} Os campos já vêm com a decisão do trimestre anterior.</p></div>
  <div class="bar2"><button class="btn pri big" id="run">Processar trimestre ${k+1}</button></div></div>${avisoFechado()}
  <div class="teams">${S.cfg.teams.map((t,i)=>{const d=draftOf(t.id),s=stOf(t.id);
+ if(botDe(t))return `<div class="hud" data-team="${t.id}"><div class="th">${emb(t,i,40)}<h3>${esc(t.nome)}${botTag(t)}</h3></div><p class="env" style="margin:0 0 8px">Joga o computador</p><p class="note" style="margin:0">Hoje: ${s.esp} especialistas, ${s.vend} vendedores, ${s.assist} assistentes · caixa <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span></p><p class="note">O computador decide quando você processar o trimestre, com o que sabe neste momento: a própria empresa e o cenário atual. Ele não vê os próximos cenários nem as decisões das outras equipes. As decisões aparecem depois nos relatórios.</p></div>`;
  return `<div class="hud" data-team="${t.id}"><div class="th">${emb(t,i,40)}<h3>${esc(t.nome)}</h3></div>${FAC?(S.receb?.[t.id]?`<p class="env" style="margin:0 0 8px">Recebida da equipe às ${hora(S.receb[t.id])}</p>`:`<p class="env no" style="margin:0 0 8px">Aguardando a equipe</p>`):''}
  <p class="note" style="margin:0 0 6px">Hoje: ${s.esp} especialistas, ${s.vend} vendedores, ${s.assist} assistentes · tecnologia ${nf(s.tec??30)} · retrabalho ${pct(s.rew)} · fila ${nf(s.fila)} · caixa <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span></p>${s.rew<=.08?'<p class="note" style="margin:0 0 6px;color:var(--y)">Retrabalho já baixo: treinamento extra reduz pouco.</p>':''}
  ${FIELDS.map(([f,l,u,mn,mx,st])=>`<label class="f" for="${t.id}-${f}"><span>${l}<small>${u}</small></span><input type="number" inputmode="decimal" id="${t.id}-${f}" data-f="${f}" min="${mn}" max="${mx}" step="${st}" value="${d[f]}"></label>`).join('')}
@@ -670,8 +710,8 @@ function vConfig(){
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-imp"><span>Impostos<small>% sobre a receita, todo trimestre</small></span><input type="number" id="cfg-imp" data-cfg="imp" min="0" max="40" step="0.5" value="${S.cfg.imp}"${lk}></label></div>
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-fecha"><span>Fechar envios no fim do tempo<small>quando o cronômetro zera</small></span><select id="cfg-fecha" data-cfgb="fecharTempo"><option value="1"${S.cfg.fecharTempo!==false?' selected':''}>Sim</option><option value="0"${S.cfg.fecharTempo===false?' selected':''}>Não</option></select></label></div>
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-tempo"><span>Tempo de cada rodada<small>cronômetro do topo, em minutos</small></span><input type="number" id="cfg-tempo" data-cfg="tempo" min="1" max="60" value="${S.cfg.tempo}"></label></div></div></div>
- <div class="grid2"><div class="hud"><h2>Equipes</h2><p class="note">Cada equipe escolhe um predador como bandeira. Adicionar ou remover equipes zera o torneio.</p>
- ${S.cfg.teams.map((t,i)=>`<div style="display:grid;grid-template-columns:46px minmax(0,1fr) minmax(0,11em);gap:8px;align-items:center;margin:8px 0">${emb(t,i)}<input aria-label="Nome da equipe ${i+1}" data-nm="${t.id}" value="${esc(t.nome)}" maxlength="28"><select aria-label="Animal da equipe ${i+1}" data-an="${t.id}">${ANIMAIS.map(a=>`<option value="${a[0]}"${t.animal===a[0]?' selected':''}>${a[2]} ${a[1]}</option>`).join('')}</select></div>`).join('')}
+ <div class="grid2"><div class="hud"><h2>Equipes</h2><p class="note">Cada equipe escolhe um predador como bandeira e quem joga por ela: pessoas ou o computador (Fácil, Normal ou Hell). Adicionar ou remover equipes zera o torneio; trocar quem joga, não.</p>
+ ${S.cfg.teams.map((t,i)=>`<div class="eqcfg">${emb(t,i)}<input aria-label="Nome da equipe ${i+1}" data-nm="${t.id}" value="${esc(t.nome)}" maxlength="28"><select aria-label="Quem joga pela equipe ${i+1}" data-bot="${t.id}"><option value=""${botDe(t)?'':' selected'}>👥 Pessoas</option><optgroup label="Computador">${Object.entries(BOT).map(([v,o])=>`<option value="${v}"${t.bot===v?' selected':''}>🤖 ${o.nome}</option>`).join('')}</optgroup></select><select aria-label="Animal da equipe ${i+1}" data-an="${t.id}">${ANIMAIS.map(a=>`<option value="${a[0]}"${t.animal===a[0]?' selected':''}>${a[2]} ${a[1]}</option>`).join('')}</select></div>`).join('')}
  <div class="bar2" style="margin-top:12px"><button class="btn sm" id="addT">Adicionar equipe</button><button class="btn sm" id="rmT">Remover a última</button></div></div>
  <div class="hud"><h2>Cenários</h2>
  <label class="f" style="grid-template-columns:minmax(0,1fr) minmax(0,15em)" for="cfg-preset"><span>Pacote pronto<small>já traz o cenário de cada trimestre</small></span><select id="cfg-preset"${lk}>${PRESETS.map(p=>`<option value="${p.id}"${S.cfg.preset===p.id?' selected':''}>${esc(p.nome)}</option>`).join('')}<option value="manual"${!pre?' selected':''}>Montagem manual</option></select></label>
@@ -767,8 +807,9 @@ document.getElementById('ovPause').addEventListener('click',e=>{if(!anim||anim.d
 
 function process(){
  const k=S.k,sc=scenOf(k);
- S.cfg.teams.forEach(t=>{const d={...DEC0,...draftOf(t.id)};FIELDS.forEach(([f,,,mn,mx])=>{d[f]=Math.min(mx,Math.max(mn,Number(d[f])||0))});normServ(t.id,d);t._d=d});
- const rk=RISCO[S.cfg.risco]||RISCO.nenhum,desd=rk.k?(Math.random()<.5?'up':'down'):null;
+ const rk=RISCO[S.cfg.risco]||RISCO.nenhum,cImp={...sc,impBase:(S.cfg.imp??8)/100};
+ S.cfg.teams.forEach((t,i)=>{let d;if(botDe(t))d=botDec(stOf(t.id),lastDec(t.id),cImp,t.bot,R()-k,rk.k,(i+1)*7919+k*104729+S.cfg.scen.length);else{d={...DEC0,...draftOf(t.id)};FIELDS.forEach(([f,,,mn,mx])=>{d[f]=Math.min(mx,Math.max(mn,Number(d[f])||0))})}normServ(t.id,d);t._d=d});
+ const desd=rk.k?(Math.random()<.5?'up':'down'):null;
  const res=rodada(S.cfg.teams.map(t=>({s:stOf(t.id),d:t._d})),sc,S.cfg.modo,desd,rk.k,(S.cfg.imp??8)/100);
  S.cfg.teams.forEach((t,i)=>{const h=H(t.id);h.length=k;h.push({d:t._d,r:res[i].r,s:res[i].s});delete t._d});
  S.desd.length=k;S.desd.push(desd);S.revealD=false;
@@ -816,6 +857,7 @@ main.addEventListener('input',e=>{const el=e.target;
 main.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.sc!==undefined){S.cfg.scen[+el.dataset.sc]=el.value;S.cfg.preset='manual';save();render()}
  else if(el.id==='cfg-preset'){if(S.k===0){const p=PRESETS.find(p=>p.id===el.value);S.cfg.preset=el.value;if(p)S.cfg.scen=p.scen.slice();save();render()}}
+ else if(el.dataset.bot!==undefined){const t=S.cfg.teams.find(t=>t.id===el.dataset.bot);if(t){if(BOT[el.value])t.bot=el.value;else delete t.bot;delete S.draft[t.id];if(S.receb)delete S.receb[t.id];save();render()}}
  else if(el.dataset.an){const t=S.cfg.teams.find(t=>t.id===el.dataset.an);if(t){if(t.nome==='Equipe '+AN(t.animal)[1])t.nome='Equipe '+AN(el.value)[1];t.animal=el.value;save();render()}}
  else if(el.dataset.cfg==='imp'){if(S.k===0){S.cfg.imp=Math.max(0,Math.min(40,Number(el.value)||0));save()}}
  else if(el.dataset.cfgb){S.cfg[el.dataset.cfgb]=el.value==='1';save()}
@@ -836,9 +878,9 @@ const visK=()=>S.k>0&&S.desd[S.k-1]&&!S.revealD?S.k-1:S.k;
 function publicar(){
  if(!FAC)return;
  const kv=visK(),aguard=kv<S.k,done=S.k>=R();
- const pub={k:kv,aguardando:aguard,reveal:!aguard&&!done&&!!S.reveal,envFechado:!!S.envFechado&&!aguard&&!done,enviaram:aguard||done?[]:Object.keys(S.receb||{}),
+ const pub={k:kv,aguardando:aguard,reveal:!aguard&&!done&&!!S.reveal,envFechado:!!S.envFechado&&!aguard&&!done,enviaram:aguard||done?[]:enviados(),
   timer:{rodando:!!tmInt,resta:Math.max(0,tmInt?(tmEnd-Date.now())/1000:tmLeft),total:S.cfg.tempo*60},
-  cfg:{teams:S.cfg.teams.map(t=>({id:t.id,nome:t.nome,animal:t.animal})),nq:R(),scen:S.cfg.scen.map((id,i)=>i<kv||(i===kv&&(aguard||S.reveal))?id:null),modo:S.cfg.modo,risco:S.cfg.risco,tempo:S.cfg.tempo,imp:S.cfg.imp},
+  cfg:{teams:S.cfg.teams.map(t=>({id:t.id,nome:t.nome,animal:t.animal,...(botDe(t)?{bot:t.bot}:{})})),nq:R(),scen:S.cfg.scen.map((id,i)=>i<kv||(i===kv&&(aguard||S.reveal))?id:null),modo:S.cfg.modo,risco:S.cfg.risco,tempo:S.cfg.tempo,imp:S.cfg.imp},
   desd:S.desd.slice(0,kv),
   hist:Object.fromEntries(S.cfg.teams.map(t=>[t.id,H(t.id).slice(0,kv).map(h=>({s:{lucroAc:h.s.lucroAc,rep:h.s.rep},r:{lucro:h.r.lucro}}))]))};
  const privados=Object.fromEntries(S.cfg.teams.map(t=>[t.id,{hist:H(t.id).slice(0,kv)}]));
@@ -851,18 +893,18 @@ let CODS=null;
 async function carregarCodigos(){if(!FAC)return;try{CODS=await PONTE.codigos()}catch(e){}if(S.view==='config')renderSeguro()}
 function limparEnvios(){S.receb={};if(FAC)PONTE.limparDecisoes().catch(()=>{})}
 const linkEq=c=>PONTE.enderecoEquipes+'?c='+c;
-function textoAcessos(){return 'Torneio de Decisões · Écsilab\nEntre em '+PONTE.enderecoEquipes+' com o código da sua equipe.\n\n'+S.cfg.teams.map(t=>t.nome+': '+(CODS?.[t.id]||'…')+'  ('+linkEq(CODS?.[t.id]||'')+')').join('\n')}
+function textoAcessos(){return 'Torneio de Decisões · Écsilab\nEntre em '+PONTE.enderecoEquipes+' com o código da sua equipe.\n\n'+S.cfg.teams.filter(t=>!botDe(t)).map(t=>t.nome+': '+(CODS?.[t.id]||'…')+'  ('+linkEq(CODS?.[t.id]||'')+')').join('\n')}
 function msgAc(t){const m=document.getElementById('msgAc');if(m)m.textContent=t}
 function vAcessos(){
  return `<div class="hud" style="margin-top:20px"><h2>Acesso das equipes</h2><p class="note" style="margin-top:-4px">Cada equipe entra em <b style="color:var(--ink)">${esc(PONTE.enderecoEquipes.replace(/^https?:\/\//,''))}</b> com o próprio código. Lá ela vê a empresa dela, envia as decisões e acompanha o placar. Não vê as capacidades nem as decisões das outras equipes. Entregue cada código só para a sua equipe.</p>
- <div class="cods">${S.cfg.teams.map((t,i)=>`<div class="cd">${emb(t,i,36)}<span><b>${esc(t.nome)}</b><br><span class="note">${CODS?.[t.id]?esc(linkEq(CODS[t.id]).replace(/^https?:\/\//,'')):'gerando código…'}</span></span><code>${esc(CODS?.[t.id]||'…')}</code></div>`).join('')}</div>
+ <div class="cods">${S.cfg.teams.map((t,i)=>`<div class="cd">${emb(t,i,36)}<span><b>${esc(t.nome)}</b><br><span class="note">${botDe(t)?'Joga o computador · nível '+BOT[t.bot].nome+'. Não precisa de código.':CODS?.[t.id]?esc(linkEq(CODS[t.id]).replace(/^https?:\/\//,'')):'gerando código…'}</span></span>${botDe(t)?'<code>🤖</code>':`<code>${esc(CODS?.[t.id]||'…')}</code>`}</div>`).join('')}</div>
  <div class="bar2" style="margin-top:12px"><button class="btn sm" id="copyAc">Copiar todos os acessos</button><button class="btn sm" id="novosCod">Gerar novos códigos</button><span class="note" id="msgAc"></span></div><p class="note" style="margin:8px 0 0">Novos códigos tiram do torneio quem estava com os antigos. Zerar o torneio troca os códigos sozinho.</p></div>`}
 async function puxarDecisoes(){
  if(!FAC||S.k>=R()||visK()<S.k)return;
  const k=S.k;let l;try{l=await PONTE.decisoes(k)}catch(e){return}
  if(k!==S.k)return;
  let mudou=false;S.receb=S.receb||{};
- for(const x of l){if(!S.cfg.teams.some(t=>t.id===x.equipe)||S.receb[x.equipe]===x.em)continue;
+ for(const x of l){if(!S.cfg.teams.some(t=>t.id===x.equipe&&!botDe(t))||S.receb[x.equipe]===x.em)continue;
   S.receb[x.equipe]=x.em;const d=draftOf(x.equipe);
   FIELDS.forEach(([f,,,mn,mx])=>{const v=Number(x.decisao?.[f]);if(Number.isFinite(v))d[f]=Math.min(mx,Math.max(mn,v))});
   if(['empurrar','ritmo'].includes(x.decisao?.regra))d.regra=x.decisao.regra;EXTRAS.forEach(f=>{d[f]=Number(x.decisao?.[f])||0});normServ(x.equipe,d);mudou=true}
@@ -930,7 +972,7 @@ function vFechamento(){
 function vFichas(){
  const linha=([f,l,u,mn,mx])=>`<tr><td><b>${l}</b><br><span class="note">${u} · de ${nf(mn)} a ${nf(mx)}</span></td><td><span class="bx"></span></td></tr>`;
  return `<div class="hero noprint"><div><span class="eyebrow">Para equipes sem celular</span><h1>Fichas em papel</h1><p class="mut" style="margin:10px 0 0">Uma ficha por equipe e por trimestre. Imprima quantas cópias precisar.</p></div><div class="bar2"><button class="btn" id="voltarCfg">Voltar</button><button class="btn pri" id="imprimir">Imprimir fichas</button></div></div>
- <div class="papel">${S.cfg.teams.map((t,i)=>`<div class="ficha pg"><div class="th">${emb(t,i,44)}<div><span class="eyebrow">Ficha de decisões · Torneio de Decisões Écsilab</span><h2 style="margin:4px 0 0">${esc(t.nome)}</h2></div></div>
+ <div class="papel">${S.cfg.teams.map((t,i)=>botDe(t)?'':`<div class="ficha pg"><div class="th">${emb(t,i,44)}<div><span class="eyebrow">Ficha de decisões · Torneio de Decisões Écsilab</span><h2 style="margin:4px 0 0">${esc(t.nome)}</h2></div></div>
  <p>Trimestre: <span class="bx" style="min-width:4em"></span> &nbsp; Cenário: <span class="bx" style="min-width:16em"></span></p>
  <table><tbody>${FIELDS.map(linha).join('')}<tr><td><b>Liberação de trabalho</b><br><span class="note">como a operação aceita pedidos</span></td><td><span class="cx"></span>Empurrar tudo &nbsp; <span class="cx"></span>No ritmo do gargalo</td></tr></tbody></table>
  <h3 style="margin-top:14px">Consultorias e serviços (pagos com o caixa)</h3>
@@ -985,6 +1027,7 @@ function vPlacar(){
 function vDecEq(){
  const k=S.k;if(k>=R())return `<h1 style="margin:28px 0 12px">Torneio encerrado</h1><p class="mut">Veja o placar final e os relatórios da sua empresa.</p>`;
  const i=meuIdx(),t=S.cfg.teams[i],d=draftOf(t.id),s=stOf(t.id);
+ if(botDe(t))return `<h1 style="margin:28px 0 12px">Esta equipe é jogada pelo computador</h1><p class="mut">O facilitador colocou o computador (nível ${BOT[t.bot].nome}) para decidir por esta empresa. Você pode acompanhar o placar e os relatórios. Se a sua equipe vai jogar, peça ao facilitador para trocar para Pessoas.</p>`;
  const aberto=!S.aguardando&&!S.envFechado&&S.aberto===k,env=S.enviada;
  const mudou=env&&(FIELDS.some(([f])=>Number(env.decisao[f])!==Number(d[f]))||env.decisao.regra!==d.regra||EXTRAS.some(f=>Number(env.decisao[f]||0)!==Number(d[f]||0)));
  const status=!aberto?`<p class="env no">${S.aguardando?'O facilitador está processando o trimestre. As decisões do próximo abrem em seguida.':S.envFechado?'O tempo acabou e os envios foram fechados. Se o facilitador reabrir, você pode enviar.':'As decisões deste trimestre estão fechadas.'}</p>`
