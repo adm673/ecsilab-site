@@ -27,7 +27,7 @@ as $$
   );
 $$;
 
-revoke all on function public.simulador_facilitador() from public;
+revoke all on function public.simulador_facilitador() from public, anon;
 grant execute on function public.simulador_facilitador() to authenticated;
 
 create table if not exists public.simulador_torneios (
