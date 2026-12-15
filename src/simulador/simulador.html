@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<!-- Torneio de Decisões TOC · Écsilab. Arquivo único, sem dependências além das fontes Chakra Petch e Inter (Google Fonts).
+<!-- DECISION LAB · Écsilab (simulador de decisões TOC). Arquivo único, sem dependências além das fontes Chakra Petch e Inter (Google Fonts).
      Em projeto Vite/Lovable: salve como public/simulador/index.html para abrir em /simulador/ -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Torneio de Decisões TOC</title>
+<title>DECISION LAB · Écsilab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -163,10 +163,70 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
  .pg{break-after:page}
 }
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}.btn{transition:none}}
+/* ---------- abertura cinematográfica DECISION LAB ---------- */
+#cine{position:fixed;inset:0;z-index:200;background:#050506;overflow:hidden;color:#fff;font-family:"Chakra Petch",Inter,sans-serif;transition:opacity .45s,background .15s}
+#cine.cn-sai{opacity:0}
+#cine.cn-revela{background:transparent}#cine.cn-revela .cn-cv,#cine.cn-revela .cn-cena,#cine.cn-revela .cn-ctl{opacity:0!important;transition:none}
+.cn-cv{position:absolute;inset:0}.cn-palco{position:absolute;inset:0}
+.cn-ctl{position:absolute;top:14px;right:14px;display:flex;gap:8px;z-index:6}
+.cn-ctl button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);font:600 14px Inter,sans-serif;padding:8px 14px;cursor:pointer;border-radius:2px}
+.cn-ctl button:hover{background:rgba(255,255,255,.18)}
+.cn-linha{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:var(--y);box-shadow:0 0 24px var(--y),0 0 70px rgba(253,202,10,.6);transform:scaleX(0);transition:transform .45s cubic-bezier(.8,0,.2,1)}
+.cn-linha.on{transform:scaleX(1)}.cn-linha.fora{transition:transform .55s cubic-bezier(.7,0,.3,1),opacity .55s;transform:scaleX(1) scaleY(60);opacity:0}
+.cn-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
+.cn-flash.pisca{animation:cnFlash .55s ease-out}
+@keyframes cnFlash{0%{opacity:.9}100%{opacity:0}}
+.cn-treme .cn-palco,.cn-treme .cn-cv{animation:cnTreme .4s linear}
+@keyframes cnTreme{0%,100%{transform:none}20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-5px,-4px)}80%{transform:translate(4px,4px)}}
+.cn-cena{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .5s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.cn-cena.on{opacity:1;pointer-events:auto}
+.cn-apr{font:600 clamp(12px,1.3vw,18px) Inter,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:rgba(255,255,255,.62);margin-bottom:12px}
+.cn-tit{font-weight:700;font-size:clamp(40px,10.5vw,190px);line-height:.95;letter-spacing:.03em;white-space:nowrap;text-shadow:0 0 50px rgba(253,202,10,.28)}
+.cn-tit span{display:inline-block}.cn-tit .y{color:var(--y)}.cn-tit .cn-esp{display:inline-block;width:.32em}
+.cn-tit.anim span{opacity:0}
+.cn-cena.on .cn-tit.anim span{animation:cnSlam .42s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes cnSlam{0%{opacity:0;transform:scale(3.2) translateY(-12%);filter:blur(14px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+.cn-nome{font:500 clamp(16px,2vw,30px) Inter,sans-serif;color:rgba(255,255,255,.78);margin:18px 0 0;opacity:0;transition:opacity .6s .8s}
+.cn-cena.on .cn-nome{opacity:1}
+.cn-c1.sobe{transform:translateY(-33vh) scale(.42)}.cn-c1.sobe .cn-nome{opacity:0;transition-delay:0s}
+.cn-c2{padding-top:12vh}
+.cn-ros{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2vw,30px);max-width:1240px}
+.cn-eq{display:flex;flex-direction:column;align-items:center;gap:8px;width:clamp(104px,13vw,170px);opacity:0}
+.cn-c2.on .cn-eq{animation:cnEntra .5s cubic-bezier(.2,1.25,.4,1) forwards}
+@keyframes cnEntra{0%{opacity:0;transform:translateX(var(--dx)) scale(.55);filter:blur(8px)}100%{opacity:1;transform:none;filter:none}}
+.cn-eq b{font-size:clamp(14px,1.4vw,20px);line-height:1.15}
+.cn-bot{font:700 12px Inter,sans-serif;background:#2a2d33;color:#cfe3ff;padding:2px 8px}
+.cn-eq.hell .cn-bot{background:#e0262b;color:#fff;animation:cnPulsa .9s ease-in-out infinite}
+.cn-eq.hell .emb{filter:drop-shadow(0 0 16px #e0262b)}
+@keyframes cnPulsa{50%{opacity:.5}}
+.cn-hum{font:600 12px Inter,sans-serif;color:rgba(255,255,255,.5)}
+.cn-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(16px,4.5vw,72px);margin-top:clamp(26px,5vh,56px);opacity:0;transform:translateY(24px);transition:opacity .5s,transform .5s}
+.cn-stats.on{opacity:1;transform:none}
+.cn-stats div{display:flex;flex-direction:column;align-items:center}
+.cn-stats b{font-size:clamp(32px,4.6vw,78px);color:var(--y);line-height:1;font-variant-numeric:tabular-nums}
+.cn-stats span{font:500 clamp(12px,1.1vw,16px) Inter,sans-serif;color:rgba(255,255,255,.72);margin-top:6px;max-width:12em}
+.cn-final{font-weight:700;font-size:clamp(38px,8.5vw,150px);line-height:.95}
+.cn-final span{color:var(--y)}
+.cn-c3.on .cn-final{animation:cnSlam .6s cubic-bezier(.2,1.3,.4,1) both}
+.cn-wipe{position:absolute;top:0;bottom:0;left:-40%;width:180%;background:var(--y);transform:translateX(-100%) skewX(-14deg);z-index:5}
+.cn-wipe.on{transition:transform 1.05s cubic-bezier(.75,0,.25,1);transform:translateX(100%) skewX(-14deg)}
+.cn-gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.cn-gate .cn-nome{opacity:1;transition:none}
+.cn-go{margin-top:clamp(28px,6vh,60px);background:var(--y);color:#0b0b0c;border:0;font:700 clamp(18px,1.8vw,26px) "Chakra Petch",Inter,sans-serif;padding:18px 42px;cursor:pointer;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);animation:cnRespira 2.2s ease-in-out infinite}
+@keyframes cnRespira{50%{transform:scale(1.05)}}
+.cn-dica{font:500 14px Inter,sans-serif;color:rgba(255,255,255,.5);margin-top:14px}
+.cn-cel .cn-e1 h2{font-size:30px;margin:16px 0 4px}.cn-cel .cn-e1 p{font:500 16px Inter,sans-serif;color:rgba(255,255,255,.78);margin:0}
+.cn-cel .cn-e1.on .emb{animation:cnPop .65s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes cnPop{0%{transform:scale(0) rotate(-25deg)}100%{transform:none}}
+.cn-stats.cel{display:grid;grid-template-columns:1fr 1fr;gap:18px 30px;margin-top:26px}
+.cn-stats.cel b{font-size:34px}
+.cn-cel .cn-go{font-size:18px;padding:14px 32px;margin-top:28px;animation:none}
+@media (prefers-reduced-motion:reduce){#cine *{animation:none!important;transition:none!important}.cn-tit.anim span,.cn-eq{opacity:1!important}}
+@media print{#cine{display:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap top"><div class="logo">Écsi<b>lab</b><span>Torneio de Decisões</span></div>
+<header><div class="wrap top"><div class="logo">Écsi<b>lab</b><span>DECISION LAB</span></div>
 <span class="hudchip" id="hudR">Trimestre 1/3</span>
 <div class="timer" id="timer" title="Cronômetro da rodada"><b id="tmv">15:00</b><button class="btn sm" id="tmGo">Iniciar</button><button class="btn sm" id="tmRs" aria-label="Zerar cronômetro">Zerar</button></div><span class="sync" id="sync" hidden></span>
 <nav id="nav"><button data-v="empresa">Sua empresa</button><button data-v="telao">Telão</button><button data-v="decisoes">Decisões</button><button data-v="relatorios">Relatórios</button><button data-v="fechamento">Fechamento</button><button data-v="config">Configurar</button></nav></div></header>
@@ -720,7 +780,7 @@ function vConfig(){
  <div class="bar2" style="margin-top:12px"><button class="btn sm" id="addR">Mais um trimestre</button><button class="btn sm" id="rmR">Um trimestre a menos</button></div></div></div>
  ${FAC?vAcessos():''}<div class="hud" style="margin-top:20px"><h2>Salvar e recomeçar</h2><p class="note">${FAC?'O torneio fica salvo no site: abra /simulador em outro computador com o seu login e ele continua de onde parou. Também dá para copiar o código abaixo como cópia de segurança.':'O torneio fica salvo neste navegador. Para levar para outro computador, copie o código abaixo e cole lá.'}</p>
  <textarea id="dump" spellcheck="false">${esc(JSON.stringify(S))}</textarea>
- <div class="bar2" style="margin-top:10px"><button class="btn sm" id="copy">Copiar código</button><button class="btn sm" id="load">Carregar código colado</button><button class="btn sm" id="fichas">Imprimir fichas em papel</button><button class="btn sm" id="reset">Zerar torneio</button><span class="note" id="msg"></span></div></div>`}
+ <div class="bar2" style="margin-top:10px"><button class="btn sm" id="copy">Copiar código</button><button class="btn sm" id="load">Carregar código colado</button><button class="btn sm" id="fichas">Imprimir fichas em papel</button><button class="btn sm" id="rever">Rever abertura</button><button class="btn sm" id="reset">Zerar torneio</button><span class="note" id="msg"></span></div></div>`}
 
 function render(){
  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===S.view));
@@ -837,6 +897,7 @@ main.addEventListener('click',e=>{const id=e.target.id;
  else if(id==='enviar')enviarEq();
  else if(id==='novosCod'){if(e.target.dataset.ok!=='1'){e.target.dataset.ok='1';e.target.textContent='Toque de novo para trocar';return}trocarCodigos(true)}
  else if(id==='fichas')setView('fichas');
+ else if(id==='rever')cinePortao();
  else if(id==='voltarCfg')setView('config');
  else if(id==='reabrir'){S.envFechado=false;save();render()}
  else if(id==='imprimir')window.print();
@@ -893,7 +954,7 @@ let CODS=null;
 async function carregarCodigos(){if(!FAC)return;try{CODS=await PONTE.codigos()}catch(e){}if(S.view==='config')renderSeguro()}
 function limparEnvios(){S.receb={};if(FAC)PONTE.limparDecisoes().catch(()=>{})}
 const linkEq=c=>PONTE.enderecoEquipes+'?c='+c;
-function textoAcessos(){return 'Torneio de Decisões · Écsilab\nEntre em '+PONTE.enderecoEquipes+' com o código da sua equipe.\n\n'+S.cfg.teams.filter(t=>!botDe(t)).map(t=>t.nome+': '+(CODS?.[t.id]||'…')+'  ('+linkEq(CODS?.[t.id]||'')+')').join('\n')}
+function textoAcessos(){return 'DECISION LAB · Écsilab\nEntre em '+PONTE.enderecoEquipes+' com o código da sua equipe.\n\n'+S.cfg.teams.filter(t=>!botDe(t)).map(t=>t.nome+': '+(CODS?.[t.id]||'…')+'  ('+linkEq(CODS?.[t.id]||'')+')').join('\n')}
 function msgAc(t){const m=document.getElementById('msgAc');if(m)m.textContent=t}
 function vAcessos(){
  return `<div class="hud" style="margin-top:20px"><h2>Acesso das equipes</h2><p class="note" style="margin-top:-4px">Cada equipe entra em <b style="color:var(--ink)">${esc(PONTE.enderecoEquipes.replace(/^https?:\/\//,''))}</b> com o próprio código. Lá ela vê a empresa dela, envia as decisões e acompanha o placar. Não vê as capacidades nem as decisões das outras equipes. Entregue cada código só para a sua equipe.</p>
@@ -913,7 +974,7 @@ async function puxarDecisoes(){
 
 function trocarCodigos(avisar){if(!FAC)return;CODS=null;PONTE.novosCodigos().then(ok=>{carregarCodigos();if(avisar)msgAc(ok?'Códigos trocados. Entregue os novos às equipes.':'Não foi possível trocar os códigos.')})}
 function facHeader(){
- const l=document.querySelector('.logo span');if(l)l.textContent=PONTE.torneio?.nome||'Torneio de Decisões';
+ const l=document.querySelector('.logo span');if(l)l.textContent=PONTE.torneio?.nome||'DECISION LAB';
  const nav=document.getElementById('nav');nav.insertAdjacentHTML('beforeend','<button id="voltarT" title="Escolher outro torneio">Torneios</button>');
  nav.addEventListener('click',e=>{if(e.target.closest('#voltarT')){clearTimeout(pubT);publicar();setTimeout(()=>PONTE.voltar(),300)}});
 }
@@ -938,7 +999,7 @@ function relFinal(id){
  const vs=resumoVieses([id]),gastoServ=h.reduce((a,x)=>a+(x.r.cCons||0),0);
  const servs=EXTRAS.filter(f=>f!=='anal').map(f=>({f,v:h.reduce((a,x,j)=>a+(x.d[f]>0?(impactos(id,j).find(y=>y.txt==='Contratar '+nomeServ(f))?.v||0):0),0),n:h.filter(x=>x.d[f]>0).length})).filter(x=>x.n);
  const lin=(x,j)=>{const d={...DEC0,...x.d};return `<tr><td>T${j+1}</td><td>${esc(scenOf(j).nome)}</td><td><span class="cel ${ac[j]?'ok':'no'}">${ETAPA[x.r.restr]} ${ac[j]?'✓':'✗'}</span></td><td class="r">R$ ${nf(d.preco,1)}</td><td class="r">${rs(d.mkt)}</td><td class="r">${d.vend}/${d.esp}/${d.assist}</td><td class="r">${rs(d.trein)} · ${rs(d.tec||0)}</td><td>${d.regra==='ritmo'?'Ritmo':'Empurrar'}</td><td>${EXTRAS.filter(f=>d[f]>0).map(nomeServ).join(', ')||'—'}</td><td class="r num ${x.r.lucro<0?'neg':''}">${rs(x.r.lucro)}</td><td class="r">${nf(x.s.rep)}</td></tr>`};
- return `<div class="hud pg" style="margin-bottom:22px"><div class="th">${emb(t,i,56)}<div><span class="eyebrow">Relatório final · Torneio de Decisões Écsilab</span><h2 style="margin:4px 0 0">${esc(t.nome)}</h2></div></div>
+ return `<div class="hud pg" style="margin-bottom:22px"><div class="th">${emb(t,i,56)}<div><span class="eyebrow">Relatório final · DECISION LAB · Écsilab</span><h2 style="margin:4px 0 0">${esc(t.nome)}</h2></div></div>
  <div class="stats"><div class="stat"><b class="num">${pos+1}º</b><span>lugar entre ${S.cfg.teams.length}</span></div><div class="stat"><b class="num ${fim.lucroAc<0?'neg':''}">${rs(fim.lucroAc)}</b><span>lucro acumulado</span></div><div class="stat"><b class="num">${nf(fim.rep)}</b><span>reputação final</span></div><div class="stat"><b class="num">${ac.filter(Boolean).length} de ${ac.length}</b><span>trimestres atacando a restrição</span></div><div class="stat"><b class="num">${rs(fim.caixa)}</b><span>caixa final</span></div><div class="stat"><b class="num">${rs(gastoServ)}</b><span>em consultorias e análises</span></div></div>
  <h3 style="margin-top:18px">Trimestre a trimestre</h3><div class="scroll"><table><thead><tr><th>T</th><th>Cenário</th><th>Restrição</th><th class="r">Preço</th><th class="r">Marketing</th><th class="r">Vend./Esp./Assist.</th><th class="r">Trein. · Tec.</th><th>Liberação</th><th>Serviços</th><th class="r">Lucro</th><th class="r">Reput.</th></tr></thead><tbody>${h.map(lin).join('')}</tbody></table></div>
  <p class="note">✓ a equipe mexeu em alguma alavanca da etapa que era a restrição; ✗ não mexeu.</p>
@@ -972,7 +1033,7 @@ function vFechamento(){
 function vFichas(){
  const linha=([f,l,u,mn,mx])=>`<tr><td><b>${l}</b><br><span class="note">${u} · de ${nf(mn)} a ${nf(mx)}</span></td><td><span class="bx"></span></td></tr>`;
  return `<div class="hero noprint"><div><span class="eyebrow">Para equipes sem celular</span><h1>Fichas em papel</h1><p class="mut" style="margin:10px 0 0">Uma ficha por equipe e por trimestre. Imprima quantas cópias precisar.</p></div><div class="bar2"><button class="btn" id="voltarCfg">Voltar</button><button class="btn pri" id="imprimir">Imprimir fichas</button></div></div>
- <div class="papel">${S.cfg.teams.map((t,i)=>botDe(t)?'':`<div class="ficha pg"><div class="th">${emb(t,i,44)}<div><span class="eyebrow">Ficha de decisões · Torneio de Decisões Écsilab</span><h2 style="margin:4px 0 0">${esc(t.nome)}</h2></div></div>
+ <div class="papel">${S.cfg.teams.map((t,i)=>botDe(t)?'':`<div class="ficha pg"><div class="th">${emb(t,i,44)}<div><span class="eyebrow">Ficha de decisões · DECISION LAB · Écsilab</span><h2 style="margin:4px 0 0">${esc(t.nome)}</h2></div></div>
  <p>Trimestre: <span class="bx" style="min-width:4em"></span> &nbsp; Cenário: <span class="bx" style="min-width:16em"></span></p>
  <table><tbody>${FIELDS.map(linha).join('')}<tr><td><b>Liberação de trabalho</b><br><span class="note">como a operação aceita pedidos</span></td><td><span class="cx"></span>Empurrar tudo &nbsp; <span class="cx"></span>No ritmo do gargalo</td></tr></tbody></table>
  <h3 style="margin-top:14px">Consultorias e serviços (pagos com o caixa)</h3>
@@ -1068,18 +1129,125 @@ function vRelEq(){
   :`<div style="max-width:420px;margin-top:20px">${banner('anal',0,null)}<p class="note">Sua equipe não comprou a análise deste trimestre. Ela pode ser comprada junto com as decisões do próximo, na tela Decisões.</p></div>`}`}
 document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('#sairEq'))PONTE?.sair?.()});
 
+/* ---------- abertura cinematográfica DECISION LAB ---------- */
+// Telão: tela de entrada (tela cheia + som) e vinheta de uns 8 s. Celular das equipes: versão curta, sem som.
+// Passa uma vez por torneio neste aparelho; "Rever abertura" em Configurar. Sempre dá para pular (botão ou Esc).
+let PART=null;const partes=()=>PART||(PART=fetch('/ovelha-particulas.json').then(r=>r.ok?r.json():null).catch(()=>null));
+const REDUZ=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SOM={on:(()=>{try{return localStorage.getItem('decisionlab-som')!=='0'}catch(e){return true}})(),ctx:null,bus:null,
+ abrir(){if(!this.on)return;try{if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.ctx.resume?.();
+  const comp=this.ctx.createDynamicsCompressor();this.bus=this.ctx.createGain();this.bus.gain.value=.85;this.bus.connect(comp);comp.connect(this.ctx.destination)}catch(e){this.bus=null}},
+ calar(){if(this.bus&&this.ctx){const g=this.bus.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.25)}this.bus=null},
+ alternar(){this.on=!this.on;try{localStorage.setItem('decisionlab-som',this.on?'1':'0')}catch(e){}if(this.on)this.abrir();else this.calar()},
+ t(s){return this.ctx.currentTime+s},
+ env(g,t,a,d,v){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)},
+ ruido(d){const c=this.ctx,b=c.createBuffer(1,Math.ceil(c.sampleRate*d),c.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;return s},
+ bumbo(s,v=1,f0=140,f1=38,d=.55){if(!this.bus)return;const c=this.ctx,t=this.t(s),o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.8);this.env(g,t,.005,d,v);o.connect(g);g.connect(this.bus);o.start(t);o.stop(t+d+.05)},
+ sopro(s,d=.6,v=.35,f0=300,f1=3200){if(!this.bus)return;const c=this.ctx,t=this.t(s),n=this.ruido(d),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.Q.value=1.1;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.6);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(f);f.connect(g);g.connect(this.bus);n.start(t);n.stop(t+d)},
+ subida(s,d=1.5,v=.2){if(!this.bus)return;const c=this.ctx,t=this.t(s),f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.setValueAtTime(150,t);f.frequency.exponentialRampToValueAtTime(5200,t+d);
+  [55,55.7].forEach(fr=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(fr*4,t+d);o.connect(f);o.start(t);o.stop(t+d+.1)});
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d);g.gain.exponentialRampToValueAtTime(.0001,t+d+.08);f.connect(g);g.connect(this.bus)},
+ impacto(s,v=1){if(!this.bus)return;this.bumbo(s,v,95,28,1.5);const c=this.ctx,t=this.t(s),n=this.ruido(1),f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(180,t+.9);this.env(g,t,.003,.9,.55*v);n.connect(f);f.connect(g);g.connect(this.bus);n.start(t);n.stop(t+1)},
+ tique(s,v=.14,fr=1600){if(!this.bus)return;const c=this.ctx,t=this.t(s),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=fr;this.env(g,t,.002,.06,v);o.connect(g);g.connect(this.bus);o.start(t);o.stop(t+.09)},
+ grave(s,d=9,v=.1){if(!this.bus)return;const c=this.ctx,t=this.t(s),f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.value=260;
+  [55,55.4,82.4].forEach(fr=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start(t);o.stop(t+d)});
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+1.2);g.gain.setValueAtTime(v,t+d-1.2);g.gain.exponentialRampToValueAtTime(.0001,t+d);f.connect(g);g.connect(this.bus)}};
+// poeira que se junta na ovelha (mesmos pontos da ovelha do site)
+function poeira(cv,pts,o){
+ const ctx=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2);let W=0,Hh=0;
+ const ajusta=()=>{W=innerWidth;Hh=innerHeight;cv.width=W*dpr;cv.height=Hh*dpr;cv.style.width=W+'px';cv.style.height=Hh+'px'};ajusta();addEventListener('resize',ajusta);
+ const tot=pts.p.length/3,n=Math.min(o.n,tot),P=[];
+ for(let i=0;i<n;i++){const k=Math.floor(i*tot/n);P.push({x:(pts.p[k*3]-125.5)/200,y:(pts.p[k*3+1]-124)/200,am:pts.p[k*3+2]===1||Math.random()<.12,a:Math.random()*6.283,r:Math.max(W,Hh)*(.3+Math.random()*.75),del:Math.random()*.45,ph:Math.random()*6.283,sz:.9+Math.random()*1.5})}
+ const st={esc:1,ex:0,ey:0,alpha:1,brilho:0,alvo:null,vivo:true,raf:0},t0=performance.now();
+ function quadro(now){if(!st.vivo)return;const t=(now-t0)/1000;
+  if(st.alvo)for(const k in st.alvo)st[k]+=(st.alvo[k]-st[k])*.07;st.brilho*=.92;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hh);ctx.globalCompositeOperation='lighter';
+  const S=o.tam(W,Hh)*st.esc,cx=o.cx(W,Hh)+st.ex*Hh,cy=o.cy(W,Hh)+st.ey*Hh,b=st.brilho;
+  for(const p of P){let e=o.pairar?0:Math.min(1,Math.max(0,(t-(o.atraso||0)-p.del)/o.dur));e=1-Math.pow(1-e,3);
+   const ang=p.a+(1-e)*2.6+(o.pairar?t*.05*(p.ph>3?1:-1):0),rr=p.r*(1-e)*(o.pairar?.9+.1*Math.sin(t*.4+p.ph):1);
+   const x=cx+p.x*S*e+Math.cos(ang)*rr+Math.sin(t*1.3+p.ph)*1.3,y=cy+p.y*S*e+Math.sin(ang)*rr+Math.cos(t*1.1+p.ph)*1.3;
+   const al=st.alpha*(o.pairar?.35:.3+.7*e)*(.7+.3*Math.sin(t*3+p.ph));
+   ctx.fillStyle=p.am?`rgba(253,202,10,${al})`:`rgba(255,${240+15*b|0},${200+55*b|0},${al})`;const z=p.sz*(1+b*1.5);ctx.fillRect(x,y,z,z)}
+  st.raf=requestAnimationFrame(quadro)}
+ st.raf=requestAnimationFrame(quadro);
+ st.parar=()=>{st.vivo=false;cancelAnimationFrame(st.raf);removeEventListener('resize',ajusta)};
+ return st}
+const tituloLetras=anim=>'DECISION LAB'.split('').map((ch,i)=>ch===' '?'<i class="cn-esp"></i>':`<span class="${i>8?'y':''}"${anim?` style="animation-delay:${i*60}ms"`:''}>${ch}</span>`).join('');
+function contar(els,ms){const t0=performance.now();const tick=now=>{const e=Math.min(1,(now-t0)/ms),q=1-Math.pow(1-e,3);els.forEach(b=>{b.textContent=(b.dataset.pre||'')+nf(Math.round(+b.dataset.ate*q))});if(e<1&&CINE)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+const cineKey=()=>'decisionlab-abertura-'+(PONTE?.torneio?.id||'local');
+const cineVisto=()=>{try{return localStorage.getItem(cineKey())==='1'}catch(e){return false}};
+let CINE=null;
+function cineBase(cls){cineFim(true);
+ const el=document.createElement('div');el.id='cine';el.className=cls;el.setAttribute('role','dialog');el.setAttribute('aria-label','Abertura do DECISION LAB');
+ el.innerHTML=`<canvas class="cn-cv" aria-hidden="true"></canvas><div class="cn-palco"></div><div class="cn-ctl"><button class="cn-som" title="Som da abertura">${SOM.on?'🔊 Som':'🔇 Sem som'}</button><button class="cn-pular">Pular ›</button></div>`;
+ document.body.appendChild(el);document.body.style.overflow='hidden';
+ const c={el,palco:el.querySelector('.cn-palco'),tm:[],p:null,fim:null};CINE=c;
+ el.querySelector('.cn-som').onclick=e=>{e.stopPropagation();SOM.alternar();e.currentTarget.textContent=SOM.on?'🔊 Som':'🔇 Sem som'};
+ el.querySelector('.cn-pular').onclick=e=>{e.stopPropagation();cineFim()};
+ return c}
+function em(ms,f){const c=CINE;if(c)c.tm.push(setTimeout(()=>{if(CINE!==c)return;try{f()}catch(e){cineFim()}},ms))}
+function cineFim(rapido){const c=CINE;if(!c)return;CINE=null;c.tm.forEach(clearTimeout);SOM.calar();try{c.fim?.()}catch(e){}
+ const sai=()=>{c.p?.parar?.();c.el.remove();if(!document.getElementById('cine'))document.body.style.overflow=''};
+ if(rapido)sai();else{c.el.classList.add('cn-sai');setTimeout(sai,450)}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&CINE)cineFim()});
+function cinePortao(){
+ const c=cineBase('cn-portao');c.el.querySelector('.cn-pular').textContent='Ir para o painel';
+ c.palco.innerHTML=`<div class="cn-gate"><span class="cn-apr">Écsilab apresenta</span><div class="cn-tit">${tituloLetras(false)}</div><p class="cn-nome">${esc(PONTE?.torneio?.nome||'')}</p><button class="cn-go">▶ Começar torneio</button><p class="cn-dica">Abre em tela cheia, com som. Ideal para o projetor.</p></div>`;
+ partes().then(pt=>{if(CINE===c&&pt&&!REDUZ)c.p=poeira(c.el.querySelector('.cn-cv'),pt,{n:900,pairar:true,dur:1,cx:w=>w/2,cy:(w,h)=>h/2,tam:(w,h)=>Math.min(w,h)*.6})});
+ c.el.querySelector('.cn-go').onclick=()=>{try{const r=document.documentElement.requestFullscreen?.();r?.catch?.(()=>{})}catch(e){}SOM.abrir();cineTelao()}}
+function cineTelao(){
+ S.view='telao';render();
+ const c=cineBase('cn-telao');c.fim=()=>{try{localStorage.setItem(cineKey(),'1')}catch(e){}};
+ const T=S.cfg.teams,n=T.length,pas=Math.min(220,1500/n),tamE=n>8?64:84,nomeT=PONTE?.torneio?.nome||'';
+ const ros=`<div class="cn-ros">${T.map((t,i)=>`<div class="cn-eq${botDe(t)?' '+t.bot:''}" style="animation-delay:${Math.round(i*pas)}ms;--dx:${i%2?'70px':'-70px'}">${emb(t,i,tamE)}<b>${esc(t.nome)}</b>${botDe(t)?`<span class="cn-bot">🤖 ${BOT[t.bot].nome}${t.bot==='hell'?' · chefão':''}</span>`:'<span class="cn-hum">👥 Pessoas</span>'}</div>`).join('')}</div>`;
+ const stats=`<div class="cn-stats">${[[n,n===1?'empresa':'empresas'],[R(),'trimestres'],[START.caixa,'mil de caixa inicial','R$ '],[1,'restrição. Encontre a sua.']].map(([v,l,p])=>`<div><b data-ate="${v}" data-pre="${p||''}">${p||''}${REDUZ?v:0}</b><span>${l}</span></div>`).join('')}</div>`;
+ if(REDUZ){c.palco.innerHTML=`<div class="cn-cena on"><div class="cn-tit">${tituloLetras(false)}</div><p class="cn-nome" style="opacity:1">${esc(nomeT)}</p><div style="margin-top:30px">${ros}</div>${stats.replace('cn-stats','cn-stats on')}</div>`;em(4000,()=>cineFim());return}
+ c.palco.innerHTML=`<div class="cn-linha"></div><div class="cn-flash"></div>
+  <div class="cn-cena cn-c1"><span class="cn-apr">Écsilab apresenta</span><div class="cn-tit anim">${tituloLetras(true)}</div><p class="cn-nome">${esc(nomeT)}</p></div>
+  <div class="cn-cena cn-c2">${ros}${stats}</div>
+  <div class="cn-cena cn-c3"><div class="cn-final">QUE COMECEM<br><span>AS DECISÕES</span></div></div><div class="cn-wipe"></div>`;
+ const q=s=>c.palco.querySelector(s),on=(s,cl='on')=>q(s)?.classList.add(cl);
+ SOM.grave(0,9.5);SOM.bumbo(.05,.9);SOM.sopro(0,.5,.22);
+ em(30,()=>on('.cn-linha'));em(520,()=>on('.cn-linha','fora'));
+ partes().then(pt=>{if(CINE===c&&pt)c.p=poeira(c.el.querySelector('.cn-cv'),pt,{n:2400,dur:1.2,atraso:.45,cx:w=>w/2,cy:(w,h)=>h/2,tam:(w,h)=>Math.min(w,h)*.62})});
+ SOM.subida(.5,1.4);
+ em(1950,()=>{SOM.impacto(0);on('.cn-flash','pisca');c.el.classList.add('cn-treme');if(c.p)c.p.brilho=1;navigator.vibrate?.(40)});
+ em(2350,()=>{c.el.classList.remove('cn-treme');if(c.p)c.p.alvo={esc:.42,ey:-.28,alpha:.3};on('.cn-c1');for(let i=0;i<11;i++)SOM.tique(i*.06+.04,.12,1200+i*70)});
+ em(2350+11*60+300,()=>SOM.bumbo(0,.8,120,40,.6));
+ const tRos=3700;
+ em(tRos,()=>{on('.cn-c1','sobe');on('.cn-c2');T.forEach((t,i)=>{SOM.sopro(i*pas/1000,.32,.2,500,2600);if(t.bot==='hell')SOM.bumbo(i*pas/1000+.08,.75,70,28,.9)})});
+ const tSt=tRos+n*pas+450;
+ em(tSt,()=>{on('.cn-stats');contar(c.palco.querySelectorAll('.cn-stats b'),900);[0,1,2].forEach(j=>SOM.tique(j*.25,.14,900));SOM.impacto(.85,.55)});
+ const tFin=tSt+1700;
+ em(tFin,()=>{q('.cn-c1').classList.remove('on');q('.cn-c2').classList.remove('on');if(c.p)c.p.alvo={esc:1.4,ey:0,alpha:0};on('.cn-c3');SOM.impacto(0,1);c.el.classList.add('cn-treme')});
+ em(tFin+420,()=>c.el.classList.remove('cn-treme'));
+ em(tFin+1500,()=>{on('.cn-wipe');SOM.sopro(0,.7,.4,200,5000)});
+ em(tFin+2000,()=>c.el.classList.add('cn-revela'));
+ em(tFin+2600,()=>cineFim(true))}
+function cineEquipe(tid){
+ const key='decisionlab-eq-'+(tid||'local')+'-'+S.eq;try{if(localStorage.getItem(key))return}catch(e){}
+ const i=meuIdx(),t=S.cfg.teams[i];if(!t)return;const s=stOf(S.eq),k=S.k;
+ const c=cineBase('cn-cel');c.el.querySelector('.cn-som').remove();c.fim=()=>{try{localStorage.setItem(key,'1')}catch(e){}};
+ c.palco.innerHTML=`<div class="cn-flash"></div><div class="cn-cena cn-e1"><span class="cn-apr">DECISION LAB</span>${emb(t,i,132)}<h2>${esc(t.nome)}</h2><p>${k>=R()?'O torneio acabou. Veja como foi.':k>0?`Sua empresa está pronta para o trimestre ${k+1}`:'Sua empresa está pronta'}</p>
+  <div class="cn-stats cel on">${[[Math.round(s.caixa),'caixa em R$ mil'],[s.esp,'especialistas'],[s.vend,'vendedores'],[Math.round(s.tec??30),'tecnologia']].map(([v,l])=>`<div><b data-ate="${v}">${REDUZ?nf(v):0}</b><span>${l}</span></div>`).join('')}</div><button class="cn-go">Entrar ›</button></div>`;
+ c.el.addEventListener('click',()=>cineFim());
+ if(REDUZ){c.palco.querySelector('.cn-e1').classList.add('on');em(2500,()=>cineFim());return}
+ partes().then(pt=>{if(CINE===c&&pt)c.p=poeira(c.el.querySelector('.cn-cv'),pt,{n:1100,dur:1,atraso:.1,cx:w=>w/2,cy:(w,h)=>h*.4,tam:(w,h)=>Math.min(w,h)*.8})});
+ em(1350,()=>{c.palco.querySelector('.cn-flash').classList.add('pisca');navigator.vibrate?.(40);if(c.p)c.p.alvo={alpha:.22,esc:1.3};c.palco.querySelector('.cn-e1').classList.add('on');contar(c.palco.querySelectorAll('.cn-stats b'),1000)});
+ em(5600,()=>cineFim())}
+
 async function boot(){
  if(EQ){
   let p=null;try{p=await PONTE.painel()}catch(e){}
   if(!p){document.getElementById('main').innerHTML='<p>Não foi possível abrir o torneio. Recarregue a página.</p>';return}
-  PSTR=JSON.stringify({...p,agora:0});eqAplicar(p);eqHeader();render();
+  PSTR=JSON.stringify({...p,agora:0});eqAplicar(p);eqHeader();render();cineEquipe(p.torneio);
   PONTE.ouvir?.(a=>{if(a==='atualizou')eqAtualizar()});
   setInterval(eqAtualizar,6000);setInterval(eqTimer,250);return}
  if(FAC){
   syncMsg('Carregando…');
   try{const e=await PONTE.carregar();S=e&&e.cfg?e:fresh();norm()}
   catch(e){syncMsg('Sem conexão',true);document.getElementById('main').innerHTML='<h1 style="margin:28px 0 12px">Não foi possível abrir o torneio</h1><p class="mut">Verifique a internet e tente de novo. Nada foi alterado.</p><button class="btn pri" onclick="location.reload()">Tentar de novo</button>';return}
-  facHeader();tmReset();render();carregarCodigos();
+  facHeader();tmReset();render();carregarCodigos();if(S.k===0&&!cineVisto())cinePortao();
   PONTE.ouvir?.(a=>{if(a==='enviou')puxarDecisoes()});
   setInterval(puxarDecisoes,6000);return}
  render();

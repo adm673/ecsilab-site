@@ -16,7 +16,7 @@ import {
 export const Route = createFileRoute("/simulador")({
   head: () => ({
     meta: [
-      { title: "Simulador | Torneio de Decisões Écsilab" },
+      { title: "DECISION LAB | Simulador Écsilab" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -71,7 +71,7 @@ function AreaSimulador() {
     return (
       <Login
         rotulo="Simulador"
-        titulo="Torneio de Decisões"
+        titulo="DECISION LAB"
         descricao="Entre com o acesso enviado pela Écsilab para abrir o simulador."
         poeira={false}
       />
@@ -143,7 +143,8 @@ function Torneios({ html }: { html: string }) {
     return (
       <iframe
         key={aberto.id}
-        title={`Torneio de Decisões · ${aberto.nome}`}
+        title={`DECISION LAB · ${aberto.nome}`}
+        allow="fullscreen"
         srcDoc={html}
         className="fixed inset-0 h-full w-full border-0"
       />

@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Tela } from "@/components/portal-acesso";
 import { criarPonteEquipe } from "@/lib/torneio";
 
-// Área das equipes do Torneio de Decisões: entra com o código que o facilitador passou.
+// Área das equipes do DECISION LAB: entra com o código que o facilitador passou.
 // Não há conta: o código identifica a equipe e só libera o que ela pode ver.
 
 const CHAVE = "ecsilab-torneio-codigo";
@@ -12,7 +12,7 @@ const CHAVE = "ecsilab-torneio-codigo";
 export const Route = createFileRoute("/torneio")({
   head: () => ({
     meta: [
-      { title: "Torneio de Decisões | Área da equipe Écsilab" },
+      { title: "DECISION LAB | Área da equipe Écsilab" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -94,7 +94,7 @@ function AreaEquipe() {
   if (estado.tipo === "codigo") return <Entrada erro={estado.erro} entrar={abrir} />;
   return (
     <iframe
-      title="Torneio de Decisões · área da equipe"
+      title="DECISION LAB · área da equipe"
       srcDoc={estado.html}
       className="fixed inset-0 h-full w-full border-0"
     />
@@ -121,7 +121,7 @@ function Entrada({ erro, entrar }: { erro?: string | undefined; entrar: (c: stri
       <p className="mt-2 text-xs font-semibold uppercase tracking-[0.22em] text-accent">
         Área da equipe
       </p>
-      <h1 className="mt-2 text-3xl font-bold">Torneio de Decisões</h1>
+      <h1 className="mt-2 text-3xl font-bold">DECISION LAB</h1>
       <p className="mt-2 text-paper/70">Digite o código da sua equipe, passado pelo facilitador.</p>
       <form onSubmit={enviar} className="mt-8 space-y-4 text-left">
         <label className="block text-sm">
