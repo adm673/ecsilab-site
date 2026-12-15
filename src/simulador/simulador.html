@@ -1207,7 +1207,7 @@ function cineTelao(){
   <div class="cn-cena cn-c2">${ros}${stats}</div>
   <div class="cn-cena cn-c3"><div class="cn-final">QUE COMECEM<br><span>AS DECISÕES</span></div></div><div class="cn-wipe"></div>`;
  const q=s=>c.palco.querySelector(s),on=(s,cl='on')=>q(s)?.classList.add(cl);
- SOM.grave(0,18);SOM.bumbo(.05,.9);SOM.sopro(0,.5,.22);
+ SOM.grave(0,20);SOM.bumbo(.05,.9);SOM.sopro(0,.5,.22);
  em(30,()=>on('.cn-linha'));em(750,()=>on('.cn-linha','fora'));
  partes().then(pt=>{if(CINE===c&&pt)c.p=poeira(c.el.querySelector('.cn-cv'),pt,{n:2400,dur:1.8,atraso:.65,cx:w=>w/2,cy:(w,h)=>h/2,tam:(w,h)=>Math.min(w,h)*.62})});
  SOM.subida(.7,2.1);
@@ -1218,7 +1218,7 @@ function cineTelao(){
  em(tRos,()=>{on('.cn-c1','sobe');on('.cn-c2');T.forEach((t,i)=>{SOM.sopro(i*pas/1000,.32,.2,500,2600);if(t.bot==='hell')SOM.bumbo(i*pas/1000+.08,.75,70,28,.9)})});
  const tSt=tRos+n*pas+1100;
  em(tSt,()=>{on('.cn-stats');contar(c.palco.querySelectorAll('.cn-stats b'),1400);[0,1,2,3].forEach(j=>SOM.tique(j*.35,.14,900));SOM.impacto(1.35,.55)});
- const tFin=tSt+5000;
+ const tFin=tSt+7000;
  em(tFin,()=>{q('.cn-c1').classList.remove('on');q('.cn-c2').classList.remove('on');if(c.p)c.p.alvo={esc:1.4,ey:0,alpha:0};on('.cn-c3');SOM.impacto(0,1);c.el.classList.add('cn-treme')});
  em(tFin+420,()=>c.el.classList.remove('cn-treme'));
  em(tFin+2300,()=>{on('.cn-wipe');SOM.sopro(0,.7,.4,200,5000)});
