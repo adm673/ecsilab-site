@@ -92,6 +92,10 @@ svg text{font-family:Inter,system-ui,sans-serif;font-size:14px;paint-order:strok
 .bar{height:14px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0;background:rgba(255,255,255,.5);transition:width .6s ease}
 .bar.c i{background:var(--y);box-shadow:0 0 12px var(--y)}
+.csts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.cst{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:rgba(255,255,255,.04);border-left:4px solid rgba(255,255,255,.18)}
+.cst.on{border-left-color:var(--bc);background:rgba(255,255,255,.08)}.cst.fim{border-left-color:var(--red)}
+.cst .ci{flex:none;width:28px;text-align:center;font-size:22px;line-height:1.2}.cst small{color:var(--mut)}.cst p{margin:4px 0 0;font-size:14px;color:var(--mut)}.cst.on p b{color:var(--grn)}.cst.fim p b{color:var(--red)}
 .tag.bot{background:#2a2d33;color:#cfe3ff;font-size:12px;margin-left:6px;vertical-align:middle}
 .eqcfg{display:grid;grid-template-columns:46px minmax(0,1fr) minmax(0,1fr);gap:6px 8px;align-items:center;margin:10px 0 14px}
 .eqcfg .emb{grid-row:span 2}.eqcfg input{grid-column:span 2}
@@ -559,9 +563,10 @@ function vDecisoes(){
  <label class="f" for="${t.id}-regra"><span>Liberação de trabalho<small>como a operação aceita pedidos</small></span><select id="${t.id}-regra" data-f="regra"><option value="empurrar"${d.regra==='empurrar'?' selected':''}>Empurrar tudo</option><option value="ritmo"${d.regra==='ritmo'?' selected':''}>No ritmo do gargalo</option></select></label>
  <p class="note" style="margin:10px 0 4px">Serviços pagos com o caixa (trimestres de contrato)</p><div class="chk">${EXTRAS.map(f=>`<label>${esc(nomeServ(f))} <select data-f="${f}"${trav(t.id,f)?' disabled title="Contrato em andamento"':''} style="width:auto">${Array.from({length:MAXN(f)+1},(_,n)=>`<option value="${n}"${Number(d[f]||0)===n?' selected':''}>${n===0?'não':n===1?(f==='anal'?'sim':'1'):n+' (−'+pct(DESC[n])+')'}</option>`).join('')}</select>${trav(t.id,f)?' <small>em contrato</small>':''}</label>`).join('')}</div>${(()=>{const dd={...d},fora=normServ(t.id,dd);return fora.length?`<p class="note" style="color:var(--red);margin:6px 0 0">Caixa não cobre ${fora.map(nomeServ).join(', ')}: fica de fora ao processar.</p>`:''})()}</div>`}).join('')}</div>`}
 
+const dreRows=()=>[['Cenário',(r,j)=>esc(scenOf(j).nome)],['Especialistas',r=>r.esp??''],['Vendedores',r=>r.vend??''],['Assistentes',r=>r.assist??''],['Capacidade de vendas',r=>nf(r.capVendas)],['Capacidade de entrega',r=>nf(r.capEsp)],['Desdobramento',(r,j)=>{const d=desdOf(j);return d?(d.tipo==='up'?'Melhora':'Piora'):'Nenhum'}],...(S.cfg.modo==='competitivo'?[['Fatia do mercado',r=>r.share!=null?pct(r.share):'']]:[]),['Demanda qualificada',r=>nf(r.leads)],['Vendas',r=>nf(r.vendas)],['Entregues',r=>nf(r.entregues)],['Terceirizados',r=>nf(r.tercU)],['Cancelados',r=>nf(r.cancel)],['Fila no fim',r=>nf(r.fila)],['Restrição',r=>ETAPA[r.restr]],['Tecnologia no trimestre',r=>r.tecUso!=null?nf(r.tecUso):''],['Oportunidades perdidas',r=>nf(r.boomPerdido||0)],['Receita',r=>rs(r.bruta??r.receita)],['Impostos',r=>rs(-(r.imposto||0))],['Custo terceirização',r=>rs(-r.cTerc)],['Ganho (T)',r=>rs(r.ganho)],['Juros',r=>rs(-(r.juros||0))],['Consultorias e análise',r=>rs(-(r.cCons||0))],['Imposto economizado',r=>rs(r.impEcon||0)],['Despesa operacional (DO)',r=>rs(-r.desp)],['Lucro (T − DO)',r=>`<b class="${r.lucro<0?'neg':''}">${rs(r.lucro)}</b>`],['Reputação',r=>nf(r.rep)],['Retrabalho seguinte',r=>pct(r.rew)]];
 function detail(id){
  const i=S.cfg.teams.findIndex(t=>t.id===id),t=S.cfg.teams[i],h=H(id).slice(0,S.k);
- const rows=[['Cenário',(r,j)=>esc(scenOf(j).nome)],['Especialistas',r=>r.esp??''],['Vendedores',r=>r.vend??''],['Assistentes',r=>r.assist??''],['Capacidade de vendas',r=>nf(r.capVendas)],['Capacidade de entrega',r=>nf(r.capEsp)],['Desdobramento',(r,j)=>{const d=desdOf(j);return d?(d.tipo==='up'?'Melhora':'Piora'):'Nenhum'}],...(S.cfg.modo==='competitivo'?[['Fatia do mercado',r=>r.share!=null?pct(r.share):'']]:[]),['Demanda qualificada',r=>nf(r.leads)],['Vendas',r=>nf(r.vendas)],['Entregues',r=>nf(r.entregues)],['Terceirizados',r=>nf(r.tercU)],['Cancelados',r=>nf(r.cancel)],['Fila no fim',r=>nf(r.fila)],['Restrição',r=>ETAPA[r.restr]],['Tecnologia no trimestre',r=>r.tecUso!=null?nf(r.tecUso):''],['Oportunidades perdidas',r=>nf(r.boomPerdido||0)],['Receita',r=>rs(r.bruta??r.receita)],['Impostos',r=>rs(-(r.imposto||0))],['Custo terceirização',r=>rs(-r.cTerc)],['Ganho (T)',r=>rs(r.ganho)],['Juros',r=>rs(-(r.juros||0))],['Consultorias e análise',r=>rs(-(r.cCons||0))],['Imposto economizado',r=>rs(r.impEcon||0)],['Despesa operacional (DO)',r=>rs(-r.desp)],['Lucro (T − DO)',r=>`<b class="${r.lucro<0?'neg':''}">${rs(r.lucro)}</b>`],['Reputação',r=>nf(r.rep)],['Retrabalho seguinte',r=>pct(r.rew)]];
+ const rows=dreRows();
  const d=document.getElementById('dlg');
  d.innerHTML=`<div class="th">${emb(t,i,52)}<h2 style="margin:0">${esc(t.nome)}</h2></div>${h.length?`<div class="scroll"><table><thead><tr><th></th>${h.map((_,j)=>`<th class="r">T${j+1}</th>`).join('')}</tr></thead><tbody>${rows.map(([l,f])=>`<tr><td>${l}</td>${h.map((x,j)=>`<td class="r num">${f(x.r,j)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="mut">Nenhum trimestre processado ainda.</p>'}
  <p class="note">Valores em R$ mil por trimestre, quantidades em projetos. Ganho = receita líquida de impostos menos custo totalmente variável (terceirização), como na contabilidade de ganhos da TOC. Juros entram na despesa quando o caixa está negativo. Tecnologia no trimestre = índice do início do trimestre mais metade do efeito do investimento feito nele; é esse número que é comparado com o mínimo exigido pelas oportunidades.</p><button class="btn pri" id="close">Fechar</button>`;
@@ -899,6 +904,7 @@ main.addEventListener('click',e=>{const id=e.target.id;
  else if(id==='voltarCfg')setView('config');
  else if(id==='reabrir'){S.envFechado=false;save();render()}
  else if(id==='imprimir')window.print();
+ else if(id==='baixarPdf')baixarPdf(e.target.dataset.eq||S.eq);
  else if(id==='toFinal'){S.finalId=null;setView('final')}
  else if(id==='verFinal')setView('final');
  else if(e.target.dataset.fin!==undefined){S.finalId=e.target.dataset.fin||null;S.view='final';save();render();window.scrollTo(0,0)}
@@ -1008,11 +1014,11 @@ function relFinal(id){
  <h3>Lições para levar</h3><ul class="rep"><li><i style="background:var(--y)"></i>${ac.filter(Boolean).length>=Math.ceil(ac.length/2)?'A equipe olhou para a restrição na maior parte do tempo: é esse hábito que sustenta o resultado.':'Na maior parte dos trimestres as decisões não atacaram a restrição. Antes de cada decisão, pergunte: isso aumenta o que passa pela etapa mais estreita?'}</li>${vs[0]?`<li><i style="background:var(--y)"></i>O viés mais frequente foi ${esc(vs[0].n.toLowerCase())}. ${esc(VDESC[vs[0].n]||'')} Vale combinar na equipe um sinal para identificá-lo nas decisões reais.</li>`:''}<li><i style="background:var(--y)"></i>${fim.lucroAc>=0?`A empresa terminou com lucro acumulado de ${rs(fim.lucroAc)}.`:`A empresa terminou com prejuízo acumulado de ${rs(fim.lucroAc)}: o custo da estrutura passou do ganho que a restrição deixou entrar.`}</li></ul></div>`}
 function vFinalEq(){
  if(S.k<R())return `<h1 style="margin:28px 0 12px">Relatório final</h1><p class="mut">Fica pronto quando o último trimestre for processado.</p>`;
- return `<div class="hero noprint"><div><span class="eyebrow">Fim de jogo</span><h1>Relatório final da sua empresa</h1><p class="mut" style="margin:10px 0 0">Para guardar: use Imprimir e escolha "Salvar como PDF".</p></div><div class="bar2"><button class="btn pri" id="imprimir">Imprimir ou salvar PDF</button></div></div><div class="papel">${relFinal(S.eq)}</div>`}
+ return `<div class="hero noprint"><div><span class="eyebrow">Fim de jogo</span><h1>Relatório final da sua empresa</h1><p class="mut" style="margin:10px 0 0">Para guardar: baixe o PDF com o relatório final, o DRE de todos os trimestres e os relatórios e análises que a equipe recebeu.</p></div><div class="bar2">${botaoPdf(S.eq)}<button class="btn" id="imprimir">Imprimir</button></div></div><div class="papel">${relFinal(S.eq)}</div>`}
 function vFinalFac(){
  if(S.k===0)return `<h1 style="margin:28px 0 12px">Relatórios finais</h1><p class="mut">Aparecem depois do primeiro trimestre.</p>`;
  const ids=S.finalId?[S.finalId]:S.cfg.teams.map(t=>t.id);
- return `<div class="hero noprint"><div><span class="eyebrow">${S.k>=R()?'Fim de jogo':'Parcial até o T'+S.k}</span><h1>Relatórios finais</h1><p class="mut" style="margin:10px 0 0">Um por equipe, uma página cada na impressão. Use "Salvar como PDF" para enviar depois do workshop.</p></div><div class="bar2"><button class="btn sm${S.finalId?'':' pri'}" data-fin="">Todas</button>${S.cfg.teams.map((t,i)=>`<button class="btn sm${S.finalId===t.id?' pri':''}" data-fin="${t.id}">${esc(t.nome)}</button>`).join('')}<button class="btn pri" id="imprimir">Imprimir ou salvar PDF</button></div></div><div class="papel">${ids.map(relFinal).join('')}</div>`}
+ return `<div class="hero noprint"><div><span class="eyebrow">${S.k>=R()?'Fim de jogo':'Parcial até o T'+S.k}</span><h1>Relatórios finais</h1><p class="mut" style="margin:10px 0 0">Um por equipe, uma página cada na impressão. Use "Salvar como PDF" para enviar depois do workshop.</p></div><div class="bar2"><button class="btn sm${S.finalId?'':' pri'}" data-fin="">Todas</button>${S.cfg.teams.map((t,i)=>`<button class="btn sm${S.finalId===t.id?' pri':''}" data-fin="${t.id}">${esc(t.nome)}</button>`).join('')}${S.finalId?botaoPdf(S.finalId,false):''}<button class="btn pri" id="imprimir">Imprimir ou salvar PDF</button></div></div><div class="papel">${ids.map(relFinal).join('')}</div>`}
 function vFechamento(){
  const k=S.k;if(k===0)return `<h1 style="margin:28px 0 12px">Painel de fechamento</h1><p class="mut">Aparece depois do primeiro trimestre processado. Use para conduzir a conversa final com a turma.</p>`;
  const T=S.cfg.teams,rk=ranking(),ids=T.map(t=>t.id),vs=resumoVieses(ids);
@@ -1067,7 +1073,7 @@ function eqHeader(){
 }
 function vEmpresaEq(){
  const k=S.k,id=S.eq,h=H(id);
- const agora=k>0&&h[k-1]?`<div class="hud" style="margin-bottom:20px;box-shadow:inset 0 0 0 2px var(--y)"><h2>Sua empresa agora, depois do trimestre ${k}</h2>${quadro(id,k-1)}<p class="note" style="margin:0">Tecnologia ${nf(h[k-1].s.tec??30)} · reputação ${nf(h[k-1].s.rep)} · lucro acumulado ${rs(h[k-1].s.lucroAc)}. Só a sua equipe vê estes números.</p></div>`:'';
+ const agora=k>0&&h[k-1]?`<div class="hud" style="margin-bottom:20px;box-shadow:inset 0 0 0 2px var(--y)"><h2>Sua empresa agora, depois do trimestre ${k}</h2>${quadro(id,k-1)}<p class="note" style="margin:0">Tecnologia ${nf(h[k-1].s.tec??30)} · reputação ${nf(h[k-1].s.rep)} · lucro acumulado ${rs(h[k-1].s.lucroAc)}. Só a sua equipe vê estes números.</p>${consultoriasAgora(id,k)}</div>`:'';
  return vEmpresa(agora)}
 function vPlacar(){
  const k=S.k,done=k>=R(),rk=ranking(),pos=rk.findIndex(x=>x.t.id===S.eq),me=rk[pos],cur=done?null:scenOf(k);
@@ -1078,7 +1084,7 @@ function vPlacar(){
  const podeDecidir=!done&&!S.aguardando&&!S.envFechado&&S.aberto===k;
  return `<div class="hero"><div><span class="eyebrow">${done?'Fim de jogo · '+fmt():`Trimestre ${k+1} de ${R()} · ${fmt()}`}</span>
  <h1>${done?`<span class="y">${esc(rk[0].t.nome)}</span> venceu o torneio`:k===0?`Boa sorte, <span class="y">${esc(me.t.nome)}</span>`:`Sua empresa está em <span class="y">${pos+1}º lugar</span>`}</h1></div>
- <div class="bar2">${podeDecidir?`<button class="btn pri big" id="go">${S.enviada?'Rever decisões':'Tomar decisões'}</button>`:''}${done?'<button class="btn pri big" id="verFinal">Relatório final da sua empresa</button>':''}</div></div>
+ <div class="bar2">${podeDecidir?`<button class="btn pri big" id="go">${S.enviada?'Rever decisões':'Tomar decisões'}</button>`:''}${done?'<button class="btn pri big" id="verFinal">Relatório final da sua empresa</button>'+botaoPdf(S.eq,false):''}</div></div>
  ${pod}${done||S.aguardando?'':faixaEnvios(S.enviaram||[])}<div class="grid2"><div>${k>0?desdCard(k-1):''}${mission}
  <div class="hud"><h2>Placar</h2>${board(rk,k)}<p class="note" style="margin:0">Você vê o resultado de todas as empresas. Capacidades e decisões são só da sua. Toque na sua empresa para ver o DRE.</p></div></div>
  <div class="hud"><h2>Lucro acumulado</h2><div class="fig"><svg id="chart" role="img" aria-label="Lucro acumulado de cada equipe por trimestre"></svg></div></div></div>
@@ -1117,7 +1123,7 @@ function vRelEq(){
  let j=S.relQ??k-1;if(j>k-1)j=k-1;
  const id=S.eq,i=meuIdx(),t=S.cfg.teams[i],x=H(id)[j];if(!x)return '';
  const pos=ranking(j+1).findIndex(y=>y.t.id===id);
- return `${k>=R()?'<div class="hud" style="margin:20px 0;box-shadow:inset 0 0 0 2px var(--y);display:flex;gap:14px;align-items:center;flex-wrap:wrap"><b>O torneio acabou. O relatório final da sua empresa está pronto.</b><button class="btn pri" id="verFinal">Abrir relatório final</button></div>':''}<div class="hero"><div><span class="eyebrow">Trimestre ${j+1} · ${esc(scenOf(j).nome)}</span><h1>Relatório da sua empresa</h1><p class="mut" style="margin:10px 0 0;max-width:66ch">O que cada decisão causou, e por que a empresa ganhou ou perdeu.</p></div>
+ return `${k>=R()?'<div class="hud" style="margin:20px 0;box-shadow:inset 0 0 0 2px var(--y);display:flex;gap:14px;align-items:center;flex-wrap:wrap"><b>O torneio acabou. O relatório final da sua empresa está pronto.</b><button class="btn pri" id="verFinal">Abrir relatório final</button>'+botaoPdf(S.eq,false)+'</div>':''}<div class="hero"><div><span class="eyebrow">Trimestre ${j+1} · ${esc(scenOf(j).nome)}</span><h1>Relatório da sua empresa</h1><p class="mut" style="margin:10px 0 0;max-width:66ch">O que cada decisão causou, e por que a empresa ganhou ou perdeu.</p></div>
  <div class="bar2">${Array.from({length:k},(_,q)=>`<button class="btn sm${q===j?' pri':''}" data-rq="${q}">T${q+1}</button>`).join('')}</div></div>
  <div class="hud" style="max-width:820px"><div class="th">${emb(t,i,52)}<div><h3>${esc(t.nome)}</h3><span class="note">${pos+1}º lugar após o T${j+1}</span></div></div>
  <div class="stats"><div class="stat"><b class="num ${x.r.lucro<0?'neg':''}">${rs(x.r.lucro)}</b><span>lucro no trimestre</span></div><div class="stat"><b class="num">${nf(x.s.tec??30)}</b><span>tecnologia</span></div><div class="stat"><b class="num">${nf(x.s.rep)}</b><span>reputação</span></div></div>
@@ -1233,6 +1239,82 @@ function cineEquipe(tid){
  partes().then(pt=>{if(CINE===c&&pt)c.p=poeira(c.el.querySelector('.cn-cv'),pt,{n:1100,dur:1,atraso:.1,cx:w=>w/2,cy:(w,h)=>h*.4,tam:(w,h)=>Math.min(w,h)*.8})});
  em(1350,()=>{c.palco.querySelector('.cn-flash').classList.add('pisca');navigator.vibrate?.(40);if(c.p)c.p.alvo={alpha:.22,esc:1.3};c.palco.querySelector('.cn-e1').classList.add('on');contar(c.palco.querySelectorAll('.cn-stats b'),1000)});
  em(5600,()=>cineFim())}
+
+/* ---------- consultorias na tela Sua empresa ---------- */
+// Mostra, depois de cada trimestre, quais consultorias seguem ativas no próximo e até quando vai cada contrato.
+function consultoriasAgora(id,k){
+ const x=H(id)[k-1];if(!x)return '';const done=k>=R(),cont=x.s.cont||{};
+ const linhas=EXTRAS.map(f=>{const c=CONS[f],tinha=(x.d[f]||0)>0,falta=cont[f]||0;let st,cl='';
+  if(f==='anal'){st=tinha?`Comprada no T${k}.${done?'':` Vale só para aquele trimestre: para ter a análise do T${k+1}, compre de novo em Decisões.`}`:done?'Não comprada no último trimestre.':`Não comprada. Pode comprar junto com as decisões do T${k+1}.`;if(tinha)cl='on'}
+  else if(falta>0){cl='on';st=done?`Contrato de ${x.d[f]} trimestres, interrompido pelo fim do torneio.`:`<b>Ativa no T${k+1}.</b> Pacote de ${x.d[f]} trimestres: ${falta===1?'o T'+(k+1)+' é o último do contrato':'segue até o T'+(k+falta)}. ${rs(precoServ(f,x.d[f]))} por trimestre, debitados do caixa.`}
+  else if(tinha){cl='fim';st=done?`Contratada até o T${k}.`:`<b>Não está ativa no T${k+1}:</b> o contrato terminou no T${k}. Para continuar, contrate de novo em Decisões.`}
+  else st=done?'Não contratada.':`Não contratada para o T${k+1}.`;
+  return `<div class="cst ${cl}" style="--bc:${c.cor}"><span class="ci">${c.ic}</span><div><b>${esc(nomeServ(f))}</b> <small>${esc(c.area)}</small><p>${st}</p></div></div>`}).join('');
+ return `<h3 style="margin:18px 0 8px">${done?'Consultorias no fim do torneio':`Consultorias no trimestre ${k+1}`}</h3><div class="csts">${linhas}</div>`}
+
+/* ---------- PDF da equipe: relatório final, DRE e relatórios de cada trimestre ---------- */
+// jsPDF e o plugin de tabelas ficam no próprio site (/vendor) e só carregam quando alguém pede o PDF.
+const VENDOR='/vendor/';
+let PDFLIB=null;
+const carregarScript=src=>new Promise((ok,erro)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>erro(new Error(src));document.head.appendChild(s)});
+const libPdf=()=>PDFLIB||(PDFLIB=carregarScript(VENDOR+'jspdf-4.2.1.umd.min.js').then(()=>carregarScript(VENDOR+'jspdf-autotable-5.0.9.min.js')).then(()=>window.jspdf.jsPDF).catch(e=>{PDFLIB=null;throw e}));
+// a fonte padrão do PDF só tem os caracteres do Windows-1252: troca ou tira o resto
+const CP1252='€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
+const pdfTxt=t=>String(t??'').replace('✓ a equipe mexeu','"sim": a equipe mexeu').replace('✗ não mexeu','"não": não mexeu').replace(/[−‒]/g,'-').replace(/✓/g,'sim').replace(/✗/g,'não').replace(/≈/g,'~').replace(/[  ]/g,' ').replace(/[\s\S]/gu,c=>c.charCodeAt(0)<=255||CP1252.includes(c)?c:'').replace(/[ \t]+/g,' ').trim();
+const semTags=s=>{const d=document.createElement('div');d.innerHTML=String(s);return d.textContent};
+async function baixarPdf(id){
+ const b=document.getElementById('baixarPdf'),m=document.getElementById('msgPdf'),rot=b?.textContent;
+ if(b){b.disabled=true;b.textContent='Gerando o PDF…'}if(m)m.textContent='';
+ try{
+  const jsPDF=await libPdf(),doc=new jsPDF({unit:'pt',format:'a4'});
+  const W=doc.internal.pageSize.getWidth(),Hp=doc.internal.pageSize.getHeight(),M=44,LW=W-2*M;let y=M;
+  const i=S.cfg.teams.findIndex(t=>t.id===id),t=S.cfg.teams[i],h=H(id).slice(0,S.k);
+  const novaPag=()=>{doc.addPage();y=M},espaco=n=>{if(y+n>Hp-M)novaPag()};
+  const txt=(s,o={})=>{const sz=o.sz||10,lh=sz*1.35,ind=o.ind||0;doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(sz);doc.setTextColor(...(o.cor||[25,25,28]));
+   for(const l of doc.splitTextToSize(pdfTxt(s),LW-ind)){espaco(lh);doc.text(l,M+ind,y+sz*.9);y+=lh}y+=o.dep??4};
+  const titulo=(s,nivel=1)=>{espaco(nivel===1?70:40);if(nivel===1){y+=6;doc.setFillColor(253,202,10);doc.rect(M,y,4,17,'F');txt(s,{sz:16,b:true,ind:12,dep:8})}else{y+=6;txt(s,{sz:12,b:true,dep:4})}};
+  const item=(s,cor)=>{const ini=y;espaco(14);doc.setFillColor(...(cor||[150,150,155]));doc.circle(M+4,y+5.5,2.3,'F');txt(s,{ind:13,dep:3});if(y<ini)y=y};
+  const tabela=(head,body,o={})=>{doc.autoTable({startY:y,head:head?[head.map(pdfTxt)]:undefined,body:body.map(r=>r.map(pdfTxt)),margin:{left:M,right:M,top:M,bottom:M},theme:'grid',
+   styles:{font:'helvetica',fontSize:o.sz||8.5,cellPadding:3.5,lineColor:[222,222,222],lineWidth:.5,textColor:[25,25,28]},headStyles:{fillColor:[11,11,12],textColor:[253,202,10],fontStyle:'bold'},alternateRowStyles:{fillColor:[247,247,247]},columnStyles:o.col||{}});y=doc.lastAutoTable.finalY+12};
+  const COR={'var(--grn)':[34,160,90],'var(--red)':[220,60,50],'var(--y)':[200,150,0]};
+  const anda=el=>{for(const n of el.childNodes){
+   if(n.nodeType===3){if(n.textContent.trim())txt(n.textContent);continue}
+   if(n.nodeType!==1)continue;const tg=n.tagName,cl=n.classList;
+   if(cl.contains('emb')||cl.contains('noprint')||tg==='BUTTON')continue;
+   if(/^H[1-4]$/.test(tg))titulo(n.textContent,2);
+   else if(tg==='P')txt(n.textContent,cl.contains('note')?{sz:8.5,cor:[110,110,115]}:{});
+   else if(tg==='UL'){for(const li of n.querySelectorAll(':scope>li'))item(li.textContent,COR[li.querySelector('i')?.style.background||'']);y+=2}
+   else if(tg==='TABLE'){const rows=[...n.rows].map(r=>[...r.cells].map(c=>c.textContent));tabela(n.tHead?rows.shift():null,rows)}
+   else if(cl.contains('stats'))tabela(null,[...n.querySelectorAll('.stat')].map(s=>[s.querySelector('span')?.textContent||'',s.querySelector('b')?.textContent||'']),{col:{1:{fontStyle:'bold',halign:'right'}}});
+   else if(cl.contains('vies')||cl.contains('ok')){const bb=n.querySelector('b');if(bb){txt(bb.textContent,{b:true,dep:1});bb.remove()}txt(n.textContent,{dep:8})}
+   else if(cl.contains('eyebrow'))txt(n.textContent,{sz:8,cor:[130,130,135],dep:2});
+   else anda(n)}};
+  const html=s=>anda(new DOMParser().parseFromString('<div>'+s+'</div>','text/html').body.firstChild);
+  // capa
+  doc.setFillColor(11,11,12);doc.rect(0,0,W,124,'F');doc.setFont('helvetica','bold');doc.setFontSize(28);doc.setTextColor(255,255,255);doc.text('DECISION',M,60);
+  doc.setTextColor(253,202,10);doc.text('LAB',M+doc.getTextWidth('DECISION '),60);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(200,200,205);doc.text(pdfTxt('Écsilab · relatório da equipe no torneio'),M,82);
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(255,255,255);doc.text(pdfTxt(t.nome),M,108);
+  y=150;txt(`Gerado em ${new Date().toLocaleDateString('pt-BR')}. Valores em R$ mil por trimestre; quantidades em projetos. Contém o relatório final, o DRE de todos os trimestres e, para cada trimestre, as decisões, o relatório e a análise crítica (quando comprada).`,{sz:8.5,cor:[110,110,115],dep:10});
+  titulo('Relatório final');html(relFinal(id));
+  novaPag();titulo('DRE trimestre a trimestre');
+  tabela(['',...h.map((_,j)=>'T'+(j+1))],dreRows().map(([l,f])=>[l,...h.map((x,j)=>semTags(f(x.r,j)))]),{col:{0:{fontStyle:'bold'}}});
+  for(const [j,x] of h.entries()){
+   novaPag();const sc=scenOf(j),dd=desdOf(j),d={...DEC0,...x.d};titulo(`Trimestre ${j+1} · ${sc.nome}`);
+   txt(sc.txt,{cor:[90,90,95]});if(dd)txt(`Desdobramento (${dd.tipo==='up'?'melhora':'piora'}): ${dd.nome}. ${dd.txt}`,{cor:[90,90,95]});
+   titulo('Decisões da equipe',2);
+   tabela(['Decisão','Valor'],[...FIELDS.map(([f,l,u])=>[l,f==='preco'?'R$ '+nf(d[f],1)+' mil':u==='R$ mil'?rs(d[f]||0):nf(d[f]||0)+' '+u]),['Liberação de trabalho',d.regra==='ritmo'?'No ritmo do gargalo':'Empurrar tudo'],
+    ['Serviços contratados',EXTRAS.filter(f=>d[f]>0).map(f=>nomeServ(f)+(f!=='anal'&&d[f]>1?` (pacote de ${d[f]} trimestres)`:'')).join(', ')||'Nenhum']],{col:{1:{halign:'right'}}});
+   titulo('Resultado',2);tabela(null,[['Lucro do trimestre',rs(x.r.lucro)],['Lucro acumulado',rs(x.s.lucroAc)],['Caixa no fim do trimestre',rs(x.s.caixa)],['Reputação',nf(x.s.rep)],['Restrição',ETAPA[x.r.restr]]],{col:{1:{fontStyle:'bold',halign:'right'}}});
+   titulo('Relatório do trimestre',2);for(const o of relatorio(id,j))item(o.txt,{bom:[34,160,90],ruim:[220,60,50],dica:[200,150,0]}[o.t]);
+   if(x.d.anal){titulo('Análise crítica Écsilab',2);html(analise(id,j))}}
+  const n=doc.getNumberOfPages();
+  for(let p=1;p<=n;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(140,140,145);doc.text(pdfTxt(`DECISION LAB · ${t.nome}`),M,Hp-22);doc.text(`${p} / ${n}`,W-M,Hp-22,{align:'right'})}
+  doc.save(`DECISION-LAB-${pdfTxt(t.nome).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-')}.pdf`);
+  if(m)m.textContent='PDF baixado.';
+ }catch(e){if(m)m.textContent='Não foi possível gerar o PDF. Verifique a internet e tente de novo.'}
+ finally{if(b){b.disabled=false;b.textContent=rot}}}
+const botaoPdf=(id,pri=true)=>`<button class="btn${pri?' pri':''}" id="baixarPdf" data-eq="${esc(id)}">Baixar PDF: DRE e relatórios</button><span class="note" id="msgPdf" aria-live="polite"></span>`;
 
 async function boot(){
  if(EQ){
