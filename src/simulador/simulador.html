@@ -46,6 +46,7 @@ h3{font-size:17px;margin:0;font-weight:800}
 .y{color:var(--y)}.mut{color:var(--mut)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 main{padding-block:22px 64px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:20px}
+.hero.hcol{grid-template-columns:minmax(0,1fr);align-items:start}.hero.hcol .bar2{justify-content:flex-start}
 .eyebrow{display:inline-block;font-family:"Chakra Petch",Inter,sans-serif;font-weight:700;color:#0b0b0c;background:var(--y);padding:3px 14px;margin-bottom:12px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
 .grid2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
 .hud{position:relative;background:linear-gradient(180deg,var(--card2),var(--card));padding:20px;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);box-shadow:inset 0 0 0 1px var(--line)}
@@ -517,7 +518,7 @@ function vTelao(){
  const pod=done?`<div class="podium">${[1,0,2].map(p=>rk[p]?`<div class="pd g${p+1}">${emb(rk[p].t,rk[p].i,p===0?96:72)}<b>${esc(rk[p].t.nome)}</b><span class="num ${rk[p].s.lucroAc<0?'neg':''}">${rs(rk[p].s.lucroAc)}</span><div class="blk">${p+1}</div></div>`:'<div></div>').join('')}</div>`:'';
  return `<div class="hero"><div><span class="eyebrow">${done?'Fim de jogo · '+fmt():`Trimestre ${k+1} de ${R()} · ${fmt()}`}</span>
  <h1>${done?`<span class="y">${esc(rk[0].t.nome)}</span> venceu o torneio`:k===0?'O resultado só cresce onde está a restrição':`Liderança: <span class="y">${esc(rk[0].t.nome)}</span>`}</h1></div>
- <div class="bar2">${done?'':`<button class="btn pri big" id="go">Lançar decisões</button>`}${k>0?`<button class="btn" id="undo">Desfazer trimestre ${k}</button><button class="btn" id="novo">Nova rodada</button>`:''}</div></div>
+ <div class="bar2">${done?'':`<button class="btn big" id="go">Lançar decisões</button><button class="btn pri big" id="run">Processar trimestre ${k+1}</button>`}${k>0?`<button class="btn" id="undo">Desfazer trimestre ${k}</button><button class="btn" id="novo">Nova rodada</button>`:''}</div></div>
  ${done&&R()<12?`<div class="hud" style="margin-bottom:20px;box-shadow:inset 0 0 0 2px var(--y)"><h2>E se o jogo continuasse?</h2><p class="mut" style="margin-top:-4px">Acrescente mais um trimestre para ver se as decisões se sustentam no prazo mais longo. As empresas seguem do ponto onde pararam.</p><div class="bar2"><select id="extraSc" aria-label="Cenário do novo trimestre" style="width:auto;max-width:100%">${SCEN.map(c=>`<option value="${c.id}"${c.id===(SCEN.find(x=>!S.cfg.scen.includes(x.id))||SCEN[0]).id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select><button class="btn pri" id="addQ">Adicionar novo trimestre</button></div></div>`:''}
  ${pod}${done?'':avisoFechado()+faixaEnvios(enviados())}<div class="grid2"><div>${k>0?desdCard(k-1):''}${mission}
  <div class="hud"><h2>Placar</h2>${board(rk,k)}<p class="note" style="margin:0">Toque numa empresa para ver o DRE e a evolução.</p></div></div>
@@ -1018,7 +1019,7 @@ function vFinalEq(){
 function vFinalFac(){
  if(S.k===0)return `<h1 style="margin:28px 0 12px">Relatórios finais</h1><p class="mut">Aparecem depois do primeiro trimestre.</p>`;
  const ids=S.finalId?[S.finalId]:S.cfg.teams.map(t=>t.id);
- return `<div class="hero noprint"><div><span class="eyebrow">${S.k>=R()?'Fim de jogo':'Parcial até o T'+S.k}</span><h1>Relatórios finais</h1><p class="mut" style="margin:10px 0 0">Um por equipe, uma página cada na impressão. Use "Salvar como PDF" para enviar depois do workshop.</p></div><div class="bar2"><button class="btn sm${S.finalId?'':' pri'}" data-fin="">Todas</button>${S.cfg.teams.map((t,i)=>`<button class="btn sm${S.finalId===t.id?' pri':''}" data-fin="${t.id}">${esc(t.nome)}</button>`).join('')}${S.finalId?botaoPdf(S.finalId,false):''}<button class="btn pri" id="imprimir">Imprimir ou salvar PDF</button></div></div><div class="papel">${ids.map(relFinal).join('')}</div>`}
+ return `<div class="hero hcol noprint"><div><span class="eyebrow">${S.k>=R()?'Fim de jogo':'Parcial até o T'+S.k}</span><h1>Relatórios finais</h1><p class="mut" style="margin:10px 0 0">Um por equipe, uma página cada na impressão. Use "Salvar como PDF" para enviar depois do workshop.</p></div><div class="bar2"><button class="btn sm${S.finalId?'':' pri'}" data-fin="">Todas</button>${S.cfg.teams.map((t,i)=>`<button class="btn sm${S.finalId===t.id?' pri':''}" data-fin="${t.id}">${esc(t.nome)}</button>`).join('')}${S.finalId?botaoPdf(S.finalId,false):''}<button class="btn pri" id="imprimir">Imprimir ou salvar PDF</button></div></div><div class="papel">${ids.map(relFinal).join('')}</div>`}
 function vFechamento(){
  const k=S.k;if(k===0)return `<h1 style="margin:28px 0 12px">Painel de fechamento</h1><p class="mut">Aparece depois do primeiro trimestre processado. Use para conduzir a conversa final com a turma.</p>`;
  const T=S.cfg.teams,rk=ranking(),ids=T.map(t=>t.id),vs=resumoVieses(ids);
