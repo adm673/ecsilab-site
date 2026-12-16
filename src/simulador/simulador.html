@@ -11,7 +11,7 @@
 <style>
 /* VOICE videogame corporativo: arena de torneio ao vivo no telão, energia de placar
    IDEA o HUD de um jogo de gestão: fases (trimestres), missão (cenário), placar, emblemas de clã
-   PICTURE o placar com emblemas de animais + a curva de lucro; no processamento, a fábrica de cada equipe funcionando
+   PICTURE o placar com fotos das empresas + a curva de lucro; no processamento, a fábrica de cada equipe funcionando
    COLOUR preto Écsilab #0b0b0c com grade, amarelo #fdca0a como energia, branco; verde e vermelho só para melhora/piora
    TYPE Chakra Petch 700 (display de jogo) + Inter
    LAYOUT HUD fixo no topo; telão: missão + placar à esquerda, gráfico à direita; celular empilha */
@@ -46,6 +46,7 @@ h3{font-size:17px;margin:0;font-weight:800}
 .y{color:var(--y)}.mut{color:var(--mut)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 main{padding-block:22px 64px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:20px}
+.hero.hcol{grid-template-columns:minmax(0,1fr);align-items:start}.hero.hcol .bar2{justify-content:flex-start}
 .eyebrow{display:inline-block;font-family:"Chakra Petch",Inter,sans-serif;font-weight:700;color:#0b0b0c;background:var(--y);padding:3px 14px;margin-bottom:12px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
 .grid2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
 .hud{position:relative;background:linear-gradient(180deg,var(--card2),var(--card));padding:20px;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);box-shadow:inset 0 0 0 1px var(--line)}
@@ -55,7 +56,7 @@ main{padding-block:22px 64px}
 .mission h2{margin:2px 0 6px}.mission p{margin:0;font-size:17px}
 .mission.hide{background:repeating-linear-gradient(135deg,#17171a 0 14px,#1d1d20 14px 28px);color:var(--ink);box-shadow:inset 0 0 0 2px var(--y)}
 .emb{display:inline-grid;place-items:center;flex:none;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);line-height:1}
-.emb i{font-style:normal}
+.emb img{width:calc(100% - 5px);height:calc(100% - 5px);object-fit:cover;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);display:block}
 .lb{display:grid;gap:8px;margin-bottom:10px}
 .lbr{display:grid;grid-template-columns:2.2em 46px minmax(0,1fr) auto;gap:12px;align-items:center;background:rgba(255,255,255,.035);padding:8px 12px 8px 8px;cursor:pointer;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);border:0;color:inherit;text-align:left;width:100%}
 .lbr:hover{background:rgba(255,255,255,.07)}
@@ -63,10 +64,10 @@ main{padding-block:22px 64px}
 .bans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:6px 0 20px}
 .ban{position:relative;overflow:hidden;padding:20px 18px 18px;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--bc) 30%,transparent),transparent 60%),linear-gradient(160deg,#1d1d21,#111113);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bc) 45%,transparent);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);display:flex;flex-direction:column;gap:8px}
 .ban.on{box-shadow:inset 0 0 0 3px var(--bc),0 0 28px color-mix(in srgb,var(--bc) 35%,transparent)}
-.ban .ic{font-size:30px;line-height:1}.ban .ar{font:700 12px "Chakra Petch",Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--bc)}
+.ban .ic{font-size:30px;line-height:1}.ban .lg{height:34px;width:auto;max-width:72%;object-fit:contain;object-position:left center;align-self:flex-start;margin-bottom:4px}.ban .ar{font:700 12px "Chakra Petch",Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--bc)}
 .ban h3{font:700 26px/1.05 "Chakra Petch",Inter,sans-serif;margin:0}.ban .sl{margin:0;font-weight:700;font-size:16px}
 .ban ul{margin:2px 0 0;padding-left:18px;font-size:14px;color:rgba(255,255,255,.82)}.ban ul li{margin:3px 0}
-.ban .pr{margin-top:auto;display:flex;align-items:baseline;gap:6px;padding-top:8px}.ban .pr b{white-space:nowrap;font:700 30px "Chakra Petch",Inter,sans-serif;color:var(--bc)}.ban .pr span{font-size:13px;color:var(--mut)}
+.ban .pr{margin-top:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding-top:8px}.ban .pr b{flex:none;white-space:nowrap;font:700 30px "Chakra Petch",Inter,sans-serif;color:var(--bc)}.ban .pr span{font-size:13px;color:var(--mut)}
 .ban button{font:700 16px "Chakra Petch",Inter,sans-serif;border:0;padding:11px 14px;background:var(--bc);color:#0b0b0c;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
 .ban.on button{background:transparent;color:var(--bc);box-shadow:inset 0 0 0 2px var(--bc)}.ban button:disabled{opacity:.5;cursor:not-allowed}
 .ban .sel{position:absolute;top:12px;right:14px;font:700 12px "Chakra Petch",Inter,sans-serif;background:var(--bc);color:#0b0b0c;padding:2px 8px}
@@ -321,11 +322,11 @@ const START={caixa:300,esp:8,vend:3,assist:0,rep:50,rew:.25,fila:20,lucroAc:0,te
 const DEC0={preco:9,mkt:30,vend:3,esp:8,assist:0,trein:0,tec:0,terc:0,regra:'empurrar',cCont:0,cMkt:0,cRh:0,anal:0};
 // Serviços contratados no trimestre, pagos com o caixa (entram na despesa). Valem só no trimestre em que foram contratados.
 const CONS={
- cCont:{marca:'Gestão 360',area:'Contabilidade',custo:15,imp:.035,cor:'#36d97b',ic:'📊',slogan:'Planejamento tributário que devolve margem',ben:['Imposto sobre a receita 3,5 pontos menor no trimestre','Compensa com receita acima de cerca de R$ 430 mil (uns 48 projetos a R$ 9 mil)']},
- cMkt:{marca:'Ecsilab Marketing',area:'Marketing',custo:20,ef:1.6,cor:'#fdca0a',ic:'🚀',slogan:'Mais demanda com o mesmo orçamento',ben:['Cada real de marketing rende 60% mais: R$ 30 mil investidos valem como R$ 48 mil','Cerca de 12% mais oportunidades com R$ 30 mil de marketing']},
- cRh:{marca:'MS Consulting',area:'Recursos Humanos',custo:26,prod:.08,cor:'#c39bff',ic:'🧩',slogan:'Equipe mais produtiva a partir deste trimestre',ben:['Especialistas produzem 8% mais no trimestre','Novos contratados rendem 75% no primeiro trimestre (sem a consultoria, 50%)']},
- cOps:{marca:'Écsilab Operações',area:'Operações e processos',custo:28,rew:.03,cor:'#5fc8ff',ic:'⚙️',slogan:'O fluxo de trabalho no ritmo da restrição',ben:['Retrabalho 3 pontos menor já no trimestre da contratação','Um terço a menos de perda por multitarefa quando a operação está sobrecarregada']},
- anal:{marca:'Écsilab',area:'Análise crítica das decisões',custo:25,cor:'#ffffff',ic:'🔎',slogan:'Por que deu certo, por que deu errado',ben:['Análise crítica de cada decisão diante da restrição do trimestre','O que pode estar enviesando a tomada de decisão da equipe e o que fazer no próximo trimestre']}};
+ cCont:{marca:'Gestão 360',area:'Contabilidade',custo:15,imp:.035,cor:'#36d97b',ic:'📊',logo:'/consultorias/gestao-360.webp',slogan:'Planejamento tributário que devolve margem',ben:['Imposto sobre a receita 3,5 pontos menor no trimestre','Compensa com receita acima de cerca de R$ 430 mil (uns 48 projetos a R$ 9 mil)']},
+ cMkt:{marca:'Ecsilab Marketing',area:'Marketing',custo:20,ef:1.6,cor:'#fdca0a',ic:'🚀',logo:'/logo-ecsilab.png',slogan:'Mais demanda com o mesmo orçamento',ben:['Cada real de marketing rende 60% mais: R$ 30 mil investidos valem como R$ 48 mil','Cerca de 12% mais oportunidades com R$ 30 mil de marketing']},
+ cRh:{marca:'MS Consulting',area:'Recursos Humanos',custo:26,prod:.08,cor:'#c39bff',ic:'🧩',logo:'/consultorias/ms-consulting.webp',slogan:'Equipe mais produtiva a partir deste trimestre',ben:['Especialistas produzem 8% mais no trimestre','Novos contratados rendem 75% no primeiro trimestre (sem a consultoria, 50%)']},
+ cOps:{marca:'Écsilab Operações',area:'Operações e processos',custo:28,rew:.03,cor:'#5fc8ff',ic:'⚙️',logo:'/logo-ecsilab.png',slogan:'O fluxo de trabalho no ritmo da restrição',ben:['Retrabalho 3 pontos menor já no trimestre da contratação','Um terço a menos de perda por multitarefa quando a operação está sobrecarregada']},
+ anal:{marca:'Écsilab',area:'Análise crítica das decisões',custo:25,cor:'#ffffff',ic:'🔎',logo:'/logo-ecsilab.png',slogan:'Por que deu certo, por que deu errado',ben:['Análise crítica de cada decisão diante da restrição do trimestre','O que pode estar enviesando a tomada de decisão da equipe e o que fazer no próximo trimestre']}};
 const EXTRAS=Object.keys(CONS);
 // Pacotes: contrato de 2 trimestres tem 10% de desconto; de 3, 15%. A análise é só por trimestre.
 const DESC={1:0,2:.1,3:.15},MAXN=f=>f==='anal'?1:3;
@@ -395,11 +396,12 @@ function rodada(list,c0,modo,desd,k,impBase=.08){
 }
 
 const COLORS=['#fdca0a','#ffffff','#5fc8ff','#ff7a6b','#36d97b','#c39bff','#ffb050','#a9b0b8','#3fe0cf','#ff6fc0','#b6e35a','#8ea7ff'];
-const ANIMAIS=[['leao','Leão','🦁'],['tigre','Tigre','🐯'],['onca','Onça-pintada','🐆'],['lobo','Lobo','🐺'],['tubarao','Tubarão','🦈'],['aguia','Águia','🦅'],['crocodilo','Crocodilo','🐊'],['urso','Urso-pardo','🐻'],['raposa','Raposa','🦊'],['coruja','Coruja','🦉'],['naja','Naja','🐍'],['escorpiao','Escorpião','🦂'],['aranha','Viúva-negra','🕷️'],['polvo','Polvo','🐙'],['lula','Lula-gigante','🦑'],['trex','Tiranossauro','🦖'],['ursopolar','Urso-polar','🐻‍❄️'],['pantera','Pantera-negra','🐈‍⬛'],['lince','Lince','🐈'],['texugo','Texugo','🦡'],['golfinho','Golfinho','🐬'],['lontra','Lontra','🦦'],['komodo','Dragão-de-komodo','🦎'],['morcego','Morcego','🦇']];
-const AN=id=>ANIMAIS.find(a=>a[0]===id)||ANIMAIS[0];
+const ANIMAIS=[['tech','Nuvem Tech','Tecnologia'],['hotel','Hotel Bela Vista','Hotelaria'],['oficina','Motor Forte Auto Center','Oficina mecânica'],['clinica','Clínica Vida Plena','Saúde'],['logistica','Rota Norte Logística','Logística'],['contabil','Exata Contabilidade','Contabilidade'],['agencia','Faísca Criativa','Agência de marketing'],['consultoria','Prisma Consultoria','Consultoria'],['advocacia','Rocha & Lima Advogados','Advocacia'],['clima','Polar Climatização','Climatização'],['facilities','Brilho Facilities','Limpeza e facilities'],['arquitetura','Traço Arquitetura','Arquitetura']];
+const ANT=[['leao','Leão'],['tigre','Tigre'],['onca','Onça-pintada'],['lobo','Lobo'],['tubarao','Tubarão'],['aguia','Águia'],['crocodilo','Crocodilo'],['urso','Urso-pardo'],['raposa','Raposa'],['coruja','Coruja'],['naja','Naja'],['escorpiao','Escorpião'],['aranha','Viúva-negra'],['polvo','Polvo'],['lula','Lula-gigante'],['trex','Tiranossauro'],['ursopolar','Urso-polar'],['pantera','Pantera-negra'],['lince','Lince'],['texugo','Texugo'],['golfinho','Golfinho'],['lontra','Lontra'],['komodo','Dragão-de-komodo'],['morcego','Morcego']];
+const AN=id=>ANIMAIS.find(a=>a[0]===id)||ANIMAIS[Math.max(0,ANT.findIndex(a=>a[0]===id))%ANIMAIS.length];
 const KEY='ecsilab-torneio-v1';
-const DEFA=['leao','lobo','tubarao','aguia','onca','crocodilo','tigre','urso','raposa','coruja','naja','polvo'];
-const fresh=()=>({cfg:{teams:DEFA.slice(0,6).map((a,i)=>({id:'t'+i,nome:'Equipe '+AN(a)[1],animal:a})),scen:PRESETS[0].scen.slice(),preset:'p0',modo:'comparativo',risco:'moderado',tempo:15},k:0,hist:{},draft:{},desd:[],reveal:false,revealD:true,view:'empresa'});
+const DEFA=ANIMAIS.map(a=>a[0]);
+const fresh=()=>({cfg:{teams:DEFA.slice(0,6).map((a,i)=>({id:'t'+i,nome:AN(a)[1],animal:a})),scen:PRESETS[0].scen.slice(),preset:'p0',modo:'comparativo',risco:'moderado',tempo:15},k:0,hist:{},draft:{},desd:[],reveal:false,revealD:true,view:'empresa'});
 // Ponte com o site: facilitador (grava o torneio no banco) ou equipe (vê só o que pode ver).
 const PONTE=(()=>{try{return window.parent!==window?window.parent.ecsilabPonte||null:null}catch(e){return null}})();
 const EQ=PONTE?.modo==='equipe',FAC=PONTE?.modo==='facilitador';
@@ -410,7 +412,7 @@ function norm(){
 if(!S||!S.cfg)S=fresh();
 S.cfg.modo=S.cfg.modo||'comparativo';S.cfg.risco=S.cfg.risco||'nenhum';S.cfg.tempo=S.cfg.tempo||15;S.cfg.preset=S.cfg.preset||'manual';S.cfg.imp=S.cfg.imp??8;S.desd=S.desd||[];
 if(S.view==='regras')S.view='empresa';if(S.view==='equipes')S.view='relatorios';
-S.cfg.teams.forEach((t,i)=>{if(!t.animal)t.animal=DEFA[i%DEFA.length]});
+S.cfg.teams.forEach((t,i)=>{const v=ANT.find(a=>a[0]===t.animal);if(!t.animal||v){const u=S.cfg.teams.map(x=>x.animal),e=ANIMAIS.find(a=>!u.includes(a[0]))||ANIMAIS[i%ANIMAIS.length];if(!t.nome||(v&&t.nome==='Equipe '+v[1]))t.nome=e[1];t.animal=e[0]}});
 S.cfg.scen=S.cfg.scen.map(id=>SCEN.some(s=>s.id===id)?id:'s1');S.receb=S.receb||{};
 }
 if(!EQ)norm();
@@ -445,7 +447,7 @@ function normServ(id,d){
 const draftOf=id=>S.draft[id]||(S.draft[id]=lastDec(id));
 const ETAPA={mercado:'Mercado',vendas:'Vendas',entrega:'Entrega'};
 const col=i=>COLORS[i%COLORS.length];
-const emb=(t,i,sz=46)=>`<span class="emb" style="width:${sz}px;height:${sz}px;background:${col(i)};font-size:${Math.round(sz*.56)}px" title="${esc(AN(t.animal)[1])}"><i>${AN(t.animal)[2]}</i></span>`;
+const emb=(t,i,sz=46)=>`<span class="emb" style="width:${sz}px;height:${sz}px;background:${col(i)}" title="${esc(AN(t.animal)[2])}"><img src="/equipes/${AN(t.animal)[0]}.webp" alt="" draggable="false"></span>`;
 const desdOf=j=>{const t=S.desd[j];return t?{tipo:t,...scenOf(j)[t]}:null};
 const desdCard=j=>{const d=desdOf(j);if(!d)return'';const c=d.tipo==='up'?'var(--grn)':'var(--red)';return `<div class="hud desd" style="box-shadow:inset 0 0 0 2px ${c}"><span class="tag" style="background:${c}">${d.tipo==='up'?'Melhora':'Piora'}</span> <span class="note">como o cenário ${esc(scenOf(j).nome)} se desenrolou</span><h2 style="margin:8px 0 4px">${esc(d.nome)}</h2><p style="margin:0">${esc(d.txt)}</p></div>`};
 const FIELDS=[
@@ -506,7 +508,7 @@ function flowCard(t,i,r){
  <p class="note" style="margin:8px 0 0">Restrição: <span class="tag">${ETAPA[r.restr]}</span> · entregou <b class="num">${nf(r.entregues)}</b> · fila <b class="num">${nf(r.fila)}</b></p>${r.boom&&!r.boom.ok?`<p class="note" style="margin:6px 0 0;color:var(--red)">Perdeu a oportunidade: tecnologia ${nf(r.tecUso)}, mínimo ${r.boom.min}</p>`:''}</div>`}
 
 function board(rk,k){
- return `<div class="lb">${rk.map((x,p)=>{const own=!EQ||x.t.id===S.eq,tg=own?'button':'div';return `<${tg} class="lbr ${p<3&&k>0?'p'+(p+1):''}${EQ&&x.t.id===S.eq?' eu':''}"${own?` data-t="${x.t.id}"`:''}><span class="pos">${p+1}</span>${emb(x.t,x.i)}<span class="lbn"><b>${esc(x.t.nome)}${EQ&&x.t.id===S.eq?' <span class="tag">sua equipe</span>':''}${botTag(x.t)}</b><span>${esc(AN(x.t.animal)[1])}${x.r?.restr?' · restrição: '+ETAPA[x.r.restr]:''}</span></span><span class="lbv"><b class="num ${x.s.lucroAc<0?'neg':''}">${rs(x.s.lucroAc)}</b><span class="note">reputação ${nf(x.s.rep)}</span><span class="hp ${hpc(x.s.rep)}"><i style="width:${Math.max(2,x.s.rep)}%"></i></span></span></${tg}>`}).join('')}</div>`}
+ return `<div class="lb">${rk.map((x,p)=>{const own=!EQ||x.t.id===S.eq,tg=own?'button':'div';return `<${tg} class="lbr ${p<3&&k>0?'p'+(p+1):''}${EQ&&x.t.id===S.eq?' eu':''}"${own?` data-t="${x.t.id}"`:''}><span class="pos">${p+1}</span>${emb(x.t,x.i)}<span class="lbn"><b>${esc(x.t.nome)}${EQ&&x.t.id===S.eq?' <span class="tag">sua equipe</span>':''}${botTag(x.t)}</b><span>${esc(AN(x.t.animal)[2])}${x.r?.restr?' · restrição: '+ETAPA[x.r.restr]:''}</span></span><span class="lbv"><b class="num ${x.s.lucroAc<0?'neg':''}">${rs(x.s.lucroAc)}</b><span class="note">reputação ${nf(x.s.rep)}</span><span class="hp ${hpc(x.s.rep)}"><i style="width:${Math.max(2,x.s.rep)}%"></i></span></span></${tg}>`}).join('')}</div>`}
 
 function vTelao(){
  const k=S.k,done=k>=R(),cur=done?null:scenOf(k);
@@ -517,7 +519,7 @@ function vTelao(){
  const pod=done?`<div class="podium">${[1,0,2].map(p=>rk[p]?`<div class="pd g${p+1}">${emb(rk[p].t,rk[p].i,p===0?96:72)}<b>${esc(rk[p].t.nome)}</b><span class="num ${rk[p].s.lucroAc<0?'neg':''}">${rs(rk[p].s.lucroAc)}</span><div class="blk">${p+1}</div></div>`:'<div></div>').join('')}</div>`:'';
  return `<div class="hero"><div><span class="eyebrow">${done?'Fim de jogo · '+fmt():`Trimestre ${k+1} de ${R()} · ${fmt()}`}</span>
  <h1>${done?`<span class="y">${esc(rk[0].t.nome)}</span> venceu o torneio`:k===0?'O resultado só cresce onde está a restrição':`Liderança: <span class="y">${esc(rk[0].t.nome)}</span>`}</h1></div>
- <div class="bar2">${done?'':`<button class="btn pri big" id="go">Lançar decisões</button>`}${k>0?`<button class="btn" id="undo">Desfazer trimestre ${k}</button><button class="btn" id="novo">Nova rodada</button>`:''}</div></div>
+ <div class="bar2">${done?'':`<button class="btn big" id="go">Lançar decisões</button><button class="btn pri big" id="run">Processar trimestre ${k+1}</button>`}${k>0?`<button class="btn" id="undo">Desfazer trimestre ${k}</button><button class="btn" id="novo">Nova rodada</button>`:''}</div></div>
  ${done&&R()<12?`<div class="hud" style="margin-bottom:20px;box-shadow:inset 0 0 0 2px var(--y)"><h2>E se o jogo continuasse?</h2><p class="mut" style="margin-top:-4px">Acrescente mais um trimestre para ver se as decisões se sustentam no prazo mais longo. As empresas seguem do ponto onde pararam.</p><div class="bar2"><select id="extraSc" aria-label="Cenário do novo trimestre" style="width:auto;max-width:100%">${SCEN.map(c=>`<option value="${c.id}"${c.id===(SCEN.find(x=>!S.cfg.scen.includes(x.id))||SCEN[0]).id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select><button class="btn pri" id="addQ">Adicionar novo trimestre</button></div></div>`:''}
  ${pod}${done?'':avisoFechado()+faixaEnvios(enviados())}<div class="grid2"><div>${k>0?desdCard(k-1):''}${mission}
  <div class="hud"><h2>Placar</h2>${board(rk,k)}<p class="note" style="margin:0">Toque numa empresa para ver o DRE e a evolução.</p></div></div>
@@ -709,7 +711,7 @@ function banner(f,n,pode,o={}){const c=CONS[f],on=n>0,lock=!!o.trav;
  const botoes=pode===null?(f==='anal'?'':`<p class="note" style="margin:0">Pacotes: 2 trimestres com 10% de desconto, 3 trimestres com 15%.</p>`)
   :lock?`<p class="note" style="margin:0;color:var(--ink)">Contrato em andamento: este é o ${n-o.faltam+1}º de ${n} trimestres.</p>`
   :`<div class="dur">${ops.map(q=>{const cur=n===q,ok=pode&&(cur||(o.livre??1e9)>=precoServ(f,q));return `<button data-tog="${f}" data-n="${q}" class="${cur?'cur':''}"${ok?'':' disabled'}>${cur?'✓ ':''}${f==='anal'?(cur?'Comprada':'Comprar a análise deste trimestre'):q===1?'Contratar 1 trimestre':`Pacote de ${q} trimestres`}<small>${rs(precoServ(f,q))} por trimestre${q>1?' · '+pct(DESC[q])+' de desconto':''}${cur?' · toque para cancelar':''}</small></button>`}).join('')}</div>`;
- return `<div class="ban${on?' on':''}" style="--bc:${c.cor}">${on?`<span class="sel">${lock?'Em contrato':'Contratado'}</span>`:''}<span class="ic">${c.ic}</span><span class="ar">${esc(c.area)}</span><h3>${esc(f==='anal'?'Análise crítica Écsilab':c.marca)}</h3><p class="sl">${esc(c.slogan)}</p><ul>${c.ben.map(b=>`<li>${esc(b)}</li>`).join('')}</ul><div class="pr"><b>${rs(pr)}</b><span>por trimestre, pago com o caixa${on&&n>1?` · ${n} trimestres`:''}</span></div>${botoes}</div>`}
+ return `<div class="ban${on?' on':''}" style="--bc:${c.cor}">${on?`<span class="sel">${lock?'Em contrato':'Contratado'}</span>`:''}${c.logo?`<img class="lg" src="${c.logo}" alt="${esc(c.marca)}">`:`<span class="ic">${c.ic}</span>`}<span class="ar">${esc(c.area)}</span><h3>${esc(f==='anal'?'Análise crítica Écsilab':c.marca)}</h3><p class="sl">${esc(c.slogan)}</p><ul>${c.ben.map(b=>`<li>${esc(b)}</li>`).join('')}</ul><div class="pr"><b>${rs(pr)}</b><span>por trimestre, pago com o caixa${on&&n>1?` · ${n} trimestres`:''}</span></div>${botoes}</div>`}
 function vRelatorios(){
  const k=S.k;if(k===0)return `<h1 style="margin-bottom:12px">Relatórios</h1><p class="mut">O relatório de cada empresa aparece depois do primeiro trimestre processado.</p>`;
  let j=S.relQ??k-1;if(j>k-1)j=k-1;
@@ -773,8 +775,8 @@ function vConfig(){
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-imp"><span>Impostos<small>% sobre a receita, todo trimestre</small></span><input type="number" id="cfg-imp" data-cfg="imp" min="0" max="40" step="0.5" value="${S.cfg.imp}"${lk}></label></div>
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-fecha"><span>Fechar envios no fim do tempo<small>quando o cronômetro zera</small></span><select id="cfg-fecha" data-cfgb="fecharTempo"><option value="1"${S.cfg.fecharTempo!==false?' selected':''}>Sim</option><option value="0"${S.cfg.fecharTempo===false?' selected':''}>Não</option></select></label></div>
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-tempo"><span>Tempo de cada rodada<small>cronômetro do topo, em minutos</small></span><input type="number" id="cfg-tempo" data-cfg="tempo" min="1" max="60" value="${S.cfg.tempo}"></label></div></div></div>
- <div class="grid2"><div class="hud"><h2>Equipes</h2><p class="note">Cada equipe escolhe um predador como bandeira e quem joga por ela: pessoas ou o computador (Fácil, Normal ou Hell). Adicionar ou remover equipes zera o torneio; trocar quem joga, não.</p>
- ${S.cfg.teams.map((t,i)=>`<div class="eqcfg">${emb(t,i)}<input aria-label="Nome da equipe ${i+1}" data-nm="${t.id}" value="${esc(t.nome)}" maxlength="28"><select aria-label="Quem joga pela equipe ${i+1}" data-bot="${t.id}"><option value=""${botDe(t)?'':' selected'}>👥 Pessoas</option><optgroup label="Computador">${Object.entries(BOT).map(([v,o])=>`<option value="${v}"${t.bot===v?' selected':''}>🤖 ${o.nome}</option>`).join('')}</optgroup></select><select aria-label="Animal da equipe ${i+1}" data-an="${t.id}">${ANIMAIS.map(a=>`<option value="${a[0]}"${t.animal===a[0]?' selected':''}>${a[2]} ${a[1]}</option>`).join('')}</select></div>`).join('')}
+ <div class="grid2"><div class="hud"><h2>Equipes</h2><p class="note">Cada equipe representa uma empresa (nome e foto, que você pode trocar) e escolhe quem joga por ela: pessoas ou o computador (Fácil, Normal ou Hell). Adicionar ou remover equipes zera o torneio; trocar quem joga, não.</p>
+ ${S.cfg.teams.map((t,i)=>`<div class="eqcfg">${emb(t,i)}<input aria-label="Nome da equipe ${i+1}" data-nm="${t.id}" value="${esc(t.nome)}" maxlength="28"><select aria-label="Quem joga pela equipe ${i+1}" data-bot="${t.id}"><option value=""${botDe(t)?'':' selected'}>👥 Pessoas</option><optgroup label="Computador">${Object.entries(BOT).map(([v,o])=>`<option value="${v}"${t.bot===v?' selected':''}>🤖 ${o.nome}</option>`).join('')}</optgroup></select><select aria-label="Empresa da equipe ${i+1}" data-an="${t.id}">${ANIMAIS.map(a=>`<option value="${a[0]}"${t.animal===a[0]?' selected':''}>🏢 ${a[2]}</option>`).join('')}</select></div>`).join('')}
  <div class="bar2" style="margin-top:12px"><button class="btn sm" id="addT">Adicionar equipe</button><button class="btn sm" id="rmT">Remover a última</button></div></div>
  <div class="hud"><h2>Cenários</h2>
  <label class="f" style="grid-template-columns:minmax(0,1fr) minmax(0,15em)" for="cfg-preset"><span>Pacote pronto<small>já traz o cenário de cada trimestre</small></span><select id="cfg-preset"${lk}>${PRESETS.map(p=>`<option value="${p.id}"${S.cfg.preset===p.id?' selected':''}>${esc(p.nome)}</option>`).join('')}<option value="manual"${!pre?' selected':''}>Montagem manual</option></select></label>
@@ -890,7 +892,7 @@ main.addEventListener('click',e=>{const id=e.target.id;
  else if(id==='toRel'){S.relQ=S.k-1;setView('relatorios')}
  else if(e.target.dataset.rq!==undefined){S.relQ=+e.target.dataset.rq;save();render()}
  else if(id==='undo'){S.k--;S.cfg.teams.forEach(t=>{H(t.id).length=S.k});S.desd.length=S.k;S.revealD=true;S.draft={};S.receb={};S.envFechado=false;S.reveal=true;save();render();puxarDecisoes()}
- else if(id==='addT'){if(S.cfg.teams.length<12){const used=S.cfg.teams.map(t=>t.animal),a=ANIMAIS.find(x=>!used.includes(x[0]))||ANIMAIS[0];S.cfg.teams.push({id:'t'+Date.now(),nome:'Equipe '+a[1],animal:a[0]});S.k=0;S.hist={};S.draft={};S.receb={};S.desd=[];limparEnvios();save();render()}}
+ else if(id==='addT'){if(S.cfg.teams.length<12){const used=S.cfg.teams.map(t=>t.animal),a=ANIMAIS.find(x=>!used.includes(x[0]))||ANIMAIS[0];S.cfg.teams.push({id:'t'+Date.now(),nome:a[1],animal:a[0]});S.k=0;S.hist={};S.draft={};S.receb={};S.desd=[];limparEnvios();save();render()}}
  else if(id==='rmT'){if(S.cfg.teams.length>2){S.cfg.teams.pop();S.k=0;S.hist={};S.draft={};S.receb={};S.desd=[];limparEnvios();save();render()}}
  else if(id==='addR'){if(S.cfg.scen.length<12){S.cfg.scen.push('s1');S.cfg.preset='manual';save();render()}}
  else if(id==='rmR'){if(S.cfg.scen.length>Math.max(1,S.k)){S.cfg.scen.pop();S.cfg.preset='manual';save();render()}}
@@ -923,7 +925,7 @@ main.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.sc!==undefined){S.cfg.scen[+el.dataset.sc]=el.value;S.cfg.preset='manual';save();render()}
  else if(el.id==='cfg-preset'){if(S.k===0){const p=PRESETS.find(p=>p.id===el.value);S.cfg.preset=el.value;if(p)S.cfg.scen=p.scen.slice();save();render()}}
  else if(el.dataset.bot!==undefined){const t=S.cfg.teams.find(t=>t.id===el.dataset.bot);if(t){if(BOT[el.value])t.bot=el.value;else delete t.bot;delete S.draft[t.id];if(S.receb)delete S.receb[t.id];save();render()}}
- else if(el.dataset.an){const t=S.cfg.teams.find(t=>t.id===el.dataset.an);if(t){if(t.nome==='Equipe '+AN(t.animal)[1])t.nome='Equipe '+AN(el.value)[1];t.animal=el.value;save();render()}}
+ else if(el.dataset.an){const t=S.cfg.teams.find(t=>t.id===el.dataset.an);if(t){if(t.nome===AN(t.animal)[1])t.nome=AN(el.value)[1];t.animal=el.value;save();render()}}
  else if(el.dataset.cfg==='imp'){if(S.k===0){S.cfg.imp=Math.max(0,Math.min(40,Number(el.value)||0));save()}}
  else if(el.dataset.cfgb){S.cfg[el.dataset.cfgb]=el.value==='1';save()}
  else if(el.dataset.cfg==='tempo'){S.cfg.tempo=Math.max(1,Math.min(60,Number(el.value)||15));save();tmReset()}
@@ -1018,7 +1020,7 @@ function vFinalEq(){
 function vFinalFac(){
  if(S.k===0)return `<h1 style="margin:28px 0 12px">Relatórios finais</h1><p class="mut">Aparecem depois do primeiro trimestre.</p>`;
  const ids=S.finalId?[S.finalId]:S.cfg.teams.map(t=>t.id);
- return `<div class="hero noprint"><div><span class="eyebrow">${S.k>=R()?'Fim de jogo':'Parcial até o T'+S.k}</span><h1>Relatórios finais</h1><p class="mut" style="margin:10px 0 0">Um por equipe, uma página cada na impressão. Use "Salvar como PDF" para enviar depois do workshop.</p></div><div class="bar2"><button class="btn sm${S.finalId?'':' pri'}" data-fin="">Todas</button>${S.cfg.teams.map((t,i)=>`<button class="btn sm${S.finalId===t.id?' pri':''}" data-fin="${t.id}">${esc(t.nome)}</button>`).join('')}${S.finalId?botaoPdf(S.finalId,false):''}<button class="btn pri" id="imprimir">Imprimir ou salvar PDF</button></div></div><div class="papel">${ids.map(relFinal).join('')}</div>`}
+ return `<div class="hero hcol noprint"><div><span class="eyebrow">${S.k>=R()?'Fim de jogo':'Parcial até o T'+S.k}</span><h1>Relatórios finais</h1><p class="mut" style="margin:10px 0 0">Um por equipe, uma página cada na impressão. Use "Salvar como PDF" para enviar depois do workshop.</p></div><div class="bar2"><button class="btn sm${S.finalId?'':' pri'}" data-fin="">Todas</button>${S.cfg.teams.map((t,i)=>`<button class="btn sm${S.finalId===t.id?' pri':''}" data-fin="${t.id}">${esc(t.nome)}</button>`).join('')}${S.finalId?botaoPdf(S.finalId,false):''}<button class="btn pri" id="imprimir">Imprimir ou salvar PDF</button></div></div><div class="papel">${ids.map(relFinal).join('')}</div>`}
 function vFechamento(){
  const k=S.k;if(k===0)return `<h1 style="margin:28px 0 12px">Painel de fechamento</h1><p class="mut">Aparece depois do primeiro trimestre processado. Use para conduzir a conversa final com a turma.</p>`;
  const T=S.cfg.teams,rk=ranking(),ids=T.map(t=>t.id),vs=resumoVieses(ids);
