@@ -227,6 +227,7 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 .cn-cel .cn-go{font-size:18px;padding:14px 32px;margin-top:28px;animation:none}
 @media (prefers-reduced-motion:reduce){#cine *{animation:none!important;transition:none!important}.cn-tit.anim span,.cn-eq{opacity:1!important}}
 @media print{#cine{display:none!important}}
+.modt{width:100%;border-collapse:collapse;font-size:14px}.modt th,.modt td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left}.modt .r{text-align:right}.modt input[type=number]{width:6.5em}.modt.dec{font-size:13px;margin-top:4px}.modt.dec th,.modt.dec td{padding:4px 3px}.modt.dec input[type=number]{width:4.6em;padding:6px}.modt input[type=checkbox]{width:20px;height:20px;accent-color:#fdca0a}.modt tr.off td{opacity:.45}
 </style>
 </head>
 <body>
@@ -245,7 +246,7 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 {
 const B={boom:0,tecMin:0,dem:1,elast:1.5,sal:1,hire:1,cancel:1,repW:.6,imp:0,ovh:1,mktEf:1,prodM:1,juros:.03,tercM:1};
 const sc=(o)=>({...B,...o});
-const SCEN=[
+const SCEN_P=[
  sc({id:'s1',nome:'Mercado estável',txt:'Demanda normal e sem sustos. Bom momento para olhar onde a operação trava.',
   up:{nome:'Indicações em alta',txt:'Clientes satisfeitos indicaram a empresa: veio mais demanda. Só aproveitou quem tinha capacidade de entregar.',fx:{dem:.1}},
   down:{nome:'Inadimplência sobe',txt:'Parte dos clientes atrasou pagamentos: uma fatia da receita não entrou no caixa.',fx:{rec:-.05}}}),
@@ -307,6 +308,7 @@ const SCEN=[
   up:{nome:'Crédito para digitalização',txt:'Clientes usaram o crédito para projetos digitais: 20% a mais de demanda para quem tem tecnologia 40 ou mais.',fx:{boom:.1},tecMin:40},
   down:{nome:'Endividamento dos clientes',txt:'Clientes endividados pediram prazos maiores e alguns não pagaram.',fx:{rec:-.05}}})
 ];
+let SCEN=SCEN_P;
 const PRESETS=[
  {id:'p0',nome:'Clássico do workshop',scen:['s1','s2','s5']},
  {id:'p1',nome:'Crise econômica',scen:['s4','s7','s8']},
@@ -318,8 +320,9 @@ const PRESETS=[
  {id:'p7',nome:'Mercado promissor',scen:['s17','s10','s2']}
 ];
 const RISCO={nenhum:{nome:'Sem risco',k:0},moderado:{nome:'Moderado',k:1},alto:{nome:'Alto',k:2}};
-const START={caixa:300,esp:8,vend:3,assist:0,rep:50,rew:.25,fila:20,lucroAc:0,tec:30};
-const DEC0={preco:9,mkt:30,vend:3,esp:8,assist:0,trein:0,tec:0,terc:0,regra:'empurrar',cCont:0,cMkt:0,cRh:0,anal:0};
+const START_P={caixa:300,esp:8,vend:3,assist:0,rep:50,rew:.25,fila:20,lucroAc:0,tec:30};
+const DEC0_P={preco:9,mkt:30,vend:3,esp:8,assist:0,trein:0,tec:0,terc:0,regra:'empurrar',cCont:0,cMkt:0,cRh:0,anal:0};
+let START=START_P,DEC0=DEC0_P;
 // Serviços contratados no trimestre, pagos com o caixa (entram na despesa). Valem só no trimestre em que foram contratados.
 const CONS={
  cCont:{marca:'Gestão 360',area:'Contabilidade',custo:15,imp:.035,cor:'#36d97b',ic:'📊',logo:'/consultorias/gestao-360.webp',slogan:'Planejamento tributário que devolve margem',ben:['Imposto sobre a receita 3,5 pontos menor no trimestre','Compensa com receita acima de cerca de R$ 430 mil (uns 48 projetos a R$ 9 mil)']},
@@ -386,6 +389,7 @@ function fxDe(c,desd,k){const fx={};if(desd&&k){for(const [a,v] of Object.entrie
 function rodada(list,c0,modo,desd,k,impBase=.08){
  const c={...c0,impBase};
  const fx=fxDe(c,desd,k);
+ if(AC())return rodadaA(list,c,modo,fx);
  if(modo!=='competitivo')return list.map(x=>step(x.s,x.d,c,fx));
  const at=list.map(x=>attract(x.s,x.d,c));
  const sa=at.reduce((a,b)=>a+b,0),total=P.leadBase*c.dem*(1+(fx.dem||0))*sa;
@@ -396,12 +400,417 @@ function rodada(list,c0,modo,desd,k,impBase=.08){
 }
 
 const COLORS=['#fdca0a','#ffffff','#5fc8ff','#ff7a6b','#36d97b','#c39bff','#ffb050','#a9b0b8','#3fe0cf','#ff6fc0','#b6e35a','#8ea7ff'];
-const ANIMAIS=[['tech','Nuvem Tech','Tecnologia'],['hotel','Hotel Bela Vista','Hotelaria'],['oficina','Motor Forte Auto Center','Oficina mecânica'],['clinica','Clínica Vida Plena','Saúde'],['logistica','Rota Norte Logística','Logística'],['contabil','Exata Contabilidade','Contabilidade'],['agencia','Faísca Criativa','Agência de marketing'],['consultoria','Prisma Consultoria','Consultoria'],['advocacia','Rocha & Lima Advogados','Advocacia'],['clima','Polar Climatização','Climatização'],['facilities','Brilho Facilities','Limpeza e facilities'],['arquitetura','Traço Arquitetura','Arquitetura']];
+const ANIMAIS_P=[['tech','Nuvem Tech','Tecnologia'],['hotel','Hotel Bela Vista','Hotelaria'],['oficina','Motor Forte Auto Center','Oficina mecânica'],['clinica','Clínica Vida Plena','Saúde'],['logistica','Rota Norte Logística','Logística'],['contabil','Exata Contabilidade','Contabilidade'],['agencia','Faísca Criativa','Agência de marketing'],['consultoria','Prisma Consultoria','Consultoria'],['advocacia','Rocha & Lima Advogados','Advocacia'],['clima','Polar Climatização','Climatização'],['facilities','Brilho Facilities','Limpeza e facilities'],['arquitetura','Traço Arquitetura','Arquitetura']];
 const ANT=[['leao','Leão'],['tigre','Tigre'],['onca','Onça-pintada'],['lobo','Lobo'],['tubarao','Tubarão'],['aguia','Águia'],['crocodilo','Crocodilo'],['urso','Urso-pardo'],['raposa','Raposa'],['coruja','Coruja'],['naja','Naja'],['escorpiao','Escorpião'],['aranha','Viúva-negra'],['polvo','Polvo'],['lula','Lula-gigante'],['trex','Tiranossauro'],['ursopolar','Urso-polar'],['pantera','Pantera-negra'],['lince','Lince'],['texugo','Texugo'],['golfinho','Golfinho'],['lontra','Lontra'],['komodo','Dragão-de-komodo'],['morcego','Morcego']];
 const AN=id=>ANIMAIS.find(a=>a[0]===id)||ANIMAIS[Math.max(0,ANT.findIndex(a=>a[0]===id))%ANIMAIS.length];
+let ANIMAIS=ANIMAIS_P;
+const ETAPA_P={mercado:'Mercado',vendas:'Vendas',entrega:'Entrega'};
+let ETAPA=ETAPA_P;
+const FIELDS_P=[
+ ['preco','Preço por projeto','R$ mil',6,14,.5],
+ ['mkt','Marketing no trimestre','R$ mil',0,200,5],
+ ['vend','Vendedores','pessoas',1,10,1],
+ ['esp','Especialistas','pessoas',2,30,1],
+ ['assist','Assistentes de apoio','pessoas',0,15,1],
+ ['trein','Treinamento e padronização','R$ mil',0,100,5],
+ ['tec','Tecnologia e desenvolvimento','R$ mil',0,150,5],
+ ['terc','Terceirização (limite)','projetos',0,40,1]];
+let FIELDS=FIELDS_P;
+const BOT_P={easy:{nome:'Fácil',h:1,f:['preco','mkt','vend','esp'],serv:false,regra:false,pass:2,mult:[1],ruido:1},
+ normal:{nome:'Normal',h:2,f:['preco','mkt','vend','esp','assist','trein','tec','terc'],serv:false,regra:true,pass:3,mult:[1,2,4],ruido:.5},
+ hell:{nome:'Hell',h:99,f:['preco','mkt','vend','esp','assist','trein','tec','terc'],serv:true,regra:true,pass:6,mult:[1,2,4,8],ruido:0}};
+let BOT=BOT_P;
+/* ---------- tema Academia de artes marciais ----------
+ Mesmo jogo, outra empresa: cada modalidade tem procura, mensalidade, professores e vagas próprias,
+ e a restrição pode estar numa modalidade só. A academia pode fechar uma modalidade que não compensa.
+ O tema padrão (empresa de serviços) não passa por nada daqui. */
+const AC=()=>S?.cfg?.tema==='academia';
+const TEMAS={padrao:'Padrão: empresa de serviços',academia:'Academia de artes marciais'};
+// a: alunos ativos no início · proc: interessados por trimestre · mn: mensalidade de referência (R$ por mês)
+// cap: alunos que um professor dá conta com foco total · sal: salário do professor (R$ mil por trimestre) · fixo: custo do espaço da modalidade (R$ mil por trimestre)
+const MODS=[
+ {id:'mma',nome:'MMA',a:55,proc:30,mn:320,cap:70,sal:15,fixo:6,p:2,esp:'octógono'},
+ {id:'jiu',nome:'Jiu-Jitsu',a:125,proc:50,mn:280,cap:90,sal:15,fixo:3,p:3,esp:'tatame'},
+ {id:'muay',nome:'Muay Thai',a:70,proc:30,mn:260,cap:80,sal:13.5,fixo:4,p:2,esp:'sacos e ringue de treino'},
+ {id:'boxe',nome:'Boxe',a:30,proc:10,mn:240,cap:80,sal:12,fixo:8,p:1,esp:'ringue'},
+ {id:'musc',nome:'Musculação',a:215,proc:110,mn:150,cap:160,sal:10.5,fixo:15,p:3,esp:'sala de aparelhos'},
+ {id:'func',nome:'Treino Funcional',curto:'Funcional',a:70,proc:30,mn:180,cap:100,sal:10.5,fixo:3,p:2,esp:'área funcional'}];
+const MOD=Object.fromEntries(MODS.map(m=>[m.id,m]));
+const PA={leadPorVend:90,conv:.5,salVend:9,salAss:6,overhead:40,custoTerc:.45,contr:4,demis:8,churn:.15};
+const START_A={caixa:300,esp:MODS.reduce((a,m)=>a+m.p,0),vend:3,assist:0,rep:50,rew:.2,fila:0,lucroAc:0,tec:30,m:Object.fromEntries(MODS.map(m=>[m.id,{a:m.a,f:0,p:m.p}]))};
+const DEC0_A={mkt:30,vend:3,assist:0,trein:0,tec:0,terc:0,regra:'empurrar',cCont:0,cMkt:0,cRh:0,anal:0,...Object.fromEntries(MODS.flatMap(m=>[['ab_'+m.id,1],['pr_'+m.id,m.p],['mn_'+m.id,m.mn]]))};
+const FIELDS_A=[
+ ['mkt','Marketing no trimestre','R$ mil',0,200,5],
+ ['vend','Consultores de matrícula','pessoas',1,10,1],
+ ['assist','Recepção e monitores','pessoas',0,15,1],
+ ['trein','Formação de professores','R$ mil',0,100,5],
+ ['tec','App e sistema da academia','R$ mil',0,150,5],
+ ['terc','Professores convidados (limite)','alunos',0,80,5],
+ ...MODS.flatMap(m=>[['ab_'+m.id,'Oferecer '+m.nome,'1 sim · 0 fecha',0,1,1],['pr_'+m.id,'Professores de '+m.nome,'pessoas',0,12,1],['mn_'+m.id,'Mensalidade de '+m.nome,'R$ por mês',80,700,10]])];
+const ETAPA_A={mercado:'Procura',vendas:'Matrícula',entrega:'Turmas'};
+const REGRA={padrao:{lab:'Liberação de trabalho',sub:'como a operação aceita pedidos',empurrar:'Empurrar tudo',ritmo:'No ritmo do gargalo'},
+ academia:{lab:'Entrada de alunos',sub:'quando a turma está cheia',empurrar:'Encaixar todos',ritmo:'Lista de espera'}};
+const RG=()=>REGRA[AC()?'academia':'padrao'];
+const BOT_A={easy:{nome:'Fácil',h:1,f:['mkt','vend','pr_jiu','pr_musc','mn_jiu','mn_musc'],serv:false,regra:false,pass:2,mult:[1],ruido:1,rf:['mkt','mn_jiu']},
+ normal:{nome:'Normal',h:2,f:['mkt','vend','assist','trein','tec','terc',...MODS.flatMap(m=>['pr_'+m.id,'mn_'+m.id])],serv:false,regra:true,pass:3,mult:[1,2,4],ruido:.5,rf:['mkt','mn_musc']},
+ hell:{nome:'Hell',h:99,f:['mkt','vend','assist','trein','tec','terc',...MODS.flatMap(m=>['ab_'+m.id,'pr_'+m.id,'mn_'+m.id])],serv:true,regra:true,pass:6,mult:[1,2,4,8],ruido:0,rf:[]}};
+const ANIMAIS_A=[['ac-octogono','Octógono Training Center','MMA e lutas'],['ac-kimura','Kimura Team','Jiu-Jitsu e MMA'],['ac-arena','Arena Combat Academy','Lutas e musculação'],['ac-tigre','Tigre Negro Muay Thai','Muay Thai e funcional'],['ac-punho','Punho de Aço Boxe','Boxe e condicionamento'],['ac-forja','Forja Fitness & Fight','Musculação e lutas'],['ac-tatame','Guerreiros do Tatame','Jiu-Jitsu'],['ac-faixa','Faixa Preta Academia','Artes marciais'],['ac-impacto','Impacto Funcional & Lutas','Funcional e lutas'],['ac-legiao','Legião MMA','MMA'],['ac-titan','Titan Fight Center','Lutas e musculação'],['ac-samurai','Samurai Fight Club','Artes marciais']];
+const scA=(o)=>({...B,...o});
+const SCEN_A=[
+ scA({id:'s1',nome:'Temporada normal',txt:'Procura normal em todas as modalidades. Bom momento para descobrir qual turma trava a academia.',
+  up:{nome:'Alunos indicam amigos',txt:'Alunos satisfeitos trouxeram amigos: veio mais procura. Só aproveitou quem tinha vaga.',fx:{dem:.1}},
+  down:{nome:'Inadimplência nas mensalidades',txt:'Parte dos alunos atrasou a mensalidade: uma fatia da receita não entrou no caixa.',fx:{rec:-.05}}}),
+ scA({id:'s2',nome:'Verão chegando',txt:'Todo mundo quer entrar em forma: procura +25%, e Musculação e Treino Funcional recebem 40% a mais de interessados. Quem matricular sem ter vaga vai lotar as turmas.',dem:1.25,mod:{musc:1.4,func:1.4},
+  up:{nome:'Planos corporativos pelo app',txt:'Empresas da região contrataram planos para os funcionários com check-in pelo app: 30% a mais de interessados, só para academias com tecnologia 45 ou mais.',fx:{boom:.15},tecMin:45},
+  down:{nome:'Chuva o mês inteiro',txt:'Choveu sem parar e parte dos interessados adiou a matrícula.',fx:{dem:-.12}}}),
+ scA({id:'s3',nome:'Escassez de professores',txt:'Professores graduados estão disputados: salários sobem 15% e contratar custa o dobro.',dem:1.05,sal:1.15,hire:2,
+  up:{nome:'Parceria com a federação',txt:'Um curso da federação barateou contratações e reduziu aulas de reposição de quem formou a equipe.',fx:{hire:-.5,rew:-.02}},
+  down:{nome:'Professores assediados',txt:'Outra academia tentou levar os seus professores: as turmas renderam menos.',fx:{prod:-.08}}}),
+ scA({id:'s4',nome:'Crise no bolso',txt:'Famílias cortam gastos: procura cai 15%, o aluno fica mais sensível à mensalidade e desiste mais.',dem:.85,elast:2.1,churn:1.3,
+  up:{nome:'Plano família pegou',txt:'Descontos para famílias trouxeram parte dos alunos de volta.',fx:{dem:.12}},
+  down:{nome:'Pedidos de desconto',txt:'Alunos antigos pediram desconto para continuar: a receita por aluno caiu.',fx:{rec:-.06}}}),
+ scA({id:'s5',nome:'Academia vizinha fecha',txt:'Uma academia do bairro fechou e os alunos dela procuram onde treinar: procura +30%, e a reputação pesa mais na escolha.',dem:1.3,repW:1,
+  up:{nome:'Professores da vizinha disponíveis',txt:'Os professores da academia que fechou procuraram trabalho e as turmas renderam mais.',fx:{prod:.08}},
+  down:{nome:'Alunos chegam sem base',txt:'Os alunos herdados chegaram com vícios de técnica: mais lesões e aulas de reposição.',fx:{rew:.05}}}),
+ scA({id:'s6',nome:'Temporada de campeonatos',txt:'Época de campeonato: procura +15%, com Jiu-Jitsu (+40%) e Muay Thai (+30%) disputados. Quem espera vaga desiste o dobro.',dem:1.15,cancel:2,mod:{jiu:1.4,muay:1.3},
+  up:{nome:'A equipe subiu ao pódio',txt:'Medalhas da academia viraram assunto no bairro: mais procura.',fx:{dem:.1}},
+  down:{nome:'Lesões na preparação',txt:'Treinos pesados e viagens de campeonato reduziram as aulas dadas.',fx:{prod:-.1}}}),
+ scA({id:'s7',nome:'Recessão',txt:'A economia encolheu: procura cai 25%, o aluno briga por cada real e desiste mais.',dem:.75,elast:2.2,churn:1.3,
+  up:{nome:'Programa de incentivo ao esporte',txt:'Um programa da prefeitura trouxe parte dos alunos de volta.',fx:{dem:.12}},
+  down:{nome:'Calote nas mensalidades',txt:'Alunos desempregados deixaram mensalidades em aberto.',fx:{rec:-.07}}}),
+ scA({id:'s8',nome:'Desemprego em alta',txt:'Procura cai 15%, mas sobra professor bom no mercado: contratar sai pela metade e salários caem 5%.',dem:.85,sal:.95,hire:.5,
+  up:{nome:'Professores experientes chegando',txt:'Professores experientes aceitaram vagas: menos lesões e reposições.',fx:{rew:-.03}},
+  down:{nome:'Alunos trocam plano por aula avulsa',txt:'Para economizar, alunos passaram a pagar menos: receita por aluno menor.',fx:{rec:-.06}}}),
+ scA({id:'s9',nome:'Brasileiro campeão na TV',txt:'Um brasileiro ganhou o cinturão em luta transmitida na TV aberta: procura +15%, MMA +60%, e mais 25% para quem marca aula experimental pelo app (tecnologia 40 ou mais). O interessado tem pressa.',dem:1.15,boom:.25,tecMin:40,cancel:1.5,mod:{mma:1.6},
+  up:{nome:'A febre continua',txt:'A revanche foi marcada e ainda mais gente quer treinar.',fx:{dem:.12}},
+  down:{nome:'Polêmica no evento',txt:'Uma polêmica de arbitragem esfriou o entusiasmo e parte dos interessados desistiu.',fx:{dem:-.15}}}),
+ scA({id:'s10',nome:'Condomínio de alto padrão',txt:'Um condomínio de alto padrão abriu ao lado: aluno menos sensível à mensalidade e 20% a mais de procura para quem tem app de agendamento e treinos (tecnologia 50 ou mais).',boom:.2,tecMin:50,elast:1.1,
+  up:{nome:'Treino premium virou moda',txt:'Os novos moradores aceitaram pagar ainda mais.',fx:{rec:.05}},
+  down:{nome:'Aluno exigente',txt:'O público novo exigiu atenção individual: mais aulas de reposição.',fx:{rew:.04}}}),
+ scA({id:'s11',nome:'Academia barata na esquina',txt:'Uma rede de baixo custo abriu perto: procura cai 10%, Musculação perde 25% dos interessados e o aluno compara cada real.',dem:.9,elast:2.5,mod:{musc:.75,func:.85},
+  up:{nome:'A rede barata lotou',txt:'Fila nos aparelhos da rede barata: alunos voltaram procurando atendimento.',fx:{dem:.1}},
+  down:{nome:'Alunos pedem para igualar o preço',txt:'Para não perder alunos, foi preciso dar desconto em quem já estava matriculado.',fx:{rec:-.06}}}),
+ scA({id:'s12',nome:'Rede gigante chega ao bairro',txt:'Uma rede nacional de academias chegou: procura cai 20%, e só reputação forte segura alunos.',dem:.8,repW:1.2,
+  up:{nome:'Atendimento frio da rede',txt:'Os alunos não gostaram do atendimento impessoal e voltaram.',fx:{dem:.12}},
+  down:{nome:'A rede contrata seus professores',txt:'A rede ofereceu salários altos aos seus professores: as turmas renderam menos.',fx:{prod:-.08}}}),
+ scA({id:'s13',nome:'Reforma tributária',txt:'A carga de impostos sobre a receita dobra: mais 8 pontos além da alíquota normal.',imp:.08,
+  up:{nome:'Crédito tributário liberado',txt:'Uma regra de transição devolveu parte do imposto pago.',fx:{rec:.04}},
+  down:{nome:'Alunos seguram gastos',txt:'Na dúvida sobre a reforma, parte dos interessados adiou a matrícula.',fx:{dem:-.1}}}),
+ scA({id:'s14',nome:'Encargos e alvarás',txt:'Encargos trabalhistas sobem 20% e a estrutura fica 25% mais cara com alvarás, bombeiros e vigilância sanitária.',sal:1.2,ovh:1.25,
+  up:{nome:'Desoneração da folha',txt:'Uma desoneração aliviou o custo de quem tem equipe produtiva.',fx:{rec:.04}},
+  down:{nome:'Sala interditada',txt:'A fiscalização interditou uma sala por alguns dias: menos aulas dadas.',fx:{prod:-.06}}}),
+ scA({id:'s15',nome:'Alta de juros',txt:'Juros dobram: caixa negativo custa 8% por trimestre e as famílias adiam a matrícula (procura -10%).',dem:.9,juros:.08,
+  up:{nome:'Sinal de corte nos juros',txt:'A expectativa de queda nos juros destravou parte das matrículas.',fx:{dem:.1}},
+  down:{nome:'Crédito some',txt:'Alunos sem crédito atrasaram mensalidades.',fx:{rec:-.05}}}),
+ scA({id:'s16',nome:'Energia e equipamentos caros',txt:'Conta de luz e equipamentos importados encarecem a estrutura em 40% e os professores convidados em 20%.',ovh:1.4,tercM:1.2,dem:.95,
+  up:{nome:'Patrocínio de marca esportiva',txt:'Uma marca esportiva patrocinou a academia e trouxe visibilidade.',fx:{dem:.12}},
+  down:{nome:'Novo reajuste de energia',txt:'O segundo reajuste pegou a academia sem repassar: margem menor.',fx:{rec:-.05}}}),
+ scA({id:'s17',nome:'Onda fitness',txt:'Todo mundo quer treinar: procura +20% e aluno menos sensível à mensalidade.',dem:1.2,elast:1.3,
+  up:{nome:'Boom dos apps de treino',txt:'Um app de treinos indicou academias parceiras: 30% a mais de procura, só para quem tem tecnologia 50 ou mais.',fx:{boom:.15},tecMin:50},
+  down:{nome:'Equipamentos atrasados',txt:'O fornecedor atrasou a entrega de equipamentos e as turmas renderam menos.',fx:{prod:-.08}}}),
+ scA({id:'s18',nome:'Aluno chega pelo Instagram',txt:'O aluno descobre academia pelas redes: o marketing rende 50% mais, e quem tem agendamento online (tecnologia 45 ou mais) ganha 20% a mais de procura.',boom:.2,tecMin:45,mktEf:1.5,
+  up:{nome:'Vídeo viralizou',txt:'Um vídeo de treino da academia viralizou e trouxe alunos.',fx:{dem:.12}},
+  down:{nome:'Algoritmo mudou',txt:'As redes mudaram as regras e parte do alcance sumiu.',fx:{dem:-.1}}}),
+ scA({id:'s19',nome:'Selo de segurança esportiva',txt:'O conselho de educação física criou um selo de segurança: a reputação pesa mais, e lesões e reposições custam mais caro em imagem.',dem:1.05,repW:1.2,
+  up:{nome:'Empresas exigem o selo',txt:'Planos corporativos passaram a exigir o selo: quem tem reputação levou mais.',fx:{dem:.1}},
+  down:{nome:'Auditoria do selo',txt:'A auditoria pediu para refazer aulas fora do padrão de segurança.',fx:{rew:.04}}}),
+ scA({id:'s20',nome:'Crédito farto',txt:'Juros baixos e crédito fácil: procura +15% e caixa negativo custa só 1%.',dem:1.15,juros:.01,
+  up:{nome:'Crédito para planos corporativos',txt:'Empresas usaram o crédito em planos com check-in pelo app: 20% a mais de procura para quem tem tecnologia 40 ou mais.',fx:{boom:.1},tecMin:40},
+  down:{nome:'Famílias endividadas',txt:'Famílias endividadas pediram prazo e algumas não pagaram.',fx:{rec:-.05}}})
+];
+const CONS_TXT={
+ padrao:Object.fromEntries(Object.entries(CONS).map(([k,c])=>[k,{slogan:c.slogan,ben:c.ben.slice()}])),
+ academia:{
+  cCont:{slogan:'Planejamento tributário que devolve margem',ben:['Imposto sobre a receita 3,5 pontos menor no trimestre','Compensa com receita acima de cerca de R$ 430 mil no trimestre']},
+  cMkt:{slogan:'Mais alunos com o mesmo orçamento',ben:['Cada real de marketing rende 60% mais: R$ 30 mil investidos valem como R$ 48 mil','Cerca de 12% mais interessados com R$ 30 mil de marketing']},
+  cRh:{slogan:'Professores mais produtivos a partir deste trimestre',ben:['Cada professor dá conta de 8% mais alunos no trimestre','Professores novos rendem 75% no primeiro trimestre (sem a consultoria, 50%)']},
+  cOps:{slogan:'A grade de aulas no ritmo da restrição',ben:['Reposição de aulas e lesões 3 pontos menor já no trimestre da contratação','Um terço a menos de perda quando as turmas estão lotadas']},
+  anal:{slogan:'Por que deu certo, por que deu errado',ben:['Análise crítica de cada decisão diante da restrição de cada modalidade','O que pode estar enviesando a tomada de decisão da equipe e o que fazer no próximo trimestre']}}};
+let ATIVO='padrao';
+function aplicarTema(){
+ const t=AC()?'academia':'padrao';if(t===ATIVO)return;ATIVO=t;
+ const a=t==='academia';
+ SCEN=a?SCEN_A:SCEN_P;START=a?START_A:START_P;DEC0=a?DEC0_A:DEC0_P;FIELDS=a?FIELDS_A:FIELDS_P;BOT=a?BOT_A:BOT_P;ETAPA=a?ETAPA_A:ETAPA_P;ANIMAIS=a?ANIMAIS_A:ANIMAIS_P;
+ for(const [k,v] of Object.entries(CONS_TXT[t])){CONS[k].slogan=v.slogan;CONS[k].ben=v.ben}}
+// troca de tema (só antes do primeiro trimestre): empresas e decisões voltam ao início do tema escolhido
+function trocarTema(v){
+ if(S.k>0||!TEMAS[v])return;S.cfg.tema=v;aplicarTema();
+ const outros=v==='academia'?ANIMAIS_P:ANIMAIS_A;
+ S.cfg.teams.forEach((t,i)=>{const o=outros.find(a=>a[0]===t.animal);if(o||!ANIMAIS.some(a=>a[0]===t.animal)){const used=S.cfg.teams.slice(0,i).map(x=>x.animal),e=ANIMAIS.find(a=>!used.includes(a[0]))||ANIMAIS[i%ANIMAIS.length];if(!t.nome||(o&&t.nome===o[1]))t.nome=e[1];t.animal=e[0]}});
+ S.draft={};S.hist={};S.desd=[]}
+
+// ---------- motor da academia ----------
+const abertas=d=>MODS.filter(m=>Number(d['ab_'+m.id])>0);
+const profDe=(d,m)=>Number(d['ab_'+m.id])>0?Math.max(0,Math.round(Number(d['pr_'+m.id])||0)):0;
+const profTot=d=>MODS.reduce((a,m)=>a+profDe(d,m),0);
+const mktFA=(d,c)=>.55+.45*Math.sqrt(Math.max(0,d.mkt*c.mktEf*(d.cMkt?CONS.cMkt.ef:1))/30);
+function attrA(s,d,c,m){if(!(Number(d['ab_'+m.id])>0))return 0;const mn=Math.max(50,Number(d['mn_'+m.id])||m.mn);return mktFA(d,c)*Math.pow(m.mn/mn,c.elast)*(1+c.repW*(s.rep-50)/100)}
+function stepA(s,d,c,fx={},leadsOv,boomOv){
+ const f={dem:0,rec:0,prod:0,rew:0,hire:0,...fx};
+ const tu=tecUso(s,d),bm=boomOf(c,f),ok=tu>=bm.min,sm=s.m||START_A.m;
+ const pt=profTot(d),focus=.6+.25*Math.min(1,d.assist/Math.max(1,pt*.5));
+ const rewQ=Math.max(.03,Math.min(.5,s.rew+f.rew-(d.cOps?CONS.cOps.rew:0)));
+ const fator=focus*(1-rewQ)*c.prodM*(1+f.prod)*(1+tecBonus(tu))*(1+(d.cRh?CONS.cRh.prod:0));
+ const M={};let leads=0,boomL=0,boomPerdido=0;
+ for(const m of MODS){const ab=Number(d['ab_'+m.id])>0,at=attrA(s,d,c,m),mf=(c.mod&&c.mod[m.id])||1;
+  const base=!ab?0:leadsOv?leadsOv[m.id]||0:m.proc*c.dem*(1+f.dem)*mf*at;
+  const bo=!ab?0:boomOv?boomOv[m.id]||0:m.proc*bm.b*mf*at;
+  const l=base+(ok?bo:0);leads+=l;boomL+=bo;if(!ok)boomPerdido+=bo;M[m.id]={ab,base,l}}
+ const capVendas=d.vend*PA.leadPorVend*PA.conv,atend=Math.min(leads,d.vend*PA.leadPorVend);
+ const aliq=(c.impBase??0)+c.imp,aliqEf=Math.max(0,aliq-(d.cCont?CONS.cCont.imp:0)),liq=(1+f.rec)*(1-aliqEf);
+ let wip=0,capEsp=0,capBase=0,vendas=0,filaIni=0,evasao=0,perdidos=0,hired=0,fired=0,desp=0,bruta=0;
+ const st={};
+ for(const m of MODS){const x=M[m.id],a0=sm[m.id]?.a??0,f0=sm[m.id]?.f??0,p0=sm[m.id]?.p??0,prof=profDe(d,m),mn=Number(d['mn_'+m.id])||m.mn;
+  hired+=Math.max(0,prof-p0);fired+=Math.max(0,p0-prof);filaIni+=f0;
+  if(!x.ab){perdidos+=a0+f0;st[m.id]={a:0,f:0,p:0};x.prof=0;x.mn=mn;x.a0=a0;x.fechou=a0+f0;continue}
+  const churn=Math.min(.6,PA.churn*(c.churn||1)*Math.pow(mn/m.mn,2.5)*(1-(s.rep-50)/250));
+  const ret=a0*(1-churn),nv=leads>0?atend*x.l/leads*PA.conv:0;
+  const espEff=prof-Math.max(0,prof-p0)*(d.cRh?.25:.5);
+  const cb=espEff*m.cap*fator,w=ret+f0+nv;
+  let mt=d.regra==='empurrar'&&cb>0?1/(1+.6*Math.max(0,w/cb-1)):1;if(d.cOps)mt=1-(1-mt)*2/3;
+  const ce=cb*mt;
+  Object.assign(x,{prof,mn,a0,f0,churn,ret,ev:a0*churn,nv,wip:w,capBase:cb,mt,capEsp:ce,own:Math.min(w,ce)});
+  wip+=w;capEsp+=ce;capBase+=cb;vendas+=nv;evasao+=a0*churn}
+ const defs=MODS.map(m=>M[m.id].ab?M[m.id].wip-M[m.id].own:0),sd=defs.reduce((a,b)=>a+b,0),tercU=Math.min(d.terc,sd);
+ let entregues=0,cancel=0,fila=0,wRes={mercado:0,vendas:0,entrega:0};
+ MODS.forEach((m,i)=>{const x=M[m.id];if(!x.ab)return;
+  x.terc=sd>0?defs[i]/sd*tercU:0;x.served=x.own+x.terc;const resto=x.wip-x.served;
+  x.cancel=Math.min(resto,resto*(d.regra==='empurrar'?.3:.12)*c.cancel);x.fila=resto-x.cancel;
+  const intv=leads>0?d.vend*PA.leadPorVend*x.l/leads:d.vend*PA.leadPorVend/Math.max(1,abertas(d).length);
+  x.etapas={mercado:x.ret+x.f0+x.l*PA.conv,vendas:x.ret+x.f0+intv*PA.conv,entrega:x.capEsp+x.terc};
+  x.restr=Object.entries(x.etapas).sort((a,b)=>a[1]-b[1])[0][0];
+  x.bruta=x.served*x.mn*3/1000*(1+f.rec);
+  x.custo=x.prof*m.sal*c.sal+m.fixo*c.ovh;
+  x.contrib=x.served*x.mn*3/1000*liq-x.terc*PA.custoTerc*c.tercM-x.custo;
+  wRes[x.restr]+=x.etapas.mercado*x.mn;
+  entregues+=x.served;cancel+=x.cancel;fila+=x.fila;bruta+=x.bruta;
+  st[m.id]={a:x.served,f:x.fila,p:x.prof}});
+ const SL=wip>0?entregues/wip:1;
+ let rep=s.rep+(SL-.7)*25-(rewQ-.15)*20-(wip>0?cancel/wip:0)*15-(entregues>0?tercU/entregues:0)*6-Math.min(8,perdidos*.04);
+ rep=Math.max(0,Math.min(100,rep));
+ const mt=capBase>0?capEsp/capBase:1;
+ const rew=rewApos(s.rew,d.trein,mt<.85);
+ const imposto=bruta*aliqEf,receita=bruta-imposto,impEcon=bruta*(aliq-aliqEf),cCons=custoCons(d);
+ const cTerc=tercU*PA.custoTerc*c.tercM,ganho=receita-cTerc;
+ const juros=s.caixa<0?-s.caixa*c.juros:0;
+ const salProf=MODS.reduce((a,m)=>a+profDe(d,m)*m.sal*c.sal,0),fixos=abertas(d).reduce((a,m)=>a+m.fixo*c.ovh,0);
+ const hiresAll=hired+Math.max(0,d.vend-s.vend),firesAll=fired+Math.max(0,s.vend-d.vend);
+ desp=salProf+d.vend*PA.salVend+d.assist*PA.salAss+d.mkt+d.trein+(d.tec||0)+PA.overhead*c.ovh+fixos+hiresAll*PA.contr*c.hire*(1+f.hire)+firesAll*PA.demis+juros+cCons;
+ const lucro=ganho-desp;
+ const restr=Object.entries(wRes).sort((a,b)=>b[1]-a[1])[0][0];
+ const restrMods=MODS.filter(m=>M[m.id].ab&&M[m.id].restr===restr).map(m=>m.id);
+ const etapas={mercado:0,vendas:0,entrega:0};for(const m of MODS)if(M[m.id].ab)for(const k in etapas)etapas[k]+=M[m.id].etapas[k];
+ const tec=Math.max(0,(s.tec??30)-4+(d.tec||0)*.6);
+ const cont={};for(const k of EXTRAS)if(d[k]>0&&k!=='anal'){const rr=((s.cont?.[k]||0)>0?s.cont[k]:d[k])-1;if(rr>0)cont[k]=rr}
+ const mods=Object.fromEntries(MODS.map(m=>{const x=M[m.id];return [m.id,x.ab?{ab:1,prof:x.prof,mn:x.mn,leads:x.l,base:x.base,a0:x.a0,ret:x.ret,ev:x.ev,churn:x.churn,novos:x.nv,fila0:x.f0,wip:x.wip,capBase:x.capBase,capEsp:x.capEsp,mt:x.mt,served:x.served,terc:x.terc,cancel:x.cancel,fila:x.fila,etapas:x.etapas,restr:x.restr,bruta:x.bruta,custo:x.custo,contrib:x.contrib}:{ab:0,prof:0,mn:x.mn,fechou:x.fechou||0,served:0,contrib:0}]}));
+ return {s:{caixa:s.caixa+lucro,esp:profTot(d),vend:d.vend,assist:d.assist,rep,rew,fila,lucroAc:s.lucroAc+lucro,tec,cont,m:st},
+  r:{esp:profTot(d),vend:d.vend,assist:d.assist,tecUso:tu,boom:bm.b>0?{min:bm.min,ok,leads:boomL}:null,boomPerdido,leads,vendas,capVendas,capEsp,capBase,mt,wip,entregues,tercU,cancel,fila,filaIni,SL,rep,rew,bruta,imposto,receita,cTerc,ganho,juros,desp,lucro,etapas,restr,restrMods,focus,cCons,impEcon,evasao,perdidos,mods,leadsBase:Object.fromEntries(MODS.map(m=>[m.id,M[m.id].base])),alunos:entregues}};
+}
+function rodadaA(list,c,modo,fx){
+ if(modo!=='competitivo')return list.map(x=>stepA(x.s,x.d,c,fx));
+ const bm=boomOf(c,fx),lo=list.map(()=>({})),bo=list.map(()=>({})),share=list.map(()=>[0,0]);
+ for(const m of MODS){const at=list.map(x=>attrA(x.s,x.d,c,m)),sa=at.reduce((a,b)=>a+b,0),mf=(c.mod&&c.mod[m.id])||1;
+  const total=m.proc*c.dem*(1+(fx.dem||0))*mf*sa,pool=m.proc*bm.b*mf*sa;
+  const w=at.map(a=>a**1.6),sw=w.reduce((a,b)=>a+b,0)||1;
+  const el=list.map(x=>tecUso(x.s,x.d)>=bm.min),we=w.map((v,i)=>el[i]?v:0),swe=we.reduce((a,b)=>a+b,0);
+  list.forEach((_,i)=>{lo[i][m.id]=total*w[i]/sw;bo[i][m.id]=el[i]?(swe?pool*we[i]/swe:0):pool*w[i]/sw;share[i][0]+=lo[i][m.id];share[i][1]+=total})}
+ return list.map((x,i)=>{const o=stepA(x.s,x.d,c,fx,lo[i],bo[i]);o.r.share=share[i][1]>0?share[i][0]/share[i][1]:0;return o});
+}
+// ---------- textos da academia ----------
+const nm=id=>MOD[id].nome;
+const ct=m=>m.curto||m.nome;
+const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+const rsMes=v=>'R$ '+nf(v);
+function hojeTxt(s){return `${s.esp} professores, ${s.vend} consultores, ${s.assist} na recepção · ${nf(MODS.reduce((a,m)=>a+(s.m?.[m.id]?.a||0),0))} alunos · tecnologia ${nf(s.tec??30)} · reposição ${pct(s.rew)} · caixa <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span>`}
+function camposA(tid,d,dis){
+ const g=FIELDS_A.filter(([f])=>!f.includes('_'));
+ return `${g.map(([f,l,u,mn,mx,st])=>`<label class="f" for="${tid}-${f}"><span>${l}<small>${u}</small></span><input type="number" inputmode="decimal" id="${tid}-${f}" data-f="${f}" min="${mn}" max="${mx}" step="${st}" value="${d[f]}"${dis}></label>`).join('')}
+ <p class="note" style="margin:14px 0 6px">Por modalidade: desmarque para deixar de oferecer. Fechar libera os professores e o custo do espaço, mas a academia perde os alunos daquela modalidade.</p>
+ <table class="modt dec"><thead><tr><th>Modalidade</th><th title="Oferecer a modalidade">Abre</th><th>Prof.</th><th>R$/mês</th></tr></thead><tbody>${MODS.map(m=>{const ab=Number(d['ab_'+m.id])>0;return `<tr class="${ab?'':'off'}"><td><b>${ct(m)}</b></td><td><input type="checkbox" aria-label="Oferecer ${m.nome}" data-f="ab_${m.id}"${ab?' checked':''}${dis}></td><td><input type="number" inputmode="numeric" aria-label="Professores de ${m.nome}" data-f="pr_${m.id}" min="0" max="12" step="1" value="${d['pr_'+m.id]}"${dis||(ab?'':' disabled')}></td><td><input type="number" inputmode="numeric" aria-label="Mensalidade de ${m.nome}" data-f="mn_${m.id}" min="80" max="700" step="10" value="${d['mn_'+m.id]}"${dis||(ab?'':' disabled')}></td></tr>`}).join('')}</tbody></table>`}
+function flowCardA(t,i,r){
+ if(!r||!r.mods)return'';
+ const row=m=>{const x=r.mods[m.id];if(!x.ab)return `<div class="row"><span>${ct(m)}</span><span class="note">fechada</span><span></span></div>`;
+  const quer=Math.min(x.etapas.mercado,x.etapas.vendas),vag=x.etapas.entrega,mx=Math.max(quer,vag,1);
+  return `<div class="row"><span title="${esc(m.nome)}">${ct(m)}</span><div class="bar ${x.restr==='entrega'?'c':''}" title="${nf(quer)} alunos querendo treinar, ${nf(vag)} vagas"><i style="width:${(Math.min(quer,vag)/mx*100).toFixed(1)}%"></i></div><span class="num" style="text-align:right">${ETAPA_A[x.restr].slice(0,4)}.</span></div>`};
+ return `<div class="hud flow"><div class="th">${emb(t,i,34)}<h3>${esc(t.nome)}</h3></div>${MODS.map(row).join('')}
+ <p class="note" style="margin:8px 0 0">Restrição principal: <span class="tag">${ETAPA_A[r.restr]}</span>${r.restrMods?.length?' em '+lista(r.restrMods.map(nm)):''} · <b class="num">${nf(r.entregues)}</b> alunos · lista de espera <b class="num">${nf(r.fila)}</b>. Barra amarela: turma lotada.</p>${r.boom&&!r.boom.ok?`<p class="note" style="margin:6px 0 0;color:var(--red)">Perdeu a oportunidade: tecnologia ${nf(r.tecUso)}, mínimo ${r.boom.min}</p>`:''}</div>`}
+const dreRowsA=()=>[['Cenário',(r,j)=>esc(scenOf(j).nome)],['Professores',r=>r.esp??''],['Consultores',r=>r.vend??''],['Recepção e monitores',r=>r.assist??''],['Modalidades abertas',r=>MODS.filter(m=>r.mods?.[m.id]?.ab).length],['Desdobramento',(r,j)=>{const d=desdOf(j);return d?(d.tipo==='up'?'Melhora':'Piora'):'Nenhum'}],...(S.cfg.modo==='competitivo'?[['Fatia da procura',r=>r.share!=null?pct(r.share):'']]:[]),['Interessados',r=>nf(r.leads)],['Matrículas novas',r=>nf(r.vendas)],['Alunos que saíram (evasão)',r=>nf(r.evasao||0)],['Alunos ativos',r=>nf(r.entregues)],['Com professor convidado',r=>nf(r.tercU)],['Desistiram sem vaga',r=>nf(r.cancel)],['Lista de espera no fim',r=>nf(r.fila)],['Alunos perdidos ao fechar',r=>nf(r.perdidos||0)],['Restrição',r=>ETAPA_A[r.restr]+(r.restrMods?.length?' ('+r.restrMods.map(nm).join(', ')+')':'')],['Tecnologia no trimestre',r=>r.tecUso!=null?nf(r.tecUso):''],['Interessados perdidos (tecnologia)',r=>nf(r.boomPerdido||0)],
+ ...MODS.map(m=>['Alunos · '+m.nome,r=>r.mods?.[m.id]?.ab?nf(r.mods[m.id].served):'fechada']),
+ ['Receita',r=>rs(r.bruta??r.receita)],['Impostos',r=>rs(-(r.imposto||0))],['Custo professores convidados',r=>rs(-r.cTerc)],['Ganho (T)',r=>rs(r.ganho)],['Juros',r=>rs(-(r.juros||0))],['Consultorias e análise',r=>rs(-(r.cCons||0))],['Imposto economizado',r=>rs(r.impEcon||0)],['Despesa operacional (DO)',r=>rs(-r.desp)],['Lucro (T − DO)',r=>`<b class="${r.lucro<0?'neg':''}">${rs(r.lucro)}</b>`],
+ ...MODS.map(m=>['Contribuição · '+m.nome,r=>r.mods?.[m.id]?.ab?`<span class="${r.mods[m.id].contrib<0?'neg':''}">${rs(r.mods[m.id].contrib)}</span>`:'—']),
+ ['Reputação',r=>nf(r.rep)],['Reposição seguinte',r=>pct(r.rew)]];
+function capProx(s,m){const p=s.m?.[m.id]?.p||0,foc=.6+.25*Math.min(1,s.assist/Math.max(1,s.esp*.5));return p*m.cap*foc*(1-s.rew)*(1+tecBonus(s.tec??30))}
+function quadroA(id,j){const s=H(id)[j].s,d={...DEC0_A,...H(id)[j].d},foc=.6+.25*Math.min(1,s.assist/Math.max(1,s.esp*.5)),cV=s.vend*PA.leadPorVend*PA.conv,al=MODS.reduce((a,m)=>a+(s.m?.[m.id]?.a||0),0);
+ return `<p class="note" style="margin:0 0 6px">Sua academia agora e a capacidade para o próximo trimestre (sem contratar nem treinar):</p><div class="stats q">${[[s.esp,'professores'],[s.vend,'consultores'],[s.assist,'recepção e monitores'],[nf(al),'alunos ativos'],[nf(cV),'matrículas possíveis'],[nf(s.fila),'na lista de espera'],[pct(s.rew),'reposição e lesões'],[pct(foc),'foco dos professores'],[rs(s.caixa),'caixa']].map(([v,l])=>`<div class="stat"><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>
+ <div class="scroll"><table class="modt"><thead><tr><th>Modalidade</th><th class="r">Alunos</th><th class="r">Vagas</th><th class="r">Espera</th><th class="r">Professores</th><th class="r">Mensalidade</th></tr></thead><tbody>${MODS.map(m=>{const x=s.m?.[m.id]||{};return Number(d['ab_'+m.id])>0?`<tr><td>${m.nome}</td><td class="r">${nf(x.a||0)}</td><td class="r">${nf(capProx(s,m))}</td><td class="r">${nf(x.f||0)}</td><td class="r">${x.p||0}</td><td class="r">${rsMes(d['mn_'+m.id])}</td></tr>`:`<tr class="off"><td>${m.nome}</td><td colspan="5" class="note">fechada</td></tr>`}).join('')}</tbody></table></div>`}
+function relatorioA(id,j){
+ const h=H(id),x=h[j];if(!x)return[];
+ const r=x.r,d={...DEC0_A,...x.d},s=x.s,prev=j>0?h[j-1].s:{...START_A},pd=j>0?{...DEC0_A,...h[j-1].d}:{...DEC0_A},dd=desdOf(j),out=[];
+ const add=(t,txt)=>out.push({t,txt}),A=MODS.filter(m=>r.mods[m.id].ab);
+ add(r.lucro>=0?'bom':'ruim',`Lucro de ${rs(r.lucro)} no trimestre: ganho de ${rs(r.ganho)} menos despesa operacional de ${rs(r.desp)}. A academia terminou com ${nf(r.entregues)} alunos ativos.`);
+ add('info',`Restrição de cada modalidade: ${A.map(m=>m.nome+' '+ETAPA_A[r.mods[m.id].restr].toLowerCase()).join(' · ')}.`);
+ for(const m of A){const y=r.mods[m.id];
+  if(y.restr==='entrega'&&y.wip>y.served+1)add(y.fila+y.cancel>3?'ruim':'info',`${m.nome} lotou: ${nf(y.wip)} alunos queriam treinar e havia vagas para ${nf(y.etapas.entrega)}. ${nf(y.cancel)} desistiram e ${nf(y.fila)} ficaram na lista de espera.`)}
+ const sobra=A.filter(m=>r.mods[m.id].restr==='mercado'&&r.mods[m.id].etapas.entrega>r.mods[m.id].wip*1.25);
+ if(sobra.length)add('info',`Sobrou vaga em ${lista(sobra.map(m=>m.nome+' ('+nf(r.mods[m.id].etapas.entrega-r.mods[m.id].wip)+')'))}: nessas modalidades a restrição é a procura, não os professores.`);
+ if(r.restr==='vendas'||A.some(m=>r.mods[m.id].restr==='vendas'))add('info',`Os ${d.vend} consultores atendem até ${nf(d.vend*PA.leadPorVend)} interessados, e chegaram ${nf(r.leads)}: parte dos interessados não foi atendida.`);
+ for(const m of MODS){const y=r.mods[m.id];
+  if(!y.ab&&Number(pd['ab_'+m.id])>0)add('info',`${m.nome} foi fechada: a academia economizou cerca de ${rs(m.fixo+(pd['pr_'+m.id]||0)*m.sal)} por trimestre em professores e espaço e perdeu ${nf(y.fechou)} alunos.${j>0&&h[j-1].r.mods?.[m.id]?.contrib>0?` No trimestre anterior, ${m.nome} contribuía com ${rs(h[j-1].r.mods[m.id].contrib)}: a academia abriu mão desse ganho.`:''}`);
+  else if(y.ab&&!(Number(pd['ab_'+m.id])>0))add('info',`${m.nome} foi reaberta e começa do zero: ${nf(y.served)} alunos no primeiro trimestre.`);
+  else if(y.ab&&y.contrib<0)add('ruim',`${m.nome} deu contribuição negativa (${rs(y.contrib)}): a receita líquida não cobriu professores e o custo do ${m.esp}.`)}
+ if(r.boom){if(r.boom.ok)add('bom',`Oportunidade aproveitada: a procura extra exigia tecnologia ${r.boom.min} ou mais. Com índice ${nf(r.tecUso)}, a academia recebeu cerca de ${nf(r.boom.leads)} interessados a mais.`);
+  else add('ruim',`Oportunidade perdida: a procura extra era só para academias com tecnologia ${r.boom.min} ou mais. A sua estava em ${nf(r.tecUso)} e deixou passar cerca de ${nf(r.boomPerdido)} interessados.`)}
+ if(d.regra==='empurrar'&&r.mt<.95)add('ruim',`Encaixar todos nas turmas lotou as aulas: os professores renderam ${pct(1-r.mt)} a menos, e quem não teve atenção desistiu.`);
+ if(d.regra==='ritmo'&&r.wip>r.capEsp+.5)add('bom','A lista de espera evitou aulas lotadas e segurou as desistências.');
+ if(r.restr==='entrega'&&d.mkt>pd.mkt+4)add('ruim',`O marketing subiu para ${rs(d.mkt)}, mas as turmas lotadas eram a restrição: parte dos interessados virou lista de espera e desistência.`);
+ if(r.restr==='mercado'&&d.mkt>pd.mkt+4)add('bom','Mais marketing ajudou, porque a restrição estava na procura.');
+ if(d.assist>0)add('bom',`A recepção e os monitores (${d.assist}) liberaram os professores: ${pct(r.focus)} do tempo deles foi para aula (sem apoio seria 60%).`);
+ const novos=A.filter(m=>profDe(d,m)>(prev.m?.[m.id]?.p||0));
+ if(novos.length)add(novos.every(m=>r.mods[m.id].restr==='entrega')?'info':'ruim',`Professores contratados em ${lista(novos.map(m=>m.nome))}, rendendo metade neste primeiro trimestre.${novos.some(m=>r.mods[m.id].restr!=='entrega')?' Onde a turma não estava lotada, a vaga nova ficou vazia.':''}`);
+ if(d.trein>0)add(prev.rew-s.rew<.02?'ruim':'bom',prev.rew-s.rew<.02?`A reposição de aulas já estava baixa (${pct(prev.rew)}): a formação de ${rs(d.trein)} reduziu pouco.`:`A formação de professores (${rs(d.trein)}) baixa reposições e lesões de ${pct(prev.rew)} para ${pct(s.rew)} no próximo trimestre.`);
+ else if(s.rew>=.18)add('info',`Reposição de aulas e lesões seguem em ${pct(s.rew)}: boa parte da capacidade dos professores vai para refazer aula.`);
+ for(const m of A){const a=Number(d['mn_'+m.id]),b=Number(pd['mn_'+m.id]),y=r.mods[m.id];if(a===b||!(Number(pd['ab_'+m.id])>0))continue;
+  if(a<b)add(y.restr==='entrega'?'ruim':'info',`Mensalidade de ${m.nome} caiu para ${rsMes(a)}: entrou mais procura${y.restr==='entrega'?', mas a turma já estava cheia, e cada aluno passou a pagar menos':''}.`);
+  else add(y.restr==='entrega'?'bom':'info',`Mensalidade de ${m.nome} subiu para ${rsMes(a)}: menos procura e um pouco mais de evasão, com mais receita por aluno${y.restr==='entrega'?', boa escolha com a turma lotada':''}.`)}
+ if(r.cancel>=1)add('ruim',`${nf(r.cancel)} interessados desistiram por falta de vaga. A reputação foi de ${nf(prev.rep)} para ${nf(s.rep)}.`);
+ else if(s.rep>prev.rep+1)add('bom',`Turmas bem atendidas: a reputação subiu de ${nf(prev.rep)} para ${nf(s.rep)}, e isso traz procura.`);
+ if(r.tercU>.5)add('info',`Professores convidados atenderam ${nf(r.tercU)} alunos, ao custo de ${rs(r.cTerc)}.`);
+ if(d.tec>0)add('info',`O investimento de ${rs(d.tec)} no app e no sistema leva o índice de tecnologia para ${nf(s.tec)} no próximo trimestre.`);
+ else add('info',`Sem investimento, o app e o sistema se desatualizam: o índice caiu para ${nf(s.tec)}.`);
+ if(d.cCont)add(r.impEcon>=CONS.cCont.custo?'bom':'ruim',`Gestão 360 (contabilidade) economizou ${rs(r.impEcon)} de impostos, para um custo de ${rs(CONS.cCont.custo)}.`);
+ if(d.cMkt)add(r.restr==='mercado'?'bom':'ruim',`Ecsilab Marketing fez cada real de marketing render 60% mais${r.restr==='mercado'?', e a procura era a restrição':', mas a restrição estava em '+ETAPA_A[r.restr]+': a procura extra não virou aluno'}.`);
+ if(d.cRh)add(r.restr==='entrega'?'bom':'ruim',`MS Consulting (RH) aumentou a produtividade dos professores${r.restr==='entrega'?', exatamente na restrição':', mas as turmas não eram a restrição'}.`);
+ if(d.cOps)add(r.restr==='entrega'?'bom':'ruim',`Écsilab Operações reduziu reposições e a perda das turmas lotadas${r.restr==='entrega'?', direto na restrição':', mas as turmas não eram a restrição'}.`);
+ if(s.cont&&Object.keys(s.cont).length)add('info',`Contratos em andamento no próximo trimestre: ${Object.entries(s.cont).map(([f,n])=>nomeServ(f)+' (mais '+n+')').join(', ')}.`);
+ if(r.share!=null)add('info',`Fatia da procura disputada: ${pct(r.share)}.`);
+ if(r.juros>.5)add('ruim',`Caixa negativo custou ${rs(r.juros)} de juros.`);
+ if(dd)add(dd.tipo==='up'?'bom':'ruim',`Desdobramento do cenário: ${dd.nome}.`);
+ const lot=A.filter(m=>r.mods[m.id].restr==='entrega').map(m=>m.nome);
+ add('dica',r.restr==='entrega'?`Próximo passo: explorar as turmas lotadas${lot.length?' ('+lista(lot)+')':''} antes de contratar: recepção e monitores, formação, lista de espera, mensalidade maior onde não há vaga.`:r.restr==='vendas'?'Próximo passo: reforçar os consultores de matrícula, que agora seguram o resultado.':'Próximo passo: gerar procura nas modalidades com vaga (marketing, mensalidade, app) e rever as que não se pagam.');
+ return out}
+function contrafactualA(id,j,mud){
+ const h=H(id),x=h[j];if(!x)return null;
+ const prev=j>0?h[j-1].s:{...START_A},rk=RISCO[S.cfg.risco]||RISCO.nenhum;
+ const c={...scenOf(j),impBase:(S.cfg.imp??8)/100},fx=fxDe(c,S.desd[j],rk.k);
+ const mexeDem=Object.keys(mud).some(k=>k==='mkt'||k==='cMkt'||k.startsWith('mn_')||k.startsWith('ab_'));
+ const lo=S.cfg.modo==='competitivo'&&x.r.share!=null&&!mexeDem?x.r.leadsBase:undefined;
+ return stepA(prev,{...x.d,...mud},c,fx,lo).r.lucro}
+function atacouA(d,pd,rs0,r){
+ const em=id=>!r||!r.mods?true:r.mods[id]?.restr===rs0;
+ if(rs0==='entrega')return d.assist>pd.assist||d.trein>0||d.regra==='ritmo'||d.terc>pd.terc||d.cRh>0||d.cOps>0||MODS.some(m=>em(m.id)&&(profDe(d,m)>profDe(pd,m)||Number(d['mn_'+m.id])>Number(pd['mn_'+m.id])));
+ if(rs0==='vendas')return d.vend>pd.vend;
+ return d.mkt>pd.mkt||d.cMkt>0||d.tec>0||MODS.some(m=>em(m.id)&&Number(d['mn_'+m.id])<Number(pd['mn_'+m.id]))}
+function viesesA(id,j){
+ const h=H(id),x=h[j];if(!x)return [];
+ const r=x.r,d={...DEC0_A,...x.d},s=x.s,prev=j>0?h[j-1].s:{...START_A},pd=j>0?{...DEC0_A,...h[j-1].d}:{...DEC0_A},pr=j>0?h[j-1].r:null,rs0=r.restr;
+ const out=[],V=(n,t)=>out.push({n,t}),A=MODS.filter(m=>r.mods[m.id].ab);
+ const fora=[];if(d.mkt>pd.mkt+4&&rs0!=='mercado')fora.push('marketing');if(d.vend>pd.vend&&rs0!=='vendas')fora.push('consultores');
+ const profFolga=A.filter(m=>profDe(d,m)>profDe(pd,m)&&r.mods[m.id].restr!=='entrega');if(profFolga.length)fora.push('professores de '+lista(profFolga.map(m=>m.nome)));
+ if(d.cMkt&&rs0!=='mercado')fora.push('consultoria de marketing');if(d.cRh&&rs0!=='entrega')fora.push('consultoria de RH');
+ if(fora.length)V('Otimização local',`A equipe reforçou ${fora.join(', ')} enquanto a restrição estava em ${ETAPA_A[rs0]}${r.restrMods?.length?' ('+lista(r.restrMods.map(nm))+')':''}. É a tendência de melhorar a área mais visível, e não a que limita a academia. Pergunta para a próxima rodada: "isso aumenta o número de alunos que a restrição deixa passar?"`);
+ if(d.regra==='empurrar'&&r.mt<.95)V('Viés da ocupação total',`A crença de que turma cheia é turma eficiente. Encaixar todos lotou as aulas e os professores renderam ${pct(1-r.mt)} a menos.`);
+ if(j>0&&FIELDS_A.every(([f])=>Number(d[f])===Number(pd[f]))&&d.regra===pd.regra&&(r.lucro<0||r.fila>prev.fila+3))V('Viés do status quo (ancoragem)',`As decisões ficaram iguais às do trimestre anterior, mesmo com ${r.lucro<0?'prejuízo':'a lista de espera crescendo'}. A decisão anterior virou âncora.`);
+ if(pr&&pr.restr===rs0&&!atacouA(d,pd,rs0,r))V('Viés de confirmação',`A restrição já era ${ETAPA_A[rs0]} no trimestre anterior, e nenhuma decisão deste trimestre atacou essa etapa. É comum buscar os sinais que confirmam o plano que a equipe já tinha.`);
+ if(d.trein===0&&(d.tec||0)===0&&(prev.rew>.15||(s.tec??30)<40))V('Miopia de curto prazo',`Sem formação de professores e sem investir no app, com reposição em ${pct(prev.rew)} e tecnologia em ${nf(s.tec??30)}. Cortar o que não aparece no lucro do trimestre enfraquece os próximos.`);
+ const dm=MODS.filter(m=>Math.abs(Number(d['mn_'+m.id])-Number(pd['mn_'+m.id]))>=80);
+ if(profTot(d)-profTot(pd)>=4||d.vend-pd.vend>=2||dm.length||d.mkt-pd.mkt>=60)V('Excesso de confiança',`A equipe fez uma mudança grande de uma vez (${[profTot(d)-profTot(pd)>=4?'+'+(profTot(d)-profTot(pd))+' professores':'',d.vend-pd.vend>=2?'+'+(d.vend-pd.vend)+' consultores':'',...dm.map(m=>'mensalidade de '+m.nome+' de '+rsMes(pd['mn_'+m.id])+' para '+rsMes(d['mn_'+m.id])),d.mkt-pd.mkt>=60?'marketing +'+rs(d.mkt-pd.mkt):''].filter(Boolean).join(', ')}). Apostas grandes sem testar o efeito aumentam o risco de errar a mão.`);
+ const bx=A.filter(m=>Number(d['mn_'+m.id])<Number(pd['mn_'+m.id])&&r.mods[m.id].restr==='entrega');
+ if(bx.length)V('Ilusão do preço baixo',`Baixar a mensalidade de ${lista(bx.map(m=>m.nome))} com a turma lotada. A academia abriu mão de receita sem ter vaga para os alunos extras.`);
+ const ocio=A.filter(m=>r.mods[m.id].restr!=='entrega'&&r.mods[m.id].etapas.entrega>r.mods[m.id].wip*1.4&&profDe(d,m)>=profDe(pd,m)&&profDe(d,m)>1);
+ if(ocio.length)V('Aversão à perda',`${lista(ocio.map(m=>m.nome))} tinha muita vaga sobrando e a equipe manteve todos os professores. Cortar parece perda, mas capacidade que não vira aluno é só custo.`);
+ const fech=MODS.filter(m=>!r.mods[m.id].ab&&Number(pd['ab_'+m.id])>0&&pr?.mods?.[m.id]?.contrib>0);
+ if(fech.length)V('Ilusão do custo rateado',`A equipe fechou ${lista(fech.map(m=>m.nome))}, que contribuía com ${lista(fech.map(m=>rs(pr.mods[m.id].contrib)))} no trimestre anterior. Com aluguel, recepção e estrutura divididos entre as modalidades, ela parecia dar prejuízo; mas esses custos continuam depois de fechar, e a contribuição sumiu.`);
+ const afund=A.filter(m=>r.mods[m.id].contrib<0&&pr?.mods?.[m.id]?.ab&&pr.mods[m.id].contrib<0&&Number(d['mn_'+m.id])===Number(pd['mn_'+m.id])&&profDe(d,m)>=profDe(pd,m));
+ if(afund.length)V('Viés do custo afundado',`${lista(afund.map(m=>m.nome))} deu contribuição negativa por dois trimestres seguidos e nada mudou. O que já foi investido na modalidade não volta: a pergunta é se ela paga os próprios professores e espaço daqui para frente. Se não paga, reprecificar, reduzir a equipe ou fechar.`);
+ return out}
+function impactosA(id,j){
+ const h=H(id),x=h[j];if(!x)return [];
+ const d={...DEC0_A,...x.d},pd=j>0?{...DEC0_A,...h[j-1].d}:{...DEC0_A},out=[];
+ const ef=(mud,txt)=>{const l=contrafactualA(id,j,mud);if(l!=null)out.push({txt,v:x.r.lucro-l,j})};
+ if(d.mkt!==pd.mkt)ef({mkt:pd.mkt},`Marketing de ${rs(pd.mkt)} para ${rs(d.mkt)}`);
+ if(d.vend!==pd.vend)ef({vend:pd.vend},`Consultores de ${pd.vend} para ${d.vend}`);
+ if(d.assist!==pd.assist)ef({assist:pd.assist},`Recepção e monitores de ${pd.assist} para ${d.assist}`);
+ if(d.regra!==pd.regra)ef({regra:pd.regra},d.regra==='ritmo'?'Passar a usar lista de espera':'Voltar a encaixar todos');
+ if(d.terc!==pd.terc)ef({terc:pd.terc},`Professores convidados de ${pd.terc} para ${d.terc} alunos`);
+ for(const m of MODS){const a='ab_'+m.id,p='pr_'+m.id,n='mn_'+m.id;
+  if(Number(d[a])!==Number(pd[a])){ef({[a]:pd[a],[p]:pd[p]},Number(d[a])>0?'Reabrir '+m.nome:'Fechar '+m.nome);continue}
+  if(!(Number(d[a])>0))continue;
+  if(Number(d[p])!==Number(pd[p]))ef({[p]:pd[p]},`Professores de ${m.nome}: de ${pd[p]} para ${d[p]}`);
+  if(Number(d[n])!==Number(pd[n]))ef({[n]:pd[n]},`Mensalidade de ${m.nome}: de ${rsMes(pd[n])} para ${rsMes(d[n])}`)}
+ for(const f of EXTRAS)if(f!=='anal'&&d[f]>0)ef({[f]:0},`Contratar ${nomeServ(f)}`);
+ return out}
+function analiseA(id,j){
+ const h=H(id),x=h[j];if(!x)return '';
+ const r=x.r,d={...DEC0_A,...x.d},s=x.s,prev=j>0?h[j-1].s:{...START_A},pd=j>0?{...DEC0_A,...h[j-1].d}:{...DEC0_A},cs=scenOf(j),rs0=r.restr,A=MODS.filter(m=>r.mods[m.id].ab);
+ const out=[],ok=[],vies=[],rec=[],liq=1-((S.cfg.imp??8)/100);
+ const ef=mud=>{const l=contrafactualA(id,j,mud);return l==null?null:r.lucro-l};
+ const imp=v=>v==null?'':` (impacto estimado no lucro: ${v>=0?'+':''}${rs(v)})`;
+ out.push(`<p>No trimestre ${j+1} (${esc(cs.nome)}), a restrição principal foi <b>${ETAPA_A[rs0]}</b>${r.restrMods?.length?' em '+lista(r.restrMods.map(nm)):''}. Numa academia com várias modalidades, cada uma tem a sua restrição:</p>`);
+ out.push(`<div class="scroll"><table class="modt"><thead><tr><th>Modalidade</th><th class="r">Querem treinar</th><th class="r">Vagas</th><th class="r">Alunos</th><th>Restrição</th><th class="r">Contribuição</th></tr></thead><tbody>${MODS.map(m=>{const y=r.mods[m.id];return y.ab?`<tr><td>${m.nome}</td><td class="r">${nf(Math.min(y.etapas.mercado,y.etapas.vendas))}</td><td class="r">${nf(y.etapas.entrega)}</td><td class="r">${nf(y.served)}</td><td>${ETAPA_A[y.restr]}</td><td class="r ${y.contrib<0?'neg':''}">${rs(y.contrib)}</td></tr>`:`<tr class="off"><td>${m.nome}</td><td colspan="5" class="note">fechada${y.fechou?' neste trimestre: '+nf(y.fechou)+' alunos perdidos':''}</td></tr>`}).join('')}</tbody></table></div>`);
+ const lot=A.filter(m=>r.mods[m.id].restr==='entrega');
+ if(lot.length)out.push(`<p>Nas modalidades lotadas, cada vaga a mais vale três mensalidades por trimestre, já sem impostos: ${lista(lot.map(m=>m.nome+', cerca de '+rs(r.mods[m.id].mn*3/1000*liq)+' por aluno'))}. Nas modalidades com vaga sobrando, uma vaga a mais vale zero.</p>`);
+ for(const m of A){const y=r.mods[m.id];if(y.restr!=='entrega'&&y.etapas.entrega>y.wip*1.25&&y.prof>0){const porP=y.capEsp/y.prof,oc=Math.floor((y.etapas.entrega-y.terc-y.wip)/Math.max(1,porP));if(oc>=1)out.push(`<p>${m.nome} tinha vaga para ${nf(y.etapas.entrega)} e ${nf(y.wip)} alunos: o equivalente a ${oc} professor(es) sem turma, cerca de ${rs(oc*m.sal)} por trimestre.</p>`)}}
+ out.push(`<p>${r.lucro>=0?'<b style="color:var(--grn)">Resultado positivo</b>':'<b style="color:var(--red)">Resultado negativo</b>'}: ${rs(r.lucro)}. A soma das contribuições das modalidades foi ${rs(A.reduce((a,m)=>a+r.mods[m.id].contrib,0))}; dela saem a estrutura comum (aluguel, recepção, consultores, marketing, app) de ${rs(r.desp-MODS.reduce((a,m)=>a+(r.mods[m.id].custo||0),0))}. Contribuição = mensalidades líquidas de impostos menos professores e o espaço da própria modalidade: é ela que diz se vale manter uma modalidade aberta, não o custo rateado.</p>`);
+ const dec=[];
+ const add=(bom,txt)=>dec.push(`<li><i style="background:${bom===true?'var(--grn)':bom===false?'var(--red)':'rgba(255,255,255,.55)'}"></i>${txt}</li>`);
+ if(d.mkt!==pd.mkt)add(d.mkt>pd.mkt?rs0==='mercado':rs0!=='mercado',`Marketing ${d.mkt>pd.mkt?'subiu':'caiu'} de ${rs(pd.mkt)} para ${rs(d.mkt)}. ${d.mkt>pd.mkt?(rs0==='mercado'?'Coerente: a restrição era a procura.':'A restrição não era a procura: mais interessados viraram lista de espera ou desistência.'):(rs0==='mercado'?'Cortar a entrada quando a procura era a restrição tirou resultado.':'Corte coerente: a procura não era a restrição.')}${imp(ef({mkt:pd.mkt}))}`);
+ if(d.vend!==pd.vend)add(d.vend>pd.vend?rs0==='vendas':rs0!=='vendas',`Consultores: de ${pd.vend} para ${d.vend}. ${d.vend>pd.vend?(rs0==='vendas'?'Coerente: a matrícula segurava o resultado.':'A matrícula não era a restrição: a capacidade nova ficou ociosa.'):'Menos consultores reduz custo fixo; só é problema se a matrícula virar restrição.'}${imp(ef({vend:pd.vend}))}`);
+ if(d.assist!==pd.assist)add(d.assist>pd.assist?rs0==='entrega':null,`Recepção e monitores: de ${pd.assist} para ${d.assist}. ${rs0==='entrega'?'Devolver tempo aos professores é explorar a restrição antes de contratar.':'Liberou tempo dos professores, mas as turmas não eram a restrição.'}${imp(ef({assist:pd.assist}))}`);
+ for(const m of MODS){const a='ab_'+m.id,p='pr_'+m.id,n='mn_'+m.id,y=r.mods[m.id],py=j>0?h[j-1].r.mods?.[m.id]:null;
+  if(Number(d[a])!==Number(pd[a])){const v=ef({[a]:pd[a],[p]:pd[p]});add(v!=null?v>0:null,Number(d[a])>0?`${m.nome} reaberta: começa sem alunos e com o custo cheio de professores e espaço.${imp(v)}`:`${m.nome} fechada. ${py?.contrib>0?`Ela contribuía com ${rs(py.contrib)} por trimestre: fechar só compensa quando a contribuição é negativa e não há como reprecificar.`:'Ela não pagava os próprios custos: fechar libera caixa e professores.'}${imp(v)}`);continue}
+  if(!y.ab)continue;
+  if(Number(d[p])!==Number(pd[p])){const mais=Number(d[p])>Number(pd[p]);add(mais?y.restr==='entrega':y.restr!=='entrega',`Professores de ${m.nome}: de ${pd[p]} para ${d[p]}. ${mais?(y.restr==='entrega'?'Atacou a turma lotada, mas contratar é o jeito mais caro de abrir vaga: o novo rende metade no primeiro trimestre.':'A turma não estava lotada: a vaga nova ficou vazia.'):(y.restr==='entrega'?'Cortar professor numa turma lotada tirou vaga de onde ela mais faz falta.':'Ajuste coerente: havia vaga sobrando.')}${imp(ef({[p]:pd[p]}))}`)}
+  if(Number(d[n])!==Number(pd[n])){const sobe=Number(d[n])>Number(pd[n]);add(sobe?y.restr!=='mercado':y.restr==='mercado',`Mensalidade de ${m.nome}: de ${rsMes(pd[n])} para ${rsMes(d[n])}. ${sobe?(y.restr==='mercado'?'Com a procura como restrição, cada aluno que o preço afastou fez falta.':'Com a turma cheia, cobrar mais aumentou a receita por aluno sem perder vaga.'):(y.restr==='mercado'?'Baixar a mensalidade trouxe alunos quando eles eram a restrição.':'Baixar a mensalidade com a turma cheia só reduziu a receita.')}${imp(ef({[n]:pd[n]}))}`)}}
+ if(d.trein>0)add(prev.rew-s.rew>=.02,`Formação de professores de ${rs(d.trein)}: reposição de ${pct(prev.rew)} para ${pct(s.rew)} no próximo trimestre.`);
+ if(d.regra!==pd.regra||d.regra==='empurrar'&&r.mt<.95)add(d.regra==='ritmo',d.regra==='ritmo'?'A lista de espera protegeu a qualidade das aulas.':`Encaixar todos lotou as turmas: os professores renderam ${pct(1-r.mt)} a menos.${imp(ef({regra:'ritmo'}))}`);
+ if(d.tec!==pd.tec)add(r.boom?r.boom.ok:null,`App e sistema: ${rs(d.tec)} no trimestre, índice ${nf(r.tecUso)}. ${r.boom?(r.boom.ok?'Garantiu a procura que exigia tecnologia.':'Não bastou para a procura que exigia tecnologia '+r.boom.min+'.'):'Sem oportunidade de tecnologia neste cenário; o ganho é de produtividade.'}`);
+ if(d.terc!==pd.terc)add(rs0==='entrega'?r.tercU>.5:null,`Professores convidados: limite de ${d.terc} alunos (usou ${nf(r.tercU)}).`);
+ if(d.cCont){const v=ef({cCont:0});add(v>0,`Gestão 360 (contabilidade): economizou ${rs(r.impEcon)} de impostos por ${rs(CONS.cCont.custo)}.${imp(v)}`)}
+ if(d.cMkt){const v=ef({cMkt:0});add(rs0==='mercado'&&v>0,`Ecsilab Marketing: ${rs0==='mercado'?'reforçou a procura, que era a restrição.':'a procura não era a restrição, então a consultoria não virou aluno.'}${imp(v)}`)}
+ if(d.cOps){const v=ef({cOps:0});add(rs0==='entrega'&&v>0,`Écsilab Operações: ${rs0==='entrega'?'menos reposição e turmas menos sobrecarregadas na restrição.':'melhorou as turmas, que tinham folga.'}${imp(v)}`)}
+ if(d.cRh){const v=ef({cRh:0});add(rs0==='entrega'&&v>0,`MS Consulting (RH): ${rs0==='entrega'?'aumentou a capacidade justamente nas turmas.':'aumentou a produtividade de quem tinha folga.'}${imp(v)}`)}
+ if(!dec.length)dec.push('<li><i style="background:rgba(255,255,255,.55)"></i>A equipe repetiu as decisões do trimestre anterior.</li>');
+ for(const v of viesesA(id,j))vies.push(`<div class="vies"><b>${v.n}</b>${v.t}</div>`);
+ if(!vies.length)ok.push('<div class="ok"><b>Sem sinais fortes de viés neste trimestre</b>As decisões olharam para a restrição de cada modalidade.</div>');
+ if(lot.length){rec.push(`Turmas lotadas em ${lista(lot.map(m=>m.nome))}. Antes de contratar, explore: lista de espera${d.regra==='ritmo'?' (já feito)':''}; recepção e monitores até 1 para cada 2 professores (hoje ${d.assist} para ${profTot(d)}); formação para baixar reposições (${pct(s.rew)}); mensalidade maior onde não há vaga.`);if(!d.cRh)rec.push(`A MS Consulting (RH, ${rs(CONS.cRh.custo)}) aumenta a capacidade de todos os professores.`)}
+ const vz=A.filter(m=>r.mods[m.id].restr==='mercado');
+ if(vz.length)rec.push(`Com vaga sobrando em ${lista(vz.map(m=>m.nome))}: marketing e mensalidade dessas modalidades trazem aluno sem custo de professor novo.`);
+ if(A.some(m=>r.mods[m.id].restr==='vendas'))rec.push(`Os consultores seguram parte das matrículas: cada consultor a mais atende ${PA.leadPorVend} interessados por trimestre.`);
+ const neg=A.filter(m=>r.mods[m.id].contrib<0);
+ if(neg.length)rec.push(`${lista(neg.map(m=>m.nome+' ('+rs(r.mods[m.id].contrib)+')'))} não paga os próprios professores e espaço. Teste antes reprecificar ou reduzir a equipe; se a procura não reagir, fechar libera caixa.`);
+ if(!d.cCont&&r.bruta>CONS.cCont.custo/CONS.cCont.imp)rec.push(`Com receita de ${rs(r.bruta)}, a Gestão 360 (${rs(CONS.cCont.custo)}) teria economizado cerca de ${rs(r.bruta*CONS.cCont.imp)} em impostos.`);
+ return `<div class="anl"><h3>1. Diagnóstico do trimestre</h3>${out.join('')}<h3>2. Cada decisão diante da restrição</h3><ul class="rep">${dec.join('')}</ul><h3>3. O que pode estar enviesando as decisões</h3>${vies.join('')}${ok.join('')}<h3>4. Para o próximo trimestre</h3><ul class="rep">${rec.map(t=>`<li><i style="background:var(--y)"></i>${t}</li>`).join('')}</ul><p class="note">Impactos estimados refazendo o trimestre com só aquela decisão trocada, no mesmo cenário${S.cfg.modo==='competitivo'?' e com a mesma fatia da procura (aproximação)':''}. Valores em R$ mil.</p></div>`}
+function vEmpresaA(extra=''){
+ const imp=S.cfg.imp??8,s0=START_A,foc=.6,f0=foc*(1-s0.rew);
+ const dic=[
+  ['Professores',`${s0.esp} no início, por modalidade · de R$ 3,5 mil a R$ 5 mil por mês`,`Dão as aulas. Cada modalidade tem os seus professores e o seu limite de alunos por professor (Musculação comporta mais alunos por instrutor que MMA). No início eles gastam 40% do tempo com tarefas administrativas, então rendem 60%. Quem é contratado no trimestre rende metade nesse primeiro trimestre.`],
+  ['Consultores de matrícula','3 no início · R$ 3 mil por mês cada',`Atendem quem chega para a aula experimental. Cada consultor atende ${PA.leadPorVend} interessados por trimestre e matricula metade: até ${PA.leadPorVend*PA.conv} alunos novos por consultor.`],
+  ['Recepção e monitores','0 no início · R$ 2 mil por mês cada','Cuidam de agenda, cobrança, check-in e organização do tatame, e devolvem tempo aos professores. Com 1 para cada 2 professores, o foco dos professores sobe de 60% para 85%.'],
+  ['Alunos e evasão','Alunos ativos continuam de um trimestre para o outro',`A cada trimestre, cerca de 15% dos alunos saem (bem mais com mensalidade acima da referência: 20% mais cara leva a evasão de cerca de 15% para 24%; também sobe com reputação baixa). Para crescer, a academia precisa matricular mais do que perde. A receita é alunos ativos × mensalidade × 3 meses.`],
+  ['Lista de espera','0 no início',`Quem quer treinar e não tem vaga. Parte desiste a cada trimestre: 30% se a academia encaixa todo mundo nas turmas, 12% se a entrada segue o ritmo das turmas.`],
+  ['Caixa','R$ 300 mil no início · sem piso','O lucro de cada trimestre entra e o prejuízo sai. Se ficar negativo, vira empréstimo e paga juros de 3% por trimestre. O ranking usa o lucro acumulado, não o caixa.'],
+  ['Reputação','50 no início · de 0 a 100','Como o bairro enxerga a academia. Cada 10 pontos acima de 50 trazem cerca de 6% a mais de procura e seguram alunos. Sobe quando a academia atende quem quer treinar; cai com desistências, reposições acima de 15%, professores convidados e modalidades fechadas.'],
+  ['Reposição de aulas e lesões','20% no início · teto 40%','Parte da capacidade dos professores que vai para aulas de reposição, alunos lesionados e adaptação. A formação de professores reduz esse número no trimestre seguinte. Turmas muito lotadas aumentam 2 pontos.'],
+  ['Tecnologia (app e sistema)','30 pontos no início','Agendamento, check-in, treinos no app. Perde 4 pontos por trimestre sem investimento e ganha 6 a cada R$ 10 mil. Libera procura que exige tecnologia mínima e aumenta a produtividade dos professores.'],
+  ['Impostos',`${nf(imp)}% sobre a receita`,'Saem direto das mensalidades recebidas.']];
+ const mods=MODS.map(m=>`<tr><td><b>${m.nome}</b></td><td class="r">${m.a}</td><td class="r">${m.proc}</td><td class="r">${m.p}</td><td class="r">${m.cap}</td><td class="r">${nf(m.p*m.cap*f0)}</td><td class="r">${rsMes(m.mn)}</td><td class="r">R$ ${nf(m.sal/3*1000)}</td><td class="r">${rs(m.fixo)}</td></tr>`).join('');
+ const dec=[['Marketing','R$ mil no trimestre','Traz interessados para todas as modalidades, com retorno decrescente.'],['Consultores de matrícula','pessoas','Contratar custa R$ 4 mil por pessoa; demitir, R$ 8 mil.'],['Recepção e monitores','pessoas','Devolvem tempo aos professores, até 1 para cada 2 professores.'],['Formação de professores','R$ mil no trimestre','Reduz reposições e lesões no trimestre seguinte.'],['App e sistema','R$ mil no trimestre','+6 pontos de tecnologia a cada R$ 10 mil.'],['Professores convidados','limite de alunos','Quantos alunos, no máximo, podem ser atendidos por professores avulsos quando a turma lota. R$ 150 por aluno por mês, só se usado, e tira um pouco de reputação.'],['Oferecer a modalidade','sim ou não, por modalidade','Fechar uma modalidade libera os professores (com custo de demissão) e o custo do espaço, mas a academia perde todos os alunos dela. Reabrir começa do zero.'],['Professores','pessoas, por modalidade','Cada modalidade tem a sua equipe. Contratar custa R$ 4 mil; demitir, R$ 8 mil. Novos rendem metade no primeiro trimestre.'],['Mensalidade','R$ por mês, por modalidade','Mais cara rende mais por aluno, traz menos interessados e aumenta um pouco a evasão.'],[REGRA.academia.lab,REGRA.academia.empurrar+' ou '+REGRA.academia.ritmo.toLowerCase(),'<b>Encaixar todos:</b> toda matrícula entra na turma na hora. Com turma lotada, o professor não dá conta e rende menos (com 50% acima da capacidade, cerca de 23% menos), e 30% de quem fica sem vaga desiste. <b>Lista de espera:</b> o aluno espera com data combinada e a turma só recebe quem cabe: sem perda de qualidade, e só 12% desiste.']];
+ return `<div class="hero"><div><span class="eyebrow">Antes de jogar</span><h1>Sua academia</h1><p class="mut" style="margin:10px 0 0;max-width:72ch">Todas as equipes começam com a mesma academia, com seis modalidades. O aluno passa por três etapas: a procura traz interessados, os consultores matriculam, os professores atendem nas turmas. A academia só recebe de quem está treinando. Cada modalidade pode ter a sua restrição. <b style="color:var(--ink)">Todos os valores e decisões são por trimestre.</b></p></div></div>${extra}
+ <div class="hud" style="margin-bottom:20px"><h2>As modalidades no início</h2><p class="note" style="margin-top:-4px">Vagas = professores × alunos por professor × 60% de foco × 80% sem reposição. Descubra quais turmas seguram o resultado.</p>
+ <div class="scroll"><table class="modt"><thead><tr><th>Modalidade</th><th class="r">Alunos</th><th class="r">Interessados por trimestre</th><th class="r">Professores</th><th class="r">Alunos por professor</th><th class="r">Vagas</th><th class="r">Mensalidade</th><th class="r">Salário do professor (mês)</th><th class="r">Espaço (trimestre)</th></tr></thead><tbody>${mods}</tbody></table></div></div>
+ <h2>O que é cada coisa na sua academia</h2>
+ <div class="dic">${dic.map(([t,v,x])=>`<div class="hud"><h3>${t}</h3><p class="dv">${v}</p><p>${x}</p></div>`).join('')}</div>
+ <h2 style="margin-top:28px">Consultorias e serviços à venda</h2><p class="note" style="margin-top:-4px">Contratados junto com as decisões e pagos com o caixa: por 1 trimestre ou em pacote de 2 (10% de desconto) ou 3 trimestres (15%). Serviço novo só entra se o caixa cobrir o primeiro trimestre dele.</p><div class="bans">${EXTRAS.map(f=>banner(f,0,null)).join('')}</div>
+ <h2 style="margin-top:28px">As decisões de cada trimestre</h2>
+ <div class="hud scroll"><table class="dect"><thead><tr><th>Decisão</th><th>Como se informa</th><th>O que faz</th></tr></thead><tbody>${dec.map(([a,b,c])=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table></div>
+ <div class="rules hud" style="margin-top:20px">
+ <section><h3>Custos fixos</h3><ul><li>Estrutura comum: R$ 40 mil por trimestre (aluguel, energia, sistema, contador)</li><li>Espaço de cada modalidade aberta (tatame, ringue, aparelhos): de R$ 3 mil a R$ 15 mil por trimestre</li><li>Impostos: ${nf(imp)}% da receita</li></ul></section>
+ <section><h3>Contribuição de cada modalidade</h3><p>Mensalidades líquidas de impostos menos os professores e o espaço da própria modalidade. É ela que diz se vale manter a modalidade: a estrutura comum continua existindo mesmo se uma modalidade fechar.</p></section>
+ <section><h3>Formato deste torneio</h3><ul><li>Mercado <b>${MODO[S.cfg.modo]}</b>: ${S.cfg.modo==='competitivo'?'a procura de cada modalidade é dividida entre as academias; mensalidade, marketing e reputação definem a fatia':'cada academia tem o seu próprio bairro, com as mesmas condições'}</li><li>${S.cfg.risco==='nenhum'?'Sem risco: o cenário revelado é o que acontece':`Risco ${RISCO[S.cfg.risco].nome.toLowerCase()}: depois das decisões, o cenário pode melhorar ou piorar`}</li><li>${R()} trimestres, ${S.cfg.tempo} minutos para decidir em cada um</li></ul></section>
+ <section><h3>Como se vence</h3><p>Maior lucro acumulado ao fim dos trimestres. Em empate, maior reputação.</p></section></div>`}
+
 const KEY='ecsilab-torneio-v1';
-const DEFA=ANIMAIS.map(a=>a[0]);
-const fresh=()=>({cfg:{teams:DEFA.slice(0,6).map((a,i)=>({id:'t'+i,nome:AN(a)[1],animal:a})),scen:PRESETS[0].scen.slice(),preset:'p0',modo:'comparativo',risco:'moderado',tempo:15},k:0,hist:{},draft:{},desd:[],reveal:false,revealD:true,view:'empresa'});
+const fresh=()=>({cfg:{teams:ANIMAIS.map(a=>a[0]).slice(0,6).map((a,i)=>({id:'t'+i,nome:AN(a)[1],animal:a})),scen:PRESETS[0].scen.slice(),preset:'p0',modo:'comparativo',risco:'moderado',tempo:15},k:0,hist:{},draft:{},desd:[],reveal:false,revealD:true,view:'empresa'});
 // Ponte com o site: facilitador (grava o torneio no banco) ou equipe (vê só o que pode ver).
 const PONTE=(()=>{try{return window.parent!==window?window.parent.ecsilabPonte||null:null}catch(e){return null}})();
 const EQ=PONTE?.modo==='equipe',FAC=PONTE?.modo==='facilitador';
@@ -410,6 +819,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
 function norm(){
 if(!S||!S.cfg)S=fresh();
+S.cfg.tema=TEMAS[S.cfg.tema]?S.cfg.tema:'padrao';aplicarTema();
 S.cfg.modo=S.cfg.modo||'comparativo';S.cfg.risco=S.cfg.risco||'nenhum';S.cfg.tempo=S.cfg.tempo||15;S.cfg.preset=S.cfg.preset||'manual';S.cfg.imp=S.cfg.imp??8;S.desd=S.desd||[];
 if(S.view==='regras')S.view='empresa';if(S.view==='equipes')S.view='relatorios';
 S.cfg.teams.forEach((t,i)=>{const v=ANT.find(a=>a[0]===t.animal);if(!t.animal||v){const u=S.cfg.teams.map(x=>x.animal),e=ANIMAIS.find(a=>!u.includes(a[0]))||ANIMAIS[i%ANIMAIS.length];if(!t.nome||(v&&t.nome==='Equipe '+v[1]))t.nome=e[1];t.animal=e[0]}});
@@ -445,26 +855,13 @@ function normServ(id,d){
  for(const f of EXTRAS.slice().reverse()){if(novo()<=Math.max(0,caixa))break;if(d[f]>0&&!trav(id,f)){d[f]=0;fora.push(f)}}
  return fora}
 const draftOf=id=>S.draft[id]||(S.draft[id]=lastDec(id));
-const ETAPA={mercado:'Mercado',vendas:'Vendas',entrega:'Entrega'};
 const col=i=>COLORS[i%COLORS.length];
-const emb=(t,i,sz=46)=>`<span class="emb" style="width:${sz}px;height:${sz}px;background:${col(i)}" title="${esc(AN(t.animal)[2])}"><img src="/equipes/${AN(t.animal)[0]}.webp" alt="" draggable="false"></span>`;
+const emb=(t,i,sz=46)=>`<span class="emb" style="width:${sz}px;height:${sz}px;background:${col(i)}" title="${esc(AN(t.animal)[2])}"><img src="/equipes/${AN(t.animal)[0]}.webp" alt="" draggable="false" onerror="this.style.visibility='hidden'"></span>`;
 const desdOf=j=>{const t=S.desd[j];return t?{tipo:t,...scenOf(j)[t]}:null};
 const desdCard=j=>{const d=desdOf(j);if(!d)return'';const c=d.tipo==='up'?'var(--grn)':'var(--red)';return `<div class="hud desd" style="box-shadow:inset 0 0 0 2px ${c}"><span class="tag" style="background:${c}">${d.tipo==='up'?'Melhora':'Piora'}</span> <span class="note">como o cenário ${esc(scenOf(j).nome)} se desenrolou</span><h2 style="margin:8px 0 4px">${esc(d.nome)}</h2><p style="margin:0">${esc(d.txt)}</p></div>`};
-const FIELDS=[
- ['preco','Preço por projeto','R$ mil',6,14,.5],
- ['mkt','Marketing no trimestre','R$ mil',0,200,5],
- ['vend','Vendedores','pessoas',1,10,1],
- ['esp','Especialistas','pessoas',2,30,1],
- ['assist','Assistentes de apoio','pessoas',0,15,1],
- ['trein','Treinamento e padronização','R$ mil',0,100,5],
- ['tec','Tecnologia e desenvolvimento','R$ mil',0,150,5],
- ['terc','Terceirização (limite)','projetos',0,40,1]];
 // ---------- participante computador ----------
 // fácil: olha só este trimestre e mexe pouco (decisões comuns); normal: olha dois trimestres e mexe em tudo, sem consultorias;
 // hell: planeja até o fim do torneio, usa consultorias e pondera o risco de desdobramento. Nenhum nível conhece os cenários futuros.
-const BOT={easy:{nome:'Fácil',h:1,f:['preco','mkt','vend','esp'],serv:false,regra:false,pass:2,mult:[1],ruido:1},
- normal:{nome:'Normal',h:2,f:['preco','mkt','vend','esp','assist','trein','tec','terc'],serv:false,regra:true,pass:3,mult:[1,2,4],ruido:.5},
- hell:{nome:'Hell',h:99,f:['preco','mkt','vend','esp','assist','trein','tec','terc'],serv:true,regra:true,pass:6,mult:[1,2,4,8],ruido:0}};
 function botDec(s0,base,c0,nivel,resta,riscoK,seed){
  const L=BOT[nivel]||BOT.normal,H=Math.max(1,Math.min(L.h,resta)),lim=Object.fromEntries(FIELDS.map(x=>[x[0],x]));
  let r=seed>>>0||1;const rnd=()=>{r=(r*1664525+1013904223)>>>0;return r/4294967296};
@@ -473,7 +870,7 @@ function botDec(s0,base,c0,nivel,resta,riscoK,seed){
  const ajusta=(s,d,prev)=>{for(const f of EXTRAS){if(f==='anal'){d[f]=0;continue}if((s.cont?.[f]||0)>0)d[f]=prev[f]}
   const novo=()=>EXTRAS.reduce((a,f)=>a+(d[f]>0&&!((s.cont?.[f]||0)>0)?precoServ(f,d[f]):0),0);
   for(const f of EXTRAS.slice().reverse()){if(novo()<=Math.max(0,s.caixa))break;if(d[f]>0&&!((s.cont?.[f]||0)>0))d[f]=0}return d};
- const nota=plano=>{let t=0;for(const fx of ramos){let s=s0,prev=base;for(let q=0;q<H;q++){const d=ajusta(s,{...plano[q]},prev);const o=step(s,d,cs[q],q?{}:fx);s=o.s;prev=d}t+=s.lucroAc+s.rep*.3+Math.min(0,s.caixa)*.2}return t/ramos.length};
+ const nota=plano=>{let t=0;for(const fx of ramos){let s=s0,prev=base;for(let q=0;q<H;q++){const d=ajusta(s,{...plano[q]},prev);const o=(AC()?stepA:step)(s,d,cs[q],q?{}:fx);s=o.s;prev=d}t+=s.lucroAc+s.rep*.3+Math.min(0,s.caixa)*.2}return t/ramos.length};
  const ini={...DEC0,...base};if(!L.serv)EXTRAS.forEach(f=>ini[f]=0);ini.anal=0;
  const plano=Array.from({length:H},()=>({...ini}));
  let melhor=nota(plano);
@@ -489,7 +886,7 @@ function botDec(s0,base,c0,nivel,resta,riscoK,seed){
   if(!mudou)break}
  const d=ajusta(s0,{...plano[0]},base);
  // um pouco de imprecisão humana nos níveis mais baixos
- if(L.ruido)for(const f of ['preco','mkt']){const [,,,mn,mx,st]=lim[f];if(rnd()<.5*L.ruido)d[f]=Math.min(mx,Math.max(mn,+(d[f]+(rnd()<.5?-1:1)*st*Math.ceil(L.ruido*2)).toFixed(2)))}
+ if(L.ruido)for(const f of L.rf||['preco','mkt']){const [,,,mn,mx,st]=lim[f];if(rnd()<.5*L.ruido)d[f]=Math.min(mx,Math.max(mn,+(d[f]+(rnd()<.5?-1:1)*st*Math.ceil(L.ruido*2)).toFixed(2)))}
  return d}
 const botDe=t=>t&&BOT[t.bot]?t.bot:null;
 const botTag=t=>botDe(t)?` <span class="tag bot" title="Equipe controlada pelo computador">🤖 ${BOT[t.bot].nome}</span>`:'';
@@ -501,6 +898,7 @@ document.getElementById('nav').addEventListener('click',e=>{const b=e.target.clo
 const hpc=v=>v>=60?'':v>=35?'mid':'low';
 
 function flowCard(t,i,r){
+ if(AC())return flowCardA(t,i,r);
  if(!r)return'';
  const max=Math.max(r.etapas.mercado,r.etapas.vendas,r.etapas.entrega,1);
  const row=k=>`<div class="row"><span>${ETAPA[k]}</span><div class="bar ${r.restr===k?'c':''}"><i style="width:${(r.etapas[k]/max*100).toFixed(1)}%"></i></div><span class="num" style="text-align:right">${nf(r.etapas[k])}</span></div>`;
@@ -524,7 +922,7 @@ function vTelao(){
  ${pod}${done?'':avisoFechado()+faixaEnvios(enviados())}<div class="grid2"><div>${k>0?desdCard(k-1):''}${mission}
  <div class="hud"><h2>Placar</h2>${board(rk,k)}<p class="note" style="margin:0">Toque numa empresa para ver o DRE e a evolução.</p></div></div>
  <div class="hud"><h2>Lucro acumulado</h2><div class="fig"><svg id="chart" role="img" aria-label="Lucro acumulado de cada equipe por trimestre"></svg></div></div></div>
- ${k>0?`<div class="bar2" style="margin-top:28px;justify-content:space-between"><h2 style="margin:0">Trimestre ${k} processado</h2><button class="btn pri" id="toRel">Ver relatório do trimestre</button></div><details class="caps" style="margin-top:14px"${S.capsOpen?' open':''}><summary>Capacidade por etapa de cada empresa (só facilitador: as equipes não veem as capacidades umas das outras)</summary><p class="note">Capacidade de cada etapa em projetos por trimestre. A barra amarela é a mais estreita: é ela que define o resultado.</p><div class="flows">${rk.map(x=>flowCard(x.t,x.i,x.r)).join('')}</div></details>`:''}`}
+ ${k>0?`<div class="bar2" style="margin-top:28px;justify-content:space-between"><h2 style="margin:0">Trimestre ${k} processado</h2><button class="btn pri" id="toRel">Ver relatório do trimestre</button></div><details class="caps" style="margin-top:14px"${S.capsOpen?' open':''}><summary>Capacidade por etapa de cada empresa (só facilitador: as equipes não veem as capacidades umas das outras)</summary><p class="note">Capacidade de cada etapa em ${AC()?'alunos, por modalidade,':'projetos'} por trimestre. A barra amarela é a mais estreita: é ela que define o resultado.</p><div class="flows">${rk.map(x=>flowCard(x.t,x.i,x.r)).join('')}</div></details>`:''}`}
 
 function drawChart(){
  const s=document.getElementById('chart');if(!s)return;
@@ -558,24 +956,25 @@ function vDecisoes(){
  <p class="mut" style="margin:10px 0 0">${FAC?`As decisões que as equipes enviam pela área da equipe entram aqui sozinhas (<b style="color:var(--ink)">${enviados().length} de ${S.cfg.teams.length}</b> enviadas). Você pode ajustar ou digitar as de quem usa ficha em papel.`:'Digite o que cada equipe marcou na ficha.'} Os campos já vêm com a decisão do trimestre anterior.</p></div>
  <div class="bar2"><button class="btn pri big" id="run">Processar trimestre ${k+1}</button></div></div>${avisoFechado()}
  <div class="teams">${S.cfg.teams.map((t,i)=>{const d=draftOf(t.id),s=stOf(t.id);
- if(botDe(t))return `<div class="hud" data-team="${t.id}"><div class="th">${emb(t,i,40)}<h3>${esc(t.nome)}${botTag(t)}</h3></div><p class="env" style="margin:0 0 8px">Joga o computador</p><p class="note" style="margin:0">Hoje: ${s.esp} especialistas, ${s.vend} vendedores, ${s.assist} assistentes · caixa <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span></p><p class="note">O computador decide quando você processar o trimestre, com o que sabe neste momento: a própria empresa e o cenário atual. Ele não vê os próximos cenários nem as decisões das outras equipes. As decisões aparecem depois nos relatórios.</p></div>`;
+ if(botDe(t))return `<div class="hud" data-team="${t.id}"><div class="th">${emb(t,i,40)}<h3>${esc(t.nome)}${botTag(t)}</h3></div><p class="env" style="margin:0 0 8px">Joga o computador</p><p class="note" style="margin:0">Hoje: ${AC()?hojeTxt(s):`${s.esp} especialistas, ${s.vend} vendedores, ${s.assist} assistentes · caixa <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span>`}</p><p class="note">O computador decide quando você processar o trimestre, com o que sabe neste momento: a própria empresa e o cenário atual. Ele não vê os próximos cenários nem as decisões das outras equipes. As decisões aparecem depois nos relatórios.</p></div>`;
  return `<div class="hud" data-team="${t.id}"><div class="th">${emb(t,i,40)}<h3>${esc(t.nome)}</h3></div>${FAC?(S.receb?.[t.id]?`<p class="env" style="margin:0 0 8px">Recebida da equipe às ${hora(S.receb[t.id])}</p>`:`<p class="env no" style="margin:0 0 8px">Aguardando a equipe</p>`):''}
- <p class="note" style="margin:0 0 6px">Hoje: ${s.esp} especialistas, ${s.vend} vendedores, ${s.assist} assistentes · tecnologia ${nf(s.tec??30)} · retrabalho ${pct(s.rew)} · fila ${nf(s.fila)} · caixa <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span></p>${s.rew<=.08?'<p class="note" style="margin:0 0 6px;color:var(--y)">Retrabalho já baixo: treinamento extra reduz pouco.</p>':''}
- ${FIELDS.map(([f,l,u,mn,mx,st])=>`<label class="f" for="${t.id}-${f}"><span>${l}<small>${u}</small></span><input type="number" inputmode="decimal" id="${t.id}-${f}" data-f="${f}" min="${mn}" max="${mx}" step="${st}" value="${d[f]}"></label>`).join('')}
- <label class="f" for="${t.id}-regra"><span>Liberação de trabalho<small>como a operação aceita pedidos</small></span><select id="${t.id}-regra" data-f="regra"><option value="empurrar"${d.regra==='empurrar'?' selected':''}>Empurrar tudo</option><option value="ritmo"${d.regra==='ritmo'?' selected':''}>No ritmo do gargalo</option></select></label>
+ <p class="note" style="margin:0 0 6px">Hoje: ${AC()?hojeTxt(s):`${s.esp} especialistas, ${s.vend} vendedores, ${s.assist} assistentes · tecnologia ${nf(s.tec??30)} · retrabalho ${pct(s.rew)} · fila ${nf(s.fila)} · caixa <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span>`}</p>${s.rew<=.08?`<p class="note" style="margin:0 0 6px;color:var(--y)">${AC()?'Reposição já baixa: formação extra reduz pouco.':'Retrabalho já baixo: treinamento extra reduz pouco.'}</p>`:''}
+ ${AC()?camposA(t.id,d,''):FIELDS.map(([f,l,u,mn,mx,st])=>`<label class="f" for="${t.id}-${f}"><span>${l}<small>${u}</small></span><input type="number" inputmode="decimal" id="${t.id}-${f}" data-f="${f}" min="${mn}" max="${mx}" step="${st}" value="${d[f]}"></label>`).join('')}
+ <label class="f" for="${t.id}-regra"><span>${RG().lab}<small>${RG().sub}</small></span><select id="${t.id}-regra" data-f="regra"><option value="empurrar"${d.regra==='empurrar'?' selected':''}>${RG().empurrar}</option><option value="ritmo"${d.regra==='ritmo'?' selected':''}>${RG().ritmo}</option></select></label>
  <p class="note" style="margin:10px 0 4px">Serviços pagos com o caixa (trimestres de contrato)</p><div class="chk">${EXTRAS.map(f=>`<label>${esc(nomeServ(f))} <select data-f="${f}"${trav(t.id,f)?' disabled title="Contrato em andamento"':''} style="width:auto">${Array.from({length:MAXN(f)+1},(_,n)=>`<option value="${n}"${Number(d[f]||0)===n?' selected':''}>${n===0?'não':n===1?(f==='anal'?'sim':'1'):n+' (−'+pct(DESC[n])+')'}</option>`).join('')}</select>${trav(t.id,f)?' <small>em contrato</small>':''}</label>`).join('')}</div>${(()=>{const dd={...d},fora=normServ(t.id,dd);return fora.length?`<p class="note" style="color:var(--red);margin:6px 0 0">Caixa não cobre ${fora.map(nomeServ).join(', ')}: fica de fora ao processar.</p>`:''})()}</div>`}).join('')}</div>`}
 
-const dreRows=()=>[['Cenário',(r,j)=>esc(scenOf(j).nome)],['Especialistas',r=>r.esp??''],['Vendedores',r=>r.vend??''],['Assistentes',r=>r.assist??''],['Capacidade de vendas',r=>nf(r.capVendas)],['Capacidade de entrega',r=>nf(r.capEsp)],['Desdobramento',(r,j)=>{const d=desdOf(j);return d?(d.tipo==='up'?'Melhora':'Piora'):'Nenhum'}],...(S.cfg.modo==='competitivo'?[['Fatia do mercado',r=>r.share!=null?pct(r.share):'']]:[]),['Demanda qualificada',r=>nf(r.leads)],['Vendas',r=>nf(r.vendas)],['Entregues',r=>nf(r.entregues)],['Terceirizados',r=>nf(r.tercU)],['Cancelados',r=>nf(r.cancel)],['Fila no fim',r=>nf(r.fila)],['Restrição',r=>ETAPA[r.restr]],['Tecnologia no trimestre',r=>r.tecUso!=null?nf(r.tecUso):''],['Oportunidades perdidas',r=>nf(r.boomPerdido||0)],['Receita',r=>rs(r.bruta??r.receita)],['Impostos',r=>rs(-(r.imposto||0))],['Custo terceirização',r=>rs(-r.cTerc)],['Ganho (T)',r=>rs(r.ganho)],['Juros',r=>rs(-(r.juros||0))],['Consultorias e análise',r=>rs(-(r.cCons||0))],['Imposto economizado',r=>rs(r.impEcon||0)],['Despesa operacional (DO)',r=>rs(-r.desp)],['Lucro (T − DO)',r=>`<b class="${r.lucro<0?'neg':''}">${rs(r.lucro)}</b>`],['Reputação',r=>nf(r.rep)],['Retrabalho seguinte',r=>pct(r.rew)]];
+const dreRows=()=>AC()?dreRowsA():[['Cenário',(r,j)=>esc(scenOf(j).nome)],['Especialistas',r=>r.esp??''],['Vendedores',r=>r.vend??''],['Assistentes',r=>r.assist??''],['Capacidade de vendas',r=>nf(r.capVendas)],['Capacidade de entrega',r=>nf(r.capEsp)],['Desdobramento',(r,j)=>{const d=desdOf(j);return d?(d.tipo==='up'?'Melhora':'Piora'):'Nenhum'}],...(S.cfg.modo==='competitivo'?[['Fatia do mercado',r=>r.share!=null?pct(r.share):'']]:[]),['Demanda qualificada',r=>nf(r.leads)],['Vendas',r=>nf(r.vendas)],['Entregues',r=>nf(r.entregues)],['Terceirizados',r=>nf(r.tercU)],['Cancelados',r=>nf(r.cancel)],['Fila no fim',r=>nf(r.fila)],['Restrição',r=>ETAPA[r.restr]],['Tecnologia no trimestre',r=>r.tecUso!=null?nf(r.tecUso):''],['Oportunidades perdidas',r=>nf(r.boomPerdido||0)],['Receita',r=>rs(r.bruta??r.receita)],['Impostos',r=>rs(-(r.imposto||0))],['Custo terceirização',r=>rs(-r.cTerc)],['Ganho (T)',r=>rs(r.ganho)],['Juros',r=>rs(-(r.juros||0))],['Consultorias e análise',r=>rs(-(r.cCons||0))],['Imposto economizado',r=>rs(r.impEcon||0)],['Despesa operacional (DO)',r=>rs(-r.desp)],['Lucro (T − DO)',r=>`<b class="${r.lucro<0?'neg':''}">${rs(r.lucro)}</b>`],['Reputação',r=>nf(r.rep)],['Retrabalho seguinte',r=>pct(r.rew)]];
 function detail(id){
  const i=S.cfg.teams.findIndex(t=>t.id===id),t=S.cfg.teams[i],h=H(id).slice(0,S.k);
  const rows=dreRows();
  const d=document.getElementById('dlg');
  d.innerHTML=`<div class="th">${emb(t,i,52)}<h2 style="margin:0">${esc(t.nome)}</h2></div>${h.length?`<div class="scroll"><table><thead><tr><th></th>${h.map((_,j)=>`<th class="r">T${j+1}</th>`).join('')}</tr></thead><tbody>${rows.map(([l,f])=>`<tr><td>${l}</td>${h.map((x,j)=>`<td class="r num">${f(x.r,j)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="mut">Nenhum trimestre processado ainda.</p>'}
- <p class="note">Valores em R$ mil por trimestre, quantidades em projetos. Ganho = receita líquida de impostos menos custo totalmente variável (terceirização), como na contabilidade de ganhos da TOC. Juros entram na despesa quando o caixa está negativo. Tecnologia no trimestre = índice do início do trimestre mais metade do efeito do investimento feito nele; é esse número que é comparado com o mínimo exigido pelas oportunidades.</p><button class="btn pri" id="close">Fechar</button>`;
+ <p class="note">Valores em R$ mil por trimestre, quantidades em ${AC()?'alunos':'projetos'}. Ganho = receita líquida de impostos menos custo totalmente variável (terceirização), como na contabilidade de ganhos da TOC. Juros entram na despesa quando o caixa está negativo. Tecnologia no trimestre = índice do início do trimestre mais metade do efeito do investimento feito nele; é esse número que é comparado com o mínimo exigido pelas oportunidades.</p><button class="btn pri" id="close">Fechar</button>`;
  d.showModal();
 }
 
 function relatorio(id,j){
+ if(AC())return relatorioA(id,j);
  const h=H(id),x=h[j];if(!x)return[];
  const r=x.r,d=x.d,s=x.s,prev=j>0?h[j-1].s:{...START},pd=j>0?h[j-1].d:{...DEC0},dd=desdOf(j),out=[];
  const add=(t,txt)=>out.push({t,txt});
@@ -611,13 +1010,14 @@ function relatorio(id,j){
  add('dica',r.restr==='entrega'?'Próximo passo: explorar a entrega antes de contratar (assistentes, treinamento, liberar no ritmo do gargalo, preço).':r.restr==='vendas'?'Próximo passo: reforçar vendas, que agora segura o resultado.':'Próximo passo: gerar demanda (marketing, preço, tecnologia para as oportunidades) sem desequilibrar a operação.');
  return out;
 }
-function quadro(id,j){const s=H(id)[j].s,foc=.6+.25*Math.min(1,s.assist/Math.max(1,s.esp*.5)),cE=s.esp*15*foc*(1-s.rew)*(1+tecBonus(s.tec??30)),cV=s.vend*55*.45;
+function quadro(id,j){if(AC())return quadroA(id,j);const s=H(id)[j].s,foc=.6+.25*Math.min(1,s.assist/Math.max(1,s.esp*.5)),cE=s.esp*15*foc*(1-s.rew)*(1+tecBonus(s.tec??30)),cV=s.vend*55*.45;
  return `<p class="note" style="margin:0 0 6px">Sua equipe agora e a capacidade para o próximo trimestre (sem contratar nem treinar):</p><div class="stats q">${[[s.esp,'especialistas'],[s.vend,'vendedores'],[s.assist,'assistentes'],[nf(cV),'vendas possíveis'],[nf(cE),'entregas possíveis'],[nf(s.fila),'projetos na fila'],[pct(s.rew),'retrabalho'],[pct(foc),'foco dos especialistas'],[rs(s.caixa),'caixa']].map(([v,l])=>`<div class="stat"><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>`}
 const MK={bom:'var(--grn)',ruim:'var(--red)',info:'rgba(255,255,255,.55)',dica:'var(--y)'};
 
 /* ---------- análise crítica das decisões (serviço pago) ---------- */
 // Refaz o trimestre trocando uma decisão, para estimar quanto ela pesou no lucro (mesmo cenário e desdobramento).
 function contrafactual(id,j,mud){
+ if(AC())return contrafactualA(id,j,mud);
  const h=H(id),x=h[j];if(!x)return null;
  const prev=j>0?h[j-1].s:{...START},rk=RISCO[S.cfg.risco]||RISCO.nenhum;
  const c={...scenOf(j),impBase:(S.cfg.imp??8)/100},fx=fxDe(c,S.desd[j],rk.k);
@@ -625,8 +1025,9 @@ function contrafactual(id,j,mud){
  return step(prev,{...x.d,...mud},c,fx,lo!=null&&!mud.preco&&!mud.mkt&&!mud.cMkt?lo:undefined).r.lucro;
 }
 // a decisão do trimestre mexeu em alguma alavanca da etapa que era a restrição?
-function atacou(d,pd,rs0){return rs0==='entrega'?(d.esp>pd.esp||d.assist>pd.assist||d.trein>0||d.regra==='ritmo'||d.terc>pd.terc||d.cRh>0||d.cOps>0||d.preco>pd.preco):rs0==='vendas'?d.vend>pd.vend:(d.mkt>pd.mkt||d.preco<pd.preco||d.cMkt>0||d.tec>0)}
+function atacou(d,pd,rs0,r){if(AC())return atacouA(d,pd,rs0,r);return rs0==='entrega'?(d.esp>pd.esp||d.assist>pd.assist||d.trein>0||d.regra==='ritmo'||d.terc>pd.terc||d.cRh>0||d.cOps>0||d.preco>pd.preco):rs0==='vendas'?d.vend>pd.vend:(d.mkt>pd.mkt||d.preco<pd.preco||d.cMkt>0||d.tec>0)}
 function vieses(id,j){
+ if(AC())return viesesA(id,j);
  const h=H(id),x=h[j];if(!x)return [];
  const r=x.r,d={...DEC0,...x.d},s=x.s,prev=j>0?h[j-1].s:{...START},pd=j>0?{...DEC0,...h[j-1].d}:{...DEC0},pr=j>0?h[j-1].r:null;
  const E=r.etapas,rs0=r.restr;
@@ -644,6 +1045,7 @@ function vieses(id,j){
 }
 // quanto cada decisão que mudou pesou no lucro do trimestre (refazendo o trimestre sem ela)
 function impactos(id,j){
+ if(AC())return impactosA(id,j);
  const h=H(id),x=h[j];if(!x)return [];
  const d={...DEC0,...x.d},pd=j>0?{...DEC0,...h[j-1].d}:{...DEC0},out=[];
  const ef=(mud,txt)=>{const l=contrafactual(id,j,mud);if(l!=null)out.push({txt,v:x.r.lucro-l,j})};
@@ -658,6 +1060,7 @@ function impactos(id,j){
  return out;
 }
 function analise(id,j){
+ if(AC())return analiseA(id,j);
  const h=H(id),x=h[j];if(!x)return '';
  const r=x.r,d=x.d,s=x.s,prev=j>0?h[j-1].s:{...START},pd=j>0?{...DEC0,...h[j-1].d}:{...DEC0},pr=j>0?h[j-1].r:null;
  const E=r.etapas,rs0=r.restr,cs=scenOf(j);
@@ -725,6 +1128,7 @@ function vRelatorios(){
  <div class="bar2"><button class="btn sm" data-det="${x.t.id}">Ver DRE completo</button>${H(x.t.id)[j].d.anal?`<button class="btn sm pri" data-an="${x.t.id}" data-aj="${j}">Ver análise crítica comprada</button>`:''}${k>=R()?`<button class="btn sm" data-fin="${x.t.id}">Relatório final</button>`:''}</div></div>`}).join('')}</div>`}
 
 function vEmpresa(extra=''){
+ if(AC())return vEmpresaA(extra);
  const imp=S.cfg.imp??8;
  const dic=[
   ['Especialistas','8 no início · R$ 24 mil por trimestre cada (R$ 8 mil por mês)','São os profissionais que executam e entregam os projetos. Com foco total, cada um entrega cerca de 15 projetos por trimestre. No início eles gastam 40% do tempo com tarefas administrativas, então rendem 60% disso. Quem é contratado no trimestre rende metade nesse primeiro trimestre.'],
@@ -768,6 +1172,8 @@ function vConfig(){
  return `<h1 style="margin-bottom:18px">Configurar torneio</h1>
  <div class="hud" style="margin-bottom:20px"><h2>Formato do torneio</h2><p class="note" style="margin-top:-4px">Escolha antes do primeiro trimestre.${S.k>0?' O torneio já começou: para mudar, zere o torneio no fim desta página.':''}</p>
  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+ <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-tema"><span>Tema<small>que empresa as equipes vão gerir</small></span><select id="cfg-tema" data-cfgt="1"${lk}>${Object.entries(TEMAS).map(([v,n])=>`<option value="${v}"${(S.cfg.tema||'padrao')===v?' selected':''}>${n}</option>`).join('')}</select></label>
+ <p class="note">${AC()?'<b>Academia de artes marciais:</b> MMA, Jiu-Jitsu, Muay Thai, Boxe, Musculação e Treino Funcional. Cada modalidade tem professores, mensalidade e vagas próprias, e a academia pode deixar de oferecer uma modalidade.':'<b>Padrão:</b> empresa de projetos de serviço, com mercado, vendas e entrega.'} Trocar o tema troca as empresas, os cenários e as decisões.</p></div>
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-modo"><span>Mercado<small>como as empresas disputam clientes</small></span><select id="cfg-modo" data-cfg="modo"${lk}>${Object.entries(MODO).map(([v,n])=>`<option value="${v}"${S.cfg.modo===v?' selected':''}>${n}</option>`).join('')}</select></label>
  <p class="note">${S.cfg.modo==='competitivo'?'<b>Competitivo:</b> todas as empresas disputam a mesma demanda do cenário. Preço, marketing e reputação definem a fatia de cada uma, então uma equipe tira clientes da outra.':'<b>Comparativo:</b> cada empresa tem o seu próprio mercado, com as mesmas condições. O ranking compara quem decidiu melhor diante do mesmo cenário.'}</p></div>
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-risco"><span>Nível de risco<small>desdobramento depois das decisões</small></span><select id="cfg-risco" data-cfg="risco"${lk}>${Object.entries(RISCO).map(([v,o])=>`<option value="${v}"${S.cfg.risco===v?' selected':''}>${o.nome}</option>`).join('')}</select></label>
@@ -776,7 +1182,7 @@ function vConfig(){
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-fecha"><span>Fechar envios no fim do tempo<small>quando o cronômetro zera</small></span><select id="cfg-fecha" data-cfgb="fecharTempo"><option value="1"${S.cfg.fecharTempo!==false?' selected':''}>Sim</option><option value="0"${S.cfg.fecharTempo===false?' selected':''}>Não</option></select></label></div>
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-tempo"><span>Tempo de cada rodada<small>cronômetro do topo, em minutos</small></span><input type="number" id="cfg-tempo" data-cfg="tempo" min="1" max="60" value="${S.cfg.tempo}"></label></div></div></div>
  <div class="grid2"><div class="hud"><h2>Equipes</h2><p class="note">Cada equipe representa uma empresa (nome e foto, que você pode trocar) e escolhe quem joga por ela: pessoas ou o computador (Fácil, Normal ou Hell). Adicionar ou remover equipes zera o torneio; trocar quem joga, não.</p>
- ${S.cfg.teams.map((t,i)=>`<div class="eqcfg">${emb(t,i)}<input aria-label="Nome da equipe ${i+1}" data-nm="${t.id}" value="${esc(t.nome)}" maxlength="28"><select aria-label="Quem joga pela equipe ${i+1}" data-bot="${t.id}"><option value=""${botDe(t)?'':' selected'}>👥 Pessoas</option><optgroup label="Computador">${Object.entries(BOT).map(([v,o])=>`<option value="${v}"${t.bot===v?' selected':''}>🤖 ${o.nome}</option>`).join('')}</optgroup></select><select aria-label="Empresa da equipe ${i+1}" data-an="${t.id}">${ANIMAIS.map(a=>`<option value="${a[0]}"${t.animal===a[0]?' selected':''}>🏢 ${a[2]}</option>`).join('')}</select></div>`).join('')}
+ ${S.cfg.teams.map((t,i)=>`<div class="eqcfg">${emb(t,i)}<input aria-label="Nome da equipe ${i+1}" data-nm="${t.id}" value="${esc(t.nome)}" maxlength="28"><select aria-label="Quem joga pela equipe ${i+1}" data-bot="${t.id}"><option value=""${botDe(t)?'':' selected'}>👥 Pessoas</option><optgroup label="Computador">${Object.entries(BOT).map(([v,o])=>`<option value="${v}"${t.bot===v?' selected':''}>🤖 ${o.nome}</option>`).join('')}</optgroup></select><select aria-label="Empresa da equipe ${i+1}" data-an="${t.id}">${ANIMAIS.map(a=>`<option value="${a[0]}"${t.animal===a[0]?' selected':''}>${AC()?'🥋':'🏢'} ${a[2]}</option>`).join('')}</select></div>`).join('')}
  <div class="bar2" style="margin-top:12px"><button class="btn sm" id="addT">Adicionar equipe</button><button class="btn sm" id="rmT">Remover a última</button></div></div>
  <div class="hud"><h2>Cenários</h2>
  <label class="f" style="grid-template-columns:minmax(0,1fr) minmax(0,15em)" for="cfg-preset"><span>Pacote pronto<small>já traz o cenário de cada trimestre</small></span><select id="cfg-preset"${lk}>${PRESETS.map(p=>`<option value="${p.id}"${S.cfg.preset===p.id?' selected':''}>${esc(p.nome)}</option>`).join('')}<option value="manual"${!pre?' selected':''}>Montagem manual</option></select></label>
@@ -788,7 +1194,7 @@ function vConfig(){
  <div class="bar2" style="margin-top:10px"><button class="btn sm" id="copy">Copiar código</button><button class="btn sm" id="load">Carregar código colado</button><button class="btn sm" id="fichas">Imprimir fichas em papel</button><button class="btn sm" id="rever">Rever abertura</button><button class="btn sm" id="reset">Zerar torneio</button><span class="note" id="msg"></span></div></div>`}
 
 function render(){
- document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===S.view));
+ document.querySelectorAll('#nav button').forEach(b=>{b.setAttribute('aria-current',b.dataset.v===S.view);if(b.dataset.v==='empresa')b.textContent=AC()?'Sua academia':'Sua empresa'});
  const k=S.k;document.getElementById('hudR').textContent=k>=R()?'Fim de jogo':`Trimestre ${k+1}/${R()}`;
  if(EQ&&!S.cfg.teams.some(t=>t.id===S.eq)){document.getElementById('main').innerHTML=`<h1 style="margin:28px 0 12px">Sua equipe não está neste torneio</h1><p class="mut">O facilitador pode ter mudado as equipes. Peça um novo código.</p><button class="btn pri" id="sairEq2">Sair</button>`;return}
  const v=(EQ?{empresa:vEmpresaEq,telao:vPlacar,decisoes:vDecEq,relatorios:vRelEq,final:vFinalEq}:{empresa:vEmpresa,telao:vTelao,decisoes:vDecisoes,relatorios:vRelatorios,config:vConfig,fechamento:vFechamento,final:vFinalFac,fichas:vFichas})[S.view]||(EQ?vPlacar:vTelao);
@@ -807,16 +1213,17 @@ function dot(c,x,y,f){c.fillStyle=f;c.beginPath();c.arc(x,y,2.8,0,6.283);c.fill(
 function startAnim(k){
  const teams=S.cfg.teams.map((t,i)=>({t,i,r:H(t.id)[k-1].r}));
  const u=Math.max(.5,Math.max(...teams.map(x=>x.r.leads),...teams.map(x=>x.r.filaIni+x.r.vendas))/110);
- document.getElementById('ovT').textContent='As empresas estão operando';
+ document.getElementById('ovT').textContent=AC()?'As academias estão funcionando':'As empresas estão operando';
+ document.querySelector('#ov .legend').innerHTML=AC()?'<span><i style="background:#fff"></i>Interessado</span><span><i style="background:#fdca0a"></i>Matriculado esperando turma</span><span><i style="background:#6b6b70"></i>Interessado perdido</span><span><i style="background:#36d97b"></i>Aluno treinando</span><span><i style="background:#ff5b4d"></i>Desistência</span><span>Estação acesa em amarelo: a restrição</span>':'<span><i style="background:#fff"></i>Oportunidade</span><span><i style="background:#fdca0a"></i>Venda fechada na fila</span><span><i style="background:#6b6b70"></i>Cliente perdido</span><span><i style="background:#36d97b"></i>Projeto entregue</span><span><i style="background:#ff5b4d"></i>Cancelamento</span><span>Estação acesa em amarelo: a restrição</span>';
  document.getElementById('ovE').textContent='Trimestre '+k+' · '+scenOf(k-1).nome;
  document.getElementById('ovGo').textContent='Pular animação';
  document.getElementById('ovP').style.width='0';
- document.getElementById('minis').innerHTML=teams.map(x=>`<div class="mini"><div class="th">${emb(x.t,x.i,34)}<h3>${esc(x.t.nome)}</h3></div><canvas data-c="${x.t.id}"></canvas><div class="ft"><span>Entregues <b data-e="${x.t.id}">0</b></span><span>Fila <b data-q="${x.t.id}">${nf(x.r.filaIni)}</b></span><span>Lucro <b data-l="${x.t.id}">…</b></span></div></div>`).join('');
+ document.getElementById('minis').innerHTML=teams.map(x=>`<div class="mini"><div class="th">${emb(x.t,x.i,34)}<h3>${esc(x.t.nome)}</h3></div><canvas data-c="${x.t.id}"></canvas><div class="ft"><span>${AC()?'Alunos':'Entregues'} <b data-e="${x.t.id}">0</b></span><span>${AC()?'Espera':'Fila'} <b data-q="${x.t.id}">${nf(x.r.filaIni)}</b></span><span>Lucro <b data-l="${x.t.id}">…</b></span></div></div>`).join('');
  ov.classList.add('on');document.body.style.overflow='hidden';
  const sims=teams.map(x=>{const r=x.r,cv=ov.querySelector(`canvas[data-c="${x.t.id}"]`);
   const nL=Math.round(r.leads/u),nV=Math.min(nL,Math.round(r.vendas/u)),nQ=Math.round(r.filaIni/u),nE=Math.min(nQ+nV,Math.round(r.entregues/u)),nC=Math.max(0,Math.min(nQ+nV-nE,Math.round(r.cancel/u)));
   const conv=[];let acc=0;for(let j=0;j<nL;j++){acc+=nV/Math.max(1,nL);if(acc>=1-1e-9){conv.push(true);acc-=1}else conv.push(false)}
-  return {x,r,cv,ctx:cv.getContext('2d'),u,nL,nV,nE,nC,conv,spawned:0,served:0,canceled:0,movers:[],queue:Array.from({length:nQ},()=>1),fx:[],
+  return {x,r,cv,ctx:cv.getContext('2d'),u,b0:AC()?Math.max(0,r.entregues-nE*u):0,nL,nV,nE,nC,conv,spawned:0,served:0,canceled:0,movers:[],queue:Array.from({length:nQ},()=>1),fx:[],
    eE:ov.querySelector(`[data-e="${x.t.id}"]`),eQ:ov.querySelector(`[data-q="${x.t.id}"]`),eL:ov.querySelector(`[data-l="${x.t.id}"]`)}});
  anim={sims,T:180000,v:0,last:performance.now(),done:false,raf:0,k,paused:0};spdShow();document.getElementById('ovPause').textContent='Pausar';
  const tick=now=>{if(!anim)return;const dt=Math.min(200,now-anim.last);anim.last=now;if(!anim.paused)anim.v+=dt*aSpd();const t=reduce?anim.T+700:anim.v;
@@ -849,7 +1256,7 @@ function frame(t){
   s.movers=s.movers.filter(m=>m.st!=='gone');
   c.strokeStyle='rgba(255,255,255,.1)';c.lineWidth=12;c.beginPath();c.moveTo(X.m,mid);c.lineTo(X.c,mid);c.stroke();
   c.font='600 12px Inter,system-ui,sans-serif';c.textAlign='center';
-  for(const [k2,l,et] of [['m','Mercado','mercado'],['v','Vendas','vendas'],['o','Operação','entrega'],['c','Clientes','']]){
+  for(const [k2,l,et] of AC()?[['m','Procura','mercado'],['v','Matrícula','vendas'],['o','Turmas','entrega'],['c','Alunos','']]:[['m','Mercado','mercado'],['v','Vendas','vendas'],['o','Operação','entrega'],['c','Clientes','']]){
    const isR=et===s.r.restr,x=X[k2],w=k2==='o'?30:24;
    c.fillStyle=isR?'rgba(253,202,10,.2)':'#1d1d20';c.strokeStyle=isR?'#fdca0a':'rgba(255,255,255,.3)';c.lineWidth=isR?2:1;
    if(isR){c.shadowColor='#fdca0a';c.shadowBlur=10+6*Math.sin(t/160)}
@@ -859,7 +1266,7 @@ function frame(t){
   for(const m of s.movers)dot(c,m.x,m.y,m.st==='lead'?'#ffffff':m.st==='sold'?'#fdca0a':m.st==='lost'?'#6b6b70':m.st==='ship'?'#36d97b':'#ff5b4d');
   c.font='700 13px "Chakra Petch",Inter,sans-serif';
   s.fx=s.fx.filter(f=>f.a>0);for(const f of s.fx){c.globalAlpha=f.a;c.fillStyle='#fdca0a';c.fillText('R$',f.x,f.y-14-(1-f.a)*26);f.a-=.012}c.globalAlpha=1;
-  s.eE.textContent=nf(t>=T?s.r.entregues:Math.min(s.r.entregues,s.served*s.u));
+  s.eE.textContent=nf(t>=T?s.r.entregues:Math.min(s.r.entregues,s.b0+s.served*s.u));
   s.eQ.textContent=nf(t>=T?s.r.fila:s.queue.length*s.u);
  }
 }
@@ -919,11 +1326,12 @@ main.addEventListener('click',e=>{const id=e.target.id;
 });
 function msg(t){const m=document.getElementById('msg');if(m)m.textContent=t}
 main.addEventListener('input',e=>{const el=e.target;
- const card=el.closest('[data-team]');if(card&&el.dataset.f){const d=draftOf(card.dataset.team);d[el.dataset.f]=el.type==='checkbox'?(el.checked?1:0):el.dataset.f==='regra'?el.value:Number(el.value);save();if(el.type==='checkbox'&&!EQ)render();return}
+ const card=el.closest('[data-team]');if(card&&el.dataset.f){const d=draftOf(card.dataset.team);d[el.dataset.f]=el.type==='checkbox'?(el.checked?1:0):el.dataset.f==='regra'?el.value:Number(el.value);save();if(el.type==='checkbox')render();return}
  if(el.dataset.nm){const t=S.cfg.teams.find(t=>t.id===el.dataset.nm);if(t){t.nome=el.value.trim()||t.nome;save()}}});
 main.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.sc!==undefined){S.cfg.scen[+el.dataset.sc]=el.value;S.cfg.preset='manual';save();render()}
  else if(el.id==='cfg-preset'){if(S.k===0){const p=PRESETS.find(p=>p.id===el.value);S.cfg.preset=el.value;if(p)S.cfg.scen=p.scen.slice();save();render()}}
+ else if(el.dataset.cfgt){if(S.k===0){trocarTema(el.value);limparEnvios();save();render()}}
  else if(el.dataset.bot!==undefined){const t=S.cfg.teams.find(t=>t.id===el.dataset.bot);if(t){if(BOT[el.value])t.bot=el.value;else delete t.bot;delete S.draft[t.id];if(S.receb)delete S.receb[t.id];save();render()}}
  else if(el.dataset.an){const t=S.cfg.teams.find(t=>t.id===el.dataset.an);if(t){if(t.nome===AN(t.animal)[1])t.nome=AN(el.value)[1];t.animal=el.value;save();render()}}
  else if(el.dataset.cfg==='imp'){if(S.k===0){S.cfg.imp=Math.max(0,Math.min(40,Number(el.value)||0));save()}}
@@ -947,7 +1355,7 @@ function publicar(){
  const kv=visK(),aguard=kv<S.k,done=S.k>=R();
  const pub={k:kv,aguardando:aguard,reveal:!aguard&&!done&&!!S.reveal,envFechado:!!S.envFechado&&!aguard&&!done,enviaram:aguard||done?[]:enviados(),
   timer:{rodando:!!tmInt,resta:Math.max(0,tmInt?(tmEnd-Date.now())/1000:tmLeft),total:S.cfg.tempo*60},
-  cfg:{teams:S.cfg.teams.map(t=>({id:t.id,nome:t.nome,animal:t.animal,...(botDe(t)?{bot:t.bot}:{})})),nq:R(),scen:S.cfg.scen.map((id,i)=>i<kv||(i===kv&&(aguard||S.reveal))?id:null),modo:S.cfg.modo,risco:S.cfg.risco,tempo:S.cfg.tempo,imp:S.cfg.imp},
+  cfg:{teams:S.cfg.teams.map(t=>({id:t.id,nome:t.nome,animal:t.animal,...(botDe(t)?{bot:t.bot}:{})})),nq:R(),scen:S.cfg.scen.map((id,i)=>i<kv||(i===kv&&(aguard||S.reveal))?id:null),modo:S.cfg.modo,risco:S.cfg.risco,tempo:S.cfg.tempo,imp:S.cfg.imp,tema:S.cfg.tema||'padrao'},
   desd:S.desd.slice(0,kv),
   hist:Object.fromEntries(S.cfg.teams.map(t=>[t.id,H(t.id).slice(0,kv).map(h=>({s:{lucroAc:h.s.lucroAc,rep:h.s.rep},r:{lucro:h.r.lucro}}))]))};
  const privados=Object.fromEntries(S.cfg.teams.map(t=>[t.id,{hist:H(t.id).slice(0,kv)}]));
@@ -994,20 +1402,20 @@ function eqTimer(){
  el.style.visibility='visible';tmLeft=S.tm.rodando?(S.tm.fim-Date.now())/1000:S.tm.resta;tmShow()}
 
 /* ---------- relatório final e painel de fechamento ---------- */
-const VDESC={'Otimização local':'Reforçar a área mais visível ou confortável, e não a que limita o sistema.','Viés da ocupação total':'Acreditar que manter todo mundo ocupado é ser eficiente.','Viés do status quo (ancoragem)':'Repetir a decisão anterior mesmo com o cenário mudando.','Viés de confirmação':'Buscar sinais que confirmam o plano e ignorar os que o contradizem.','Miopia de curto prazo':'Cortar o que não aparece no lucro do trimestre.','Excesso de confiança':'Fazer apostas grandes de uma vez, sem testar o efeito.','Ilusão do preço baixo':'Baixar preço para vender mais quando o problema é entregar.','Aversão à perda':'Manter capacidade ociosa porque cortar parece perda.'};
-const VPERG={'Otimização local':'Em que momento vocês perceberam onde estava a restrição? O que fez a equipe investir em outra área?','Viés da ocupação total':'Por que é tão difícil aceitar gente parada na operação? O que a multitarefa custou?','Viés do status quo (ancoragem)':'O que teria feito a equipe mudar a decisão do trimestre anterior?','Viés de confirmação':'Quais dados contradiziam o plano da equipe, e por que não pesaram?','Miopia de curto prazo':'Quais investimentos só aparecem no lucro dos próximos trimestres? Quem defendeu, e por que perdeu?','Excesso de confiança':'Qual foi a maior aposta da equipe? Dava para testar em passos menores?','Ilusão do preço baixo':'Preço baixo resolve qual problema? Era esse o problema da empresa?','Aversão à perda':'Que capacidade sobrava, e por que ninguém propôs reduzir?'};
+const VDESC={'Otimização local':'Reforçar a área mais visível ou confortável, e não a que limita o sistema.','Viés da ocupação total':'Acreditar que manter todo mundo ocupado é ser eficiente.','Viés do status quo (ancoragem)':'Repetir a decisão anterior mesmo com o cenário mudando.','Viés de confirmação':'Buscar sinais que confirmam o plano e ignorar os que o contradizem.','Miopia de curto prazo':'Cortar o que não aparece no lucro do trimestre.','Excesso de confiança':'Fazer apostas grandes de uma vez, sem testar o efeito.','Ilusão do preço baixo':'Baixar preço para vender mais quando o problema é entregar.','Aversão à perda':'Manter capacidade ociosa porque cortar parece perda.','Ilusão do custo rateado':'Fechar uma área que contribuía porque, com os custos fixos divididos, ela parecia dar prejuízo.','Viés do custo afundado':'Manter o que não se paga por causa do que já foi investido.'};
+const VPERG={'Otimização local':'Em que momento vocês perceberam onde estava a restrição? O que fez a equipe investir em outra área?','Viés da ocupação total':'Por que é tão difícil aceitar gente parada na operação? O que a multitarefa custou?','Viés do status quo (ancoragem)':'O que teria feito a equipe mudar a decisão do trimestre anterior?','Viés de confirmação':'Quais dados contradiziam o plano da equipe, e por que não pesaram?','Miopia de curto prazo':'Quais investimentos só aparecem no lucro dos próximos trimestres? Quem defendeu, e por que perdeu?','Excesso de confiança':'Qual foi a maior aposta da equipe? Dava para testar em passos menores?','Ilusão do preço baixo':'Preço baixo resolve qual problema? Era esse o problema da empresa?','Aversão à perda':'Que capacidade sobrava, e por que ninguém propôs reduzir?','Ilusão do custo rateado':'Que custos continuaram depois de fechar a modalidade? Quanto ela realmente contribuía?','Viés do custo afundado':'O que segurou a modalidade aberta: os números de agora ou o que já tinha sido investido nela?'};
 function resumoVieses(ids){const m={};for(const id of ids)for(let j=0;j<S.k;j++)for(const v of vieses(id,j)){(m[v.n]||(m[v.n]={n:v.n,qt:0,eqs:new Set(),tri:[],ult:v.t})).qt++;m[v.n].eqs.add(id);m[v.n].tri.push(j+1);m[v.n].ult=v.t}return Object.values(m).sort((a,b)=>b.qt-a.qt)}
 function relFinal(id){
  const i=S.cfg.teams.findIndex(t=>t.id===id),t=S.cfg.teams[i],h=H(id).slice(0,S.k);if(!t||!h.length)return '';
  const rk=ranking(),pos=rk.findIndex(x=>x.t.id===id),fim=h[h.length-1].s;
- const ac=h.map((x,j)=>atacou({...DEC0,...x.d},j>0?{...DEC0,...h[j-1].d}:{...DEC0},x.r.restr));
+ const ac=h.map((x,j)=>atacou({...DEC0,...x.d},j>0?{...DEC0,...h[j-1].d}:{...DEC0},x.r.restr,x.r));
  const imps=h.flatMap((_,j)=>impactos(id,j)).sort((a,b)=>b.v-a.v),boas=imps.filter(x=>x.v>1).slice(0,3),ruins=imps.filter(x=>x.v<-1).slice(-3).reverse();
  const vs=resumoVieses([id]),gastoServ=h.reduce((a,x)=>a+(x.r.cCons||0),0);
  const servs=EXTRAS.filter(f=>f!=='anal').map(f=>({f,v:h.reduce((a,x,j)=>a+(x.d[f]>0?(impactos(id,j).find(y=>y.txt==='Contratar '+nomeServ(f))?.v||0):0),0),n:h.filter(x=>x.d[f]>0).length})).filter(x=>x.n);
- const lin=(x,j)=>{const d={...DEC0,...x.d};return `<tr><td>T${j+1}</td><td>${esc(scenOf(j).nome)}</td><td><span class="cel ${ac[j]?'ok':'no'}">${ETAPA[x.r.restr]} ${ac[j]?'✓':'✗'}</span></td><td class="r">R$ ${nf(d.preco,1)}</td><td class="r">${rs(d.mkt)}</td><td class="r">${d.vend}/${d.esp}/${d.assist}</td><td class="r">${rs(d.trein)} · ${rs(d.tec||0)}</td><td>${d.regra==='ritmo'?'Ritmo':'Empurrar'}</td><td>${EXTRAS.filter(f=>d[f]>0).map(nomeServ).join(', ')||'—'}</td><td class="r num ${x.r.lucro<0?'neg':''}">${rs(x.r.lucro)}</td><td class="r">${nf(x.s.rep)}</td></tr>`};
+ const lin=(x,j)=>{const d={...DEC0,...x.d};return `<tr><td>T${j+1}</td><td>${esc(scenOf(j).nome)}</td><td><span class="cel ${ac[j]?'ok':'no'}">${ETAPA[x.r.restr]} ${ac[j]?'✓':'✗'}</span></td><td class="r">${AC()?abertas(d).length+' de '+MODS.length:'R$ '+nf(d.preco,1)}</td><td class="r">${rs(d.mkt)}</td><td class="r">${AC()?d.vend+'/'+profTot(d)+'/'+d.assist:d.vend+'/'+d.esp+'/'+d.assist}</td><td class="r">${rs(d.trein)} · ${rs(d.tec||0)}</td><td>${d.regra==='ritmo'?(AC()?'Espera':'Ritmo'):(AC()?'Encaixa':'Empurrar')}</td><td>${EXTRAS.filter(f=>d[f]>0).map(nomeServ).join(', ')||'—'}</td><td class="r num ${x.r.lucro<0?'neg':''}">${rs(x.r.lucro)}</td><td class="r">${nf(x.s.rep)}</td></tr>`};
  return `<div class="hud pg" style="margin-bottom:22px"><div class="th">${emb(t,i,56)}<div><span class="eyebrow">Relatório final · DECISION LAB · Écsilab</span><h2 style="margin:4px 0 0">${esc(t.nome)}</h2></div></div>
  <div class="stats"><div class="stat"><b class="num">${pos+1}º</b><span>lugar entre ${S.cfg.teams.length}</span></div><div class="stat"><b class="num ${fim.lucroAc<0?'neg':''}">${rs(fim.lucroAc)}</b><span>lucro acumulado</span></div><div class="stat"><b class="num">${nf(fim.rep)}</b><span>reputação final</span></div><div class="stat"><b class="num">${ac.filter(Boolean).length} de ${ac.length}</b><span>trimestres atacando a restrição</span></div><div class="stat"><b class="num">${rs(fim.caixa)}</b><span>caixa final</span></div><div class="stat"><b class="num">${rs(gastoServ)}</b><span>em consultorias e análises</span></div></div>
- <h3 style="margin-top:18px">Trimestre a trimestre</h3><div class="scroll"><table><thead><tr><th>T</th><th>Cenário</th><th>Restrição</th><th class="r">Preço</th><th class="r">Marketing</th><th class="r">Vend./Esp./Assist.</th><th class="r">Trein. · Tec.</th><th>Liberação</th><th>Serviços</th><th class="r">Lucro</th><th class="r">Reput.</th></tr></thead><tbody>${h.map(lin).join('')}</tbody></table></div>
+ <h3 style="margin-top:18px">Trimestre a trimestre</h3><div class="scroll"><table><thead><tr><th>T</th><th>Cenário</th><th>Restrição</th><th class="r">${AC()?'Modalidades':'Preço'}</th><th class="r">Marketing</th><th class="r">${AC()?'Cons./Prof./Recep.':'Vend./Esp./Assist.'}</th><th class="r">Trein. · Tec.</th><th>Liberação</th><th>Serviços</th><th class="r">Lucro</th><th class="r">Reput.</th></tr></thead><tbody>${h.map(lin).join('')}</tbody></table></div>
  <p class="note">✓ a equipe mexeu em alguma alavanca da etapa que era a restrição; ✗ não mexeu.</p>
  <div class="grid2" style="margin-top:10px"><div><h3>Decisões que mais ajudaram</h3><ul class="rep">${boas.map(x=>`<li><i style="background:var(--grn)"></i>T${x.j+1}: ${esc(x.txt)} (+${rs(x.v)})</li>`).join('')||'<li><i style="background:rgba(255,255,255,.5)"></i>Nenhuma mudança com efeito positivo relevante.</li>'}</ul></div>
  <div><h3>Decisões que mais custaram</h3><ul class="rep">${ruins.map(x=>`<li><i style="background:var(--red)"></i>T${x.j+1}: ${esc(x.txt)} (${rs(x.v)})</li>`).join('')||'<li><i style="background:rgba(255,255,255,.5)"></i>Nenhuma mudança com efeito negativo relevante.</li>'}</ul></div></div>
@@ -1030,7 +1438,7 @@ function vFechamento(){
  const serv=EXTRAS.filter(f=>f!=='anal').map(f=>{let n=0,v=0;for(const id of ids)H(id).slice(0,k).forEach((x,j)=>{if(x.d[f]>0){n++;v+=impactos(id,j).find(y=>y.txt==='Contratar '+nomeServ(f))?.v||0}});return {f,n,v}}).filter(x=>x.n);
  const anal=ids.reduce((a,id)=>a+H(id).slice(0,k).filter(x=>x.d.anal>0).length,0);
  return `<div class="hero"><div><span class="eyebrow">Só para o facilitador · ${k>=R()?'fim de jogo':'até o trimestre '+k}</span><h1>Painel de fechamento</h1><p class="mut" style="margin:10px 0 0;max-width:70ch">O que a turma fez com a restrição, os vieses que mais apareceram e as decisões que mais pesaram. Roteiro para a conversa final.</p></div><div class="bar2"><button class="btn" id="toFinal">Relatórios finais das equipes</button></div></div>
- <div class="hud" style="margin-bottom:20px"><h2>A restrição de cada empresa, trimestre a trimestre</h2><div class="scroll"><table class="mat"><thead><tr><th>Equipe</th>${Array.from({length:k},(_,j)=>`<th>T${j+1}<br><span class="note">${esc(scenOf(j).nome)}</span></th>`).join('')}<th>Atacou</th></tr></thead><tbody>${rk.map(x=>{const h=H(x.t.id);let a=0;const cs=h.slice(0,k).map((y,j)=>{const ok=atacou({...DEC0,...y.d},j>0?{...DEC0,...h[j-1].d}:{...DEC0},y.r.restr);if(ok)a++;return `<td><span class="cel ${ok?'ok':'no'}">${ETAPA[y.r.restr]} ${ok?'✓':'✗'}</span></td>`}).join('');return `<tr><td>${nomeDe(x.t.id)}</td>${cs}<td><b>${a}/${k}</b></td></tr>`}).join('')}</tbody></table></div><p class="note" style="margin:6px 0 0">Etapa que limitou cada empresa. ✓ a equipe mexeu em alguma alavanca dessa etapa; ✗ não mexeu.</p></div>
+ <div class="hud" style="margin-bottom:20px"><h2>A restrição de cada empresa, trimestre a trimestre</h2><div class="scroll"><table class="mat"><thead><tr><th>Equipe</th>${Array.from({length:k},(_,j)=>`<th>T${j+1}<br><span class="note">${esc(scenOf(j).nome)}</span></th>`).join('')}<th>Atacou</th></tr></thead><tbody>${rk.map(x=>{const h=H(x.t.id);let a=0;const cs=h.slice(0,k).map((y,j)=>{const ok=atacou({...DEC0,...y.d},j>0?{...DEC0,...h[j-1].d}:{...DEC0},y.r.restr,y.r);if(ok)a++;return `<td><span class="cel ${ok?'ok':'no'}">${ETAPA[y.r.restr]} ${ok?'✓':'✗'}</span></td>`}).join('');return `<tr><td>${nomeDe(x.t.id)}</td>${cs}<td><b>${a}/${k}</b></td></tr>`}).join('')}</tbody></table></div><p class="note" style="margin:6px 0 0">Etapa que limitou cada empresa. ✓ a equipe mexeu em alguma alavanca dessa etapa; ✗ não mexeu.</p></div>
  <div class="grid2"><div class="hud"><h2>Vieses da turma</h2>${vs.length?vs.map(v=>`<div class="vb"><span><b>${esc(v.n)}</b><br><span class="note">${[...v.eqs].length} equipe(s)</span></span><div class="bar"><i style="width:${v.qt/mx*100}%"></i></div><b class="num">${v.qt}</b></div>`).join(''):'<p class="mut">Nenhum viés forte apareceu até aqui.</p>'}</div>
  <div class="hud"><h2>Perguntas para a conversa</h2><ul class="rep">${(vs.length?vs.slice(0,4):[{n:'Otimização local'}]).map(v=>`<li><i style="background:var(--y)"></i><span><b>${esc(v.n)}:</b> ${esc(VPERG[v.n]||'')}</span></li>`).join('')}<li><i style="background:var(--y)"></i>Qual decisão vocês repetiriam na empresa real amanhã? Qual não repetiriam?</li></ul></div></div>
  <div class="grid2" style="margin-top:20px"><div class="hud"><h2>Decisões que mais ajudaram</h2><ul class="rep">${imps.filter(x=>x.v>1).slice(0,6).map(x=>`<li><i style="background:var(--grn)"></i><span>${nomeDe(x.id)} · T${x.j+1}: ${esc(x.txt)} <b>+${rs(x.v)}</b></span></li>`).join('')||'<li>—</li>'}</ul></div>
@@ -1041,7 +1449,7 @@ function vFichas(){
  return `<div class="hero noprint"><div><span class="eyebrow">Para equipes sem celular</span><h1>Fichas em papel</h1><p class="mut" style="margin:10px 0 0">Uma ficha por equipe e por trimestre. Imprima quantas cópias precisar.</p></div><div class="bar2"><button class="btn" id="voltarCfg">Voltar</button><button class="btn pri" id="imprimir">Imprimir fichas</button></div></div>
  <div class="papel">${S.cfg.teams.map((t,i)=>botDe(t)?'':`<div class="ficha pg"><div class="th">${emb(t,i,44)}<div><span class="eyebrow">Ficha de decisões · DECISION LAB · Écsilab</span><h2 style="margin:4px 0 0">${esc(t.nome)}</h2></div></div>
  <p>Trimestre: <span class="bx" style="min-width:4em"></span> &nbsp; Cenário: <span class="bx" style="min-width:16em"></span></p>
- <table><tbody>${FIELDS.map(linha).join('')}<tr><td><b>Liberação de trabalho</b><br><span class="note">como a operação aceita pedidos</span></td><td><span class="cx"></span>Empurrar tudo &nbsp; <span class="cx"></span>No ritmo do gargalo</td></tr></tbody></table>
+ <table><tbody>${FIELDS.filter(([f])=>!f.includes('_')).map(linha).join('')}<tr><td><b>${RG().lab}</b><br><span class="note">${RG().sub}</span></td><td><span class="cx"></span>${RG().empurrar} &nbsp; <span class="cx"></span>${RG().ritmo}</td></tr></tbody></table>${AC()?`<h3 style="margin-top:14px">Modalidades</h3><table><thead><tr><th>Modalidade</th><th>Oferecer</th><th>Professores</th><th>Mensalidade (R$)</th></tr></thead><tbody>${MODS.map(m=>`<tr><td><b>${m.nome}</b></td><td><span class="cx"></span>sim <span class="cx"></span>fecha</td><td><span class="bx"></span></td><td><span class="bx"></span></td></tr>`).join('')}</tbody></table>`:''}
  <h3 style="margin-top:14px">Consultorias e serviços (pagos com o caixa)</h3>
  <table><tbody>${EXTRAS.map(f=>`<tr><td><b>${esc(nomeServ(f))}</b><br><span class="note">${esc(CONS[f].area)} · ${esc(CONS[f].ben[0])}</span></td><td>${f==='anal'?`<span class="cx"></span>Comprar (${rs(CONS[f].custo)})`:[1,2,3].map(q=>`<span class="cx"></span>${q} tri. ${rs(precoServ(f,q))}${q>1?' (−'+pct(DESC[q])+')':''}`).join(' &nbsp; ')}</td></tr>`).join('')}</tbody></table>
  <p class="note" style="margin-top:10px">Serviço novo só entra se o caixa cobrir o primeiro trimestre dele. Contrato em andamento continua até o fim e não precisa ser marcado de novo.</p></div>`).join('')}</div>`}
@@ -1053,11 +1461,12 @@ function eqAplicar(p){
  let loc=null;try{loc=JSON.parse(localStorage.getItem(KEY_EQ)||'null')}catch(e){}
  if(loc&&loc.eq!==p.equipe)loc=null;
  const cfg={teams:[],scen:[],nq:0,...(pub.cfg||{})};
- cfg.modo=cfg.modo||'comparativo';cfg.risco=cfg.risco||'nenhum';cfg.tempo=cfg.tempo||15;cfg.imp=cfg.imp??8;
+ cfg.tema=TEMAS[cfg.tema]?cfg.tema:'padrao';cfg.modo=cfg.modo||'comparativo';cfg.risco=cfg.risco||'nenhum';cfg.tempo=cfg.tempo||15;cfg.imp=cfg.imp??8;
  const skew=(Date.parse(p.agora)-Date.now())||0,pubEm=Date.parse(p.pub_em),tm=pub.timer;
  S={eq:p.equipe,cfg,k:pub.k||0,hist:{},desd:pub.desd||[],reveal:!!pub.reveal,revealD:true,aguardando:!!pub.aguardando,aberto:p.aberto,enviada:p.enviada||null,envFechado:!!pub.envFechado,enviaram:pub.enviaram||[],
   tm:tm?(tm.rodando&&pubEm?{rodando:true,fim:pubEm+tm.resta*1000-skew}:{rodando:false,resta:tm.resta}):null,finalId:p.equipe,
   view:prev?.view||loc?.view||'telao',relQ:prev?.relQ,draft:prev?.draft||loc?.draft||{},draftQ:prev?prev.draftQ:loc?.draftQ};
+ aplicarTema();
  for(const t of cfg.teams)S.hist[t.id]=t.id===p.equipe?(p.privado?.hist||[]):(pub.hist?.[t.id]||[]);
  if(S.draftQ!==S.aberto){S.draft={};S.draftQ=S.aberto;if(S.enviada&&S.cfg.teams.some(t=>t.id===S.eq))S.draft[S.eq]={...lastDec(S.eq),...S.enviada.decisao}}
 }
@@ -1103,9 +1512,9 @@ function vDecEq(){
  return `<div class="hero"><div><span class="eyebrow">Trimestre ${k+1} de ${R()}${S.reveal?' · '+esc(scenOf(k).nome):''}</span><h1>Decisões da sua empresa</h1>
  <p class="mut" style="margin:10px 0 0;max-width:66ch">Só a sua equipe e o facilitador veem estas decisões.</p></div></div>
  <div style="max-width:620px">${status}<div class="hud" data-team="${t.id}"><div class="th">${emb(t,i,40)}<h3>${esc(t.nome)}</h3></div>
- <p class="note" style="margin:0 0 6px">Hoje: ${s.esp} especialistas, ${s.vend} vendedores, ${s.assist} assistentes · tecnologia ${nf(s.tec??30)} · retrabalho ${pct(s.rew)} · fila ${nf(s.fila)} · caixa <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span></p>
- ${FIELDS.map(([f,l,u,mn,mx,st])=>`<label class="f" for="${t.id}-${f}"><span>${l}<small>${u}</small></span><input type="number" inputmode="decimal" id="${t.id}-${f}" data-f="${f}" min="${mn}" max="${mx}" step="${st}" value="${d[f]}"${aberto?'':' disabled'}></label>`).join('')}
- <label class="f" for="${t.id}-regra"><span>Liberação de trabalho<small>como a operação aceita pedidos</small></span><select id="${t.id}-regra" data-f="regra"${aberto?'':' disabled'}><option value="empurrar"${d.regra==='empurrar'?' selected':''}>Empurrar tudo</option><option value="ritmo"${d.regra==='ritmo'?' selected':''}>No ritmo do gargalo</option></select></label>
+ <p class="note" style="margin:0 0 6px">Hoje: ${AC()?hojeTxt(s):`${s.esp} especialistas, ${s.vend} vendedores, ${s.assist} assistentes · tecnologia ${nf(s.tec??30)} · retrabalho ${pct(s.rew)} · fila ${nf(s.fila)} · caixa <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span>`}</p>
+ ${AC()?camposA(t.id,d,aberto?'':' disabled'):FIELDS.map(([f,l,u,mn,mx,st])=>`<label class="f" for="${t.id}-${f}"><span>${l}<small>${u}</small></span><input type="number" inputmode="decimal" id="${t.id}-${f}" data-f="${f}" min="${mn}" max="${mx}" step="${st}" value="${d[f]}"${aberto?'':' disabled'}></label>`).join('')}
+ <label class="f" for="${t.id}-regra"><span>${RG().lab}<small>${RG().sub}</small></span><select id="${t.id}-regra" data-f="regra"${aberto?'':' disabled'}><option value="empurrar"${d.regra==='empurrar'?' selected':''}>${RG().empurrar}</option><option value="ritmo"${d.regra==='ritmo'?' selected':''}>${RG().ritmo}</option></select></label>
  </div></div>
  <h2 style="margin-top:28px">Consultorias e serviços</h2><p class="note" style="margin-top:-4px">Pagos com o caixa. Contrate por 1 trimestre ou em pacote de 2 ou 3, com desconto. Serviço novo só entra se o caixa de hoje cobrir o primeiro trimestre dele. Neste trimestre: <b style="color:var(--ink)">${rs(custoCons(d))}</b> · caixa hoje <span class="${s.caixa<0?'neg':''}">${rs(s.caixa)}</span>.${s.caixa<=0?' <b style="color:var(--red)">Com o caixa negativo não dá para contratar serviços novos.</b>':''}</p>
  <div class="bans">${EXTRAS.map(f=>{const tv=trav(t.id,f);const outros=EXTRAS.reduce((a,g)=>a+(g!==f&&d[g]>0&&!trav(t.id,g)?precoServ(g,d[g]):0),0);return banner(f,Number(d[f])||0,aberto,{trav:tv,faltam:faltam(t.id,f),livre:Math.max(0,s.caixa)-outros})}).join('')}</div>
@@ -1234,8 +1643,8 @@ function cineEquipe(tid){
  const key='decisionlab-eq-'+(tid||'local')+'-'+S.eq;try{if(localStorage.getItem(key))return}catch(e){}
  const i=meuIdx(),t=S.cfg.teams[i];if(!t)return;const s=stOf(S.eq),k=S.k;
  const c=cineBase('cn-cel');c.el.querySelector('.cn-som').remove();c.fim=()=>{try{localStorage.setItem(key,'1')}catch(e){}};
- c.palco.innerHTML=`<div class="cn-flash"></div><div class="cn-cena cn-e1"><span class="cn-apr">DECISION LAB</span>${emb(t,i,132)}<h2>${esc(t.nome)}</h2><p>${k>=R()?'O torneio acabou. Veja como foi.':k>0?`Sua empresa está pronta para o trimestre ${k+1}`:'Sua empresa está pronta'}</p>
-  <div class="cn-stats cel on">${[[Math.round(s.caixa),'caixa em R$ mil'],[s.esp,'especialistas'],[s.vend,'vendedores'],[Math.round(s.tec??30),'tecnologia']].map(([v,l])=>`<div><b data-ate="${v}">${REDUZ?nf(v):0}</b><span>${l}</span></div>`).join('')}</div><button class="cn-go">Entrar ›</button></div>`;
+ c.palco.innerHTML=`<div class="cn-flash"></div><div class="cn-cena cn-e1"><span class="cn-apr">DECISION LAB</span>${emb(t,i,132)}<h2>${esc(t.nome)}</h2><p>${k>=R()?'O torneio acabou. Veja como foi.':k>0?`Sua ${AC()?'academia':'empresa'} está pronta para o trimestre ${k+1}`:`Sua ${AC()?'academia':'empresa'} está pronta`}</p>
+  <div class="cn-stats cel on">${[[Math.round(s.caixa),'caixa em R$ mil'],[s.esp,AC()?'professores':'especialistas'],[s.vend,AC()?'consultores':'vendedores'],[Math.round(s.tec??30),'tecnologia']].map(([v,l])=>`<div><b data-ate="${v}">${REDUZ?nf(v):0}</b><span>${l}</span></div>`).join('')}</div><button class="cn-go">Entrar ›</button></div>`;
  c.el.addEventListener('click',()=>cineFim());
  if(REDUZ){c.palco.querySelector('.cn-e1').classList.add('on');em(2500,()=>cineFim());return}
  partes().then(pt=>{if(CINE===c&&pt)c.p=poeira(c.el.querySelector('.cn-cv'),pt,{n:1100,dur:1,atraso:.1,cx:w=>w/2,cy:(w,h)=>h*.4,tam:(w,h)=>Math.min(w,h)*.8})});
@@ -1297,7 +1706,7 @@ async function baixarPdf(id){
   doc.setTextColor(253,202,10);doc.text('LAB',M+doc.getTextWidth('DECISION '),60);
   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(200,200,205);doc.text(pdfTxt('Écsilab · relatório da equipe no torneio'),M,82);
   doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(255,255,255);doc.text(pdfTxt(t.nome),M,108);
-  y=150;txt(`Gerado em ${new Date().toLocaleDateString('pt-BR')}. Valores em R$ mil por trimestre; quantidades em projetos. Contém o relatório final, o DRE de todos os trimestres e, para cada trimestre, as decisões, o relatório e a análise crítica (quando comprada).`,{sz:8.5,cor:[110,110,115],dep:10});
+  y=150;txt(`Gerado em ${new Date().toLocaleDateString('pt-BR')}. Valores em R$ mil por trimestre; quantidades em ${AC()?'alunos':'projetos'}. Contém o relatório final, o DRE de todos os trimestres e, para cada trimestre, as decisões, o relatório e a análise crítica (quando comprada).`,{sz:8.5,cor:[110,110,115],dep:10});
   titulo('Relatório final');html(relFinal(id));
   novaPag();titulo('DRE trimestre a trimestre');
   tabela(['',...h.map((_,j)=>'T'+(j+1))],dreRows().map(([l,f])=>[l,...h.map((x,j)=>semTags(f(x.r,j)))]),{col:{0:{fontStyle:'bold'}}});
@@ -1305,7 +1714,7 @@ async function baixarPdf(id){
    novaPag();const sc=scenOf(j),dd=desdOf(j),d={...DEC0,...x.d};titulo(`Trimestre ${j+1} · ${sc.nome}`);
    txt(sc.txt,{cor:[90,90,95]});if(dd)txt(`Desdobramento (${dd.tipo==='up'?'melhora':'piora'}): ${dd.nome}. ${dd.txt}`,{cor:[90,90,95]});
    titulo('Decisões da equipe',2);
-   tabela(['Decisão','Valor'],[...FIELDS.map(([f,l,u])=>[l,f==='preco'?'R$ '+nf(d[f],1)+' mil':u==='R$ mil'?rs(d[f]||0):nf(d[f]||0)+' '+u]),['Liberação de trabalho',d.regra==='ritmo'?'No ritmo do gargalo':'Empurrar tudo'],
+   tabela(['Decisão','Valor'],[...FIELDS.filter(([f])=>!(AC()&&/^(pr|mn)_/.test(f)&&!(Number(d['ab_'+f.slice(3)])>0))).map(([f,l,u])=>[l,f==='preco'?'R$ '+nf(d[f],1)+' mil':f.startsWith('ab_')?(Number(d[f])>0?'Oferece':'Fechada'):f.startsWith('mn_')?'R$ '+nf(d[f])+' por mês':u==='R$ mil'?rs(d[f]||0):nf(d[f]||0)+' '+u]),[RG().lab,d.regra==='ritmo'?RG().ritmo:RG().empurrar],
     ['Serviços contratados',EXTRAS.filter(f=>d[f]>0).map(f=>nomeServ(f)+(f!=='anal'&&d[f]>1?` (pacote de ${d[f]} trimestres)`:'')).join(', ')||'Nenhum']],{col:{1:{halign:'right'}}});
    titulo('Resultado',2);tabela(null,[['Lucro do trimestre',rs(x.r.lucro)],['Lucro acumulado',rs(x.s.lucroAc)],['Caixa no fim do trimestre',rs(x.s.caixa)],['Reputação',nf(x.s.rep)],['Restrição',ETAPA[x.r.restr]]],{col:{1:{fontStyle:'bold',halign:'right'}}});
    titulo('Relatório do trimestre',2);for(const o of relatorio(id,j))item(o.txt,{bom:[34,160,90],ruim:[220,60,50],dica:[200,150,0]}[o.t]);
