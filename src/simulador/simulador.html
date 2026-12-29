@@ -227,6 +227,7 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 .cn-cel .cn-go{font-size:18px;padding:14px 32px;margin-top:28px;animation:none}
 @media (prefers-reduced-motion:reduce){#cine *{animation:none!important;transition:none!important}.cn-tit.anim span,.cn-eq{opacity:1!important}}
 @media print{#cine{display:none!important}}
+.emb i{font-style:normal;line-height:1}
 .modt{width:100%;border-collapse:collapse;font-size:14px}.modt th,.modt td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left}.modt .r{text-align:right}.modt input[type=number]{width:6.5em}.modt.dec{font-size:13px;margin-top:4px}.modt.dec th,.modt.dec td{padding:4px 3px}.modt.dec input[type=number]{width:4.6em;padding:6px}.modt input[type=checkbox]{width:20px;height:20px;accent-color:#fdca0a}.modt tr.off td{opacity:.45}
 </style>
 </head>
@@ -429,13 +430,14 @@ const TEMAS={padrao:'Padrão: empresa de serviços',academia:'Academia de artes 
 // a: alunos ativos no início · proc: interessados por trimestre · mn: mensalidade de referência (R$ por mês)
 // cap: alunos que um professor dá conta com foco total · sal: salário do professor (R$ mil por trimestre) · fixo: custo do espaço da modalidade (R$ mil por trimestre)
 const MODS=[
- {id:'mma',nome:'MMA',a:55,proc:30,mn:320,cap:70,sal:15,fixo:6,p:2,esp:'octógono'},
- {id:'jiu',nome:'Jiu-Jitsu',a:125,proc:50,mn:280,cap:90,sal:15,fixo:3,p:3,esp:'tatame'},
- {id:'muay',nome:'Muay Thai',a:70,proc:30,mn:260,cap:80,sal:13.5,fixo:4,p:2,esp:'sacos e ringue de treino'},
- {id:'boxe',nome:'Boxe',a:30,proc:10,mn:240,cap:80,sal:12,fixo:8,p:1,esp:'ringue'},
- {id:'musc',nome:'Musculação',a:215,proc:110,mn:150,cap:160,sal:10.5,fixo:15,p:3,esp:'sala de aparelhos'},
- {id:'func',nome:'Treino Funcional',curto:'Funcional',a:70,proc:30,mn:180,cap:100,sal:10.5,fixo:3,p:2,esp:'área funcional'}];
+ {id:'mma',nome:'MMA',a:61,proc:33,mn:250,cap:77,sal:15,fixo:6,p:2,tat:1,esp:'octógono'},
+ {id:'jiu',nome:'Jiu-Jitsu',a:138,proc:55,mn:230,cap:99,sal:15,fixo:3,p:3,tat:1,esp:'tatame'},
+ {id:'muay',nome:'Muay Thai',a:77,proc:33,mn:220,cap:88,sal:13.5,fixo:4,p:2,tat:1,esp:'sacos e ringue de treino'},
+ {id:'boxe',nome:'Boxe',a:33,proc:11,mn:200,cap:88,sal:12,fixo:8,p:1,tat:1,esp:'ringue'},
+ {id:'musc',nome:'Musculação',a:237,proc:121,mn:170,cap:176,sal:10.5,fixo:15,p:3,tat:1,esp:'sala de aparelhos'},
+ {id:'func',nome:'Treino Funcional',curto:'Funcional',a:77,proc:33,mn:180,cap:110,sal:10.5,fixo:3,p:2,tat:1,esp:'área funcional'}];
 const MOD=Object.fromEntries(MODS.map(m=>[m.id,m]));
+const TURMAS_DIA=10,ALUNOS_TURMA=40;const vagasEsp=m=>(m.tat||1)*TURMAS_DIA*ALUNOS_TURMA;
 const PA={leadPorVend:90,conv:.5,salVend:9,salAss:6,overhead:40,custoTerc:.45,contr:4,demis:8,churn:.15};
 const START_A={caixa:300,esp:MODS.reduce((a,m)=>a+m.p,0),vend:3,assist:0,rep:50,rew:.2,fila:0,lucroAc:0,tec:30,m:Object.fromEntries(MODS.map(m=>[m.id,{a:m.a,f:0,p:m.p}]))};
 const DEC0_A={mkt:30,vend:3,assist:0,trein:0,tec:0,terc:0,regra:'empurrar',cCont:0,cMkt:0,cRh:0,anal:0,...Object.fromEntries(MODS.flatMap(m=>[['ab_'+m.id,1],['pr_'+m.id,m.p],['mn_'+m.id,m.mn]]))};
@@ -446,7 +448,7 @@ const FIELDS_A=[
  ['trein','Formação de professores','R$ mil',0,100,5],
  ['tec','App e sistema da academia','R$ mil',0,150,5],
  ['terc','Professores convidados (limite)','alunos',0,80,5],
- ...MODS.flatMap(m=>[['ab_'+m.id,'Oferecer '+m.nome,'1 sim · 0 fecha',0,1,1],['pr_'+m.id,'Professores de '+m.nome,'pessoas',0,12,1],['mn_'+m.id,'Mensalidade de '+m.nome,'R$ por mês',80,700,10]])];
+ ...MODS.flatMap(m=>[['ab_'+m.id,'Oferecer '+m.nome,'1 sim · 0 fecha',0,1,1],['pr_'+m.id,'Professores de '+m.nome,'pessoas',0,12,1],['mn_'+m.id,'Mensalidade de '+m.nome,'R$ por mês',160,250,10]])];
 const ETAPA_A={mercado:'Procura',vendas:'Matrícula',entrega:'Turmas'};
 const REGRA={padrao:{lab:'Liberação de trabalho',sub:'como a operação aceita pedidos',empurrar:'Empurrar tudo',ritmo:'No ritmo do gargalo'},
  academia:{lab:'Entrada de alunos',sub:'quando a turma está cheia',empurrar:'Encaixar todos',ritmo:'Lista de espera'}};
@@ -454,7 +456,7 @@ const RG=()=>REGRA[AC()?'academia':'padrao'];
 const BOT_A={easy:{nome:'Fácil',h:1,f:['mkt','vend','pr_jiu','pr_musc','mn_jiu','mn_musc'],serv:false,regra:false,pass:2,mult:[1],ruido:1,rf:['mkt','mn_jiu']},
  normal:{nome:'Normal',h:2,f:['mkt','vend','assist','trein','tec','terc',...MODS.flatMap(m=>['pr_'+m.id,'mn_'+m.id])],serv:false,regra:true,pass:3,mult:[1,2,4],ruido:.5,rf:['mkt','mn_musc']},
  hell:{nome:'Hell',h:99,f:['mkt','vend','assist','trein','tec','terc',...MODS.flatMap(m=>['ab_'+m.id,'pr_'+m.id,'mn_'+m.id])],serv:true,regra:true,pass:6,mult:[1,2,4,8],ruido:0,rf:[]}};
-const ANIMAIS_A=[['ac-octogono','Octógono Training Center','MMA e lutas'],['ac-kimura','Kimura Team','Jiu-Jitsu e MMA'],['ac-arena','Arena Combat Academy','Lutas e musculação'],['ac-tigre','Tigre Negro Muay Thai','Muay Thai e funcional'],['ac-punho','Punho de Aço Boxe','Boxe e condicionamento'],['ac-forja','Forja Fitness & Fight','Musculação e lutas'],['ac-tatame','Guerreiros do Tatame','Jiu-Jitsu'],['ac-faixa','Faixa Preta Academia','Artes marciais'],['ac-impacto','Impacto Funcional & Lutas','Funcional e lutas'],['ac-legiao','Legião MMA','MMA'],['ac-titan','Titan Fight Center','Lutas e musculação'],['ac-samurai','Samurai Fight Club','Artes marciais']];
+const ANIMAIS_A=[['ac-leao','Leão Fight Team','MMA','🦁'],['ac-tigre','Tigre Muay Thai','Muay Thai','🐯'],['ac-onca','Onça Jiu-Jitsu','Jiu-Jitsu','🐆'],['ac-lobo','Alcateia MMA','MMA e lutas','🐺'],['ac-tubarao','Tubarão Combat','Lutas e musculação','🦈'],['ac-aguia','Águia Fight Club','Artes marciais','🦅'],['ac-crocodilo','Crocodilo Team','Jiu-Jitsu e MMA','🐊'],['ac-urso','Urso Gym & Fight','Musculação e lutas','🐻'],['ac-raposa','Raposa Boxe','Boxe e condicionamento','🦊'],['ac-coruja','Coruja Jiu-Jitsu','Jiu-Jitsu','🦉'],['ac-naja','Naja Fight Center','Lutas','🐍'],['ac-escorpiao','Escorpião Funcional & Lutas','Funcional e lutas','🦂']];
 const scA=(o)=>({...B,...o});
 const SCEN_A=[
  scA({id:'s1',nome:'Temporada normal',txt:'Procura normal em todas as modalidades. Bom momento para descobrir qual turma trava a academia.',
@@ -568,7 +570,7 @@ function stepA(s,d,c,fx={},leadsOv,boomOv){
   const espEff=prof-Math.max(0,prof-p0)*(d.cRh?.25:.5);
   const cb=espEff*m.cap*fator,w=ret+f0+nv;
   let mt=d.regra==='empurrar'&&cb>0?1/(1+.6*Math.max(0,w/cb-1)):1;if(d.cOps)mt=1-(1-mt)*2/3;
-  const ce=cb*mt;
+  const ce=Math.min(cb*mt,vagasEsp(m));
   Object.assign(x,{prof,mn,a0,f0,churn,ret,ev:a0*churn,nv,wip:w,capBase:cb,mt,capEsp:ce,own:Math.min(w,ce)});
   wip+=w;capEsp+=ce;capBase+=cb;vendas+=nv;evasao+=a0*churn}
  const defs=MODS.map(m=>M[m.id].ab?M[m.id].wip-M[m.id].own:0),sd=defs.reduce((a,b)=>a+b,0),tercU=Math.min(d.terc,sd);
@@ -639,7 +641,7 @@ const dreRowsA=()=>[['Cenário',(r,j)=>esc(scenOf(j).nome)],['Professores',r=>r.
  ['Receita',r=>rs(r.bruta??r.receita)],['Impostos',r=>rs(-(r.imposto||0))],['Custo professores convidados',r=>rs(-r.cTerc)],['Ganho (T)',r=>rs(r.ganho)],['Juros',r=>rs(-(r.juros||0))],['Consultorias e análise',r=>rs(-(r.cCons||0))],['Imposto economizado',r=>rs(r.impEcon||0)],['Despesa operacional (DO)',r=>rs(-r.desp)],['Lucro (T − DO)',r=>`<b class="${r.lucro<0?'neg':''}">${rs(r.lucro)}</b>`],
  ...MODS.map(m=>['Contribuição · '+m.nome,r=>r.mods?.[m.id]?.ab?`<span class="${r.mods[m.id].contrib<0?'neg':''}">${rs(r.mods[m.id].contrib)}</span>`:'—']),
  ['Reputação',r=>nf(r.rep)],['Reposição seguinte',r=>pct(r.rew)]];
-function capProx(s,m){const p=s.m?.[m.id]?.p||0,foc=.6+.25*Math.min(1,s.assist/Math.max(1,s.esp*.5));return p*m.cap*foc*(1-s.rew)*(1+tecBonus(s.tec??30))}
+function capProx(s,m){const p=s.m?.[m.id]?.p||0,foc=.6+.25*Math.min(1,s.assist/Math.max(1,s.esp*.5));return Math.min(vagasEsp(m),p*m.cap*foc*(1-s.rew)*(1+tecBonus(s.tec??30)))}
 function quadroA(id,j){const s=H(id)[j].s,d={...DEC0_A,...H(id)[j].d},foc=.6+.25*Math.min(1,s.assist/Math.max(1,s.esp*.5)),cV=s.vend*PA.leadPorVend*PA.conv,al=MODS.reduce((a,m)=>a+(s.m?.[m.id]?.a||0),0);
  return `<p class="note" style="margin:0 0 6px">Sua academia agora e a capacidade para o próximo trimestre (sem contratar nem treinar):</p><div class="stats q">${[[s.esp,'professores'],[s.vend,'consultores'],[s.assist,'recepção e monitores'],[nf(al),'alunos ativos'],[nf(cV),'matrículas possíveis'],[nf(s.fila),'na lista de espera'],[pct(s.rew),'reposição e lesões'],[pct(foc),'foco dos professores'],[rs(s.caixa),'caixa']].map(([v,l])=>`<div class="stat"><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>
  <div class="scroll"><table class="modt"><thead><tr><th>Modalidade</th><th class="r">Alunos</th><th class="r">Vagas</th><th class="r">Espera</th><th class="r">Professores</th><th class="r">Mensalidade</th></tr></thead><tbody>${MODS.map(m=>{const x=s.m?.[m.id]||{};return Number(d['ab_'+m.id])>0?`<tr><td>${m.nome}</td><td class="r">${nf(x.a||0)}</td><td class="r">${nf(capProx(s,m))}</td><td class="r">${nf(x.f||0)}</td><td class="r">${x.p||0}</td><td class="r">${rsMes(d['mn_'+m.id])}</td></tr>`:`<tr class="off"><td>${m.nome}</td><td colspan="5" class="note">fechada</td></tr>`}).join('')}</tbody></table></div>`}
@@ -796,7 +798,7 @@ function vEmpresaA(extra=''){
  const mods=MODS.map(m=>`<tr><td><b>${m.nome}</b></td><td class="r">${m.a}</td><td class="r">${m.proc}</td><td class="r">${m.p}</td><td class="r">${m.cap}</td><td class="r">${nf(m.p*m.cap*f0)}</td><td class="r">${rsMes(m.mn)}</td><td class="r">R$ ${nf(m.sal/3*1000)}</td><td class="r">${rs(m.fixo)}</td></tr>`).join('');
  const dec=[['Marketing','R$ mil no trimestre','Traz interessados para todas as modalidades, com retorno decrescente.'],['Consultores de matrícula','pessoas','Contratar custa R$ 4 mil por pessoa; demitir, R$ 8 mil.'],['Recepção e monitores','pessoas','Devolvem tempo aos professores, até 1 para cada 2 professores.'],['Formação de professores','R$ mil no trimestre','Reduz reposições e lesões no trimestre seguinte.'],['App e sistema','R$ mil no trimestre','+6 pontos de tecnologia a cada R$ 10 mil.'],['Professores convidados','limite de alunos','Quantos alunos, no máximo, podem ser atendidos por professores avulsos quando a turma lota. R$ 150 por aluno por mês, só se usado, e tira um pouco de reputação.'],['Oferecer a modalidade','sim ou não, por modalidade','Fechar uma modalidade libera os professores (com custo de demissão) e o custo do espaço, mas a academia perde todos os alunos dela. Reabrir começa do zero.'],['Professores','pessoas, por modalidade','Cada modalidade tem a sua equipe. Contratar custa R$ 4 mil; demitir, R$ 8 mil. Novos rendem metade no primeiro trimestre.'],['Mensalidade','R$ por mês, por modalidade','Mais cara rende mais por aluno, traz menos interessados e aumenta um pouco a evasão.'],[REGRA.academia.lab,REGRA.academia.empurrar+' ou '+REGRA.academia.ritmo.toLowerCase(),'<b>Encaixar todos:</b> toda matrícula entra na turma na hora. Com turma lotada, o professor não dá conta e rende menos (com 50% acima da capacidade, cerca de 23% menos), e 30% de quem fica sem vaga desiste. <b>Lista de espera:</b> o aluno espera com data combinada e a turma só recebe quem cabe: sem perda de qualidade, e só 12% desiste.']];
  return `<div class="hero"><div><span class="eyebrow">Antes de jogar</span><h1>Sua academia</h1><p class="mut" style="margin:10px 0 0;max-width:72ch">Todas as equipes começam com a mesma academia, com seis modalidades. O aluno passa por três etapas: a procura traz interessados, os consultores matriculam, os professores atendem nas turmas. A academia só recebe de quem está treinando. Cada modalidade pode ter a sua restrição. <b style="color:var(--ink)">Todos os valores e decisões são por trimestre.</b></p></div></div>${extra}
- <div class="hud" style="margin-bottom:20px"><h2>As modalidades no início</h2><p class="note" style="margin-top:-4px">Vagas = professores × alunos por professor × 60% de foco × 80% sem reposição. Descubra quais turmas seguram o resultado.</p>
+ <div class="hud" style="margin-bottom:20px"><h2>As modalidades no início</h2><p class="note" style="margin-top:-4px">Vagas = professores × alunos por professor × 60% de foco × 80% sem reposição, até o limite do espaço: cada tatame ou área comporta 10 turmas por dia de até 40 alunos (400 alunos). Descubra quais turmas seguram o resultado.</p>
  <div class="scroll"><table class="modt"><thead><tr><th>Modalidade</th><th class="r">Alunos</th><th class="r">Interessados por trimestre</th><th class="r">Professores</th><th class="r">Alunos por professor</th><th class="r">Vagas</th><th class="r">Mensalidade</th><th class="r">Salário do professor (mês)</th><th class="r">Espaço (trimestre)</th></tr></thead><tbody>${mods}</tbody></table></div></div>
  <h2>O que é cada coisa na sua academia</h2>
  <div class="dic">${dic.map(([t,v,x])=>`<div class="hud"><h3>${t}</h3><p class="dv">${v}</p><p>${x}</p></div>`).join('')}</div>
@@ -856,7 +858,7 @@ function normServ(id,d){
  return fora}
 const draftOf=id=>S.draft[id]||(S.draft[id]=lastDec(id));
 const col=i=>COLORS[i%COLORS.length];
-const emb=(t,i,sz=46)=>`<span class="emb" style="width:${sz}px;height:${sz}px;background:${col(i)}" title="${esc(AN(t.animal)[2])}"><img src="/equipes/${AN(t.animal)[0]}.webp" alt="" draggable="false" onerror="this.style.visibility='hidden'"></span>`;
+const emb=(t,i,sz=46)=>AN(t.animal)[3]?`<span class="emb" style="width:${sz}px;height:${sz}px;background:${col(i)};font-size:${Math.round(sz*.56)}px" title="${esc(AN(t.animal)[2])}"><i>${AN(t.animal)[3]}</i></span>`:`<span class="emb" style="width:${sz}px;height:${sz}px;background:${col(i)}" title="${esc(AN(t.animal)[2])}"><img src="/equipes/${AN(t.animal)[0]}.webp" alt="" draggable="false" onerror="this.style.visibility='hidden'"></span>`;
 const desdOf=j=>{const t=S.desd[j];return t?{tipo:t,...scenOf(j)[t]}:null};
 const desdCard=j=>{const d=desdOf(j);if(!d)return'';const c=d.tipo==='up'?'var(--grn)':'var(--red)';return `<div class="hud desd" style="box-shadow:inset 0 0 0 2px ${c}"><span class="tag" style="background:${c}">${d.tipo==='up'?'Melhora':'Piora'}</span> <span class="note">como o cenário ${esc(scenOf(j).nome)} se desenrolou</span><h2 style="margin:8px 0 4px">${esc(d.nome)}</h2><p style="margin:0">${esc(d.txt)}</p></div>`};
 // ---------- participante computador ----------
@@ -1182,7 +1184,7 @@ function vConfig(){
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-fecha"><span>Fechar envios no fim do tempo<small>quando o cronômetro zera</small></span><select id="cfg-fecha" data-cfgb="fecharTempo"><option value="1"${S.cfg.fecharTempo!==false?' selected':''}>Sim</option><option value="0"${S.cfg.fecharTempo===false?' selected':''}>Não</option></select></label></div>
  <div><label class="f" style="grid-template-columns:minmax(0,1fr) 11em" for="cfg-tempo"><span>Tempo de cada rodada<small>cronômetro do topo, em minutos</small></span><input type="number" id="cfg-tempo" data-cfg="tempo" min="1" max="60" value="${S.cfg.tempo}"></label></div></div></div>
  <div class="grid2"><div class="hud"><h2>Equipes</h2><p class="note">Cada equipe representa uma empresa (nome e foto, que você pode trocar) e escolhe quem joga por ela: pessoas ou o computador (Fácil, Normal ou Hell). Adicionar ou remover equipes zera o torneio; trocar quem joga, não.</p>
- ${S.cfg.teams.map((t,i)=>`<div class="eqcfg">${emb(t,i)}<input aria-label="Nome da equipe ${i+1}" data-nm="${t.id}" value="${esc(t.nome)}" maxlength="28"><select aria-label="Quem joga pela equipe ${i+1}" data-bot="${t.id}"><option value=""${botDe(t)?'':' selected'}>👥 Pessoas</option><optgroup label="Computador">${Object.entries(BOT).map(([v,o])=>`<option value="${v}"${t.bot===v?' selected':''}>🤖 ${o.nome}</option>`).join('')}</optgroup></select><select aria-label="Empresa da equipe ${i+1}" data-an="${t.id}">${ANIMAIS.map(a=>`<option value="${a[0]}"${t.animal===a[0]?' selected':''}>${AC()?'🥋':'🏢'} ${a[2]}</option>`).join('')}</select></div>`).join('')}
+ ${S.cfg.teams.map((t,i)=>`<div class="eqcfg">${emb(t,i)}<input aria-label="Nome da equipe ${i+1}" data-nm="${t.id}" value="${esc(t.nome)}" maxlength="28"><select aria-label="Quem joga pela equipe ${i+1}" data-bot="${t.id}"><option value=""${botDe(t)?'':' selected'}>👥 Pessoas</option><optgroup label="Computador">${Object.entries(BOT).map(([v,o])=>`<option value="${v}"${t.bot===v?' selected':''}>🤖 ${o.nome}</option>`).join('')}</optgroup></select><select aria-label="Empresa da equipe ${i+1}" data-an="${t.id}">${ANIMAIS.map(a=>`<option value="${a[0]}"${t.animal===a[0]?' selected':''}>${AC()?a[3]+' '+a[1]:'🏢 '+a[2]}</option>`).join('')}</select></div>`).join('')}
  <div class="bar2" style="margin-top:12px"><button class="btn sm" id="addT">Adicionar equipe</button><button class="btn sm" id="rmT">Remover a última</button></div></div>
  <div class="hud"><h2>Cenários</h2>
  <label class="f" style="grid-template-columns:minmax(0,1fr) minmax(0,15em)" for="cfg-preset"><span>Pacote pronto<small>já traz o cenário de cada trimestre</small></span><select id="cfg-preset"${lk}>${PRESETS.map(p=>`<option value="${p.id}"${S.cfg.preset===p.id?' selected':''}>${esc(p.nome)}</option>`).join('')}<option value="manual"${!pre?' selected':''}>Montagem manual</option></select></label>
